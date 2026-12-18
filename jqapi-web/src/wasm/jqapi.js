@@ -2321,9 +2321,6 @@ let oajq_Qubit__init_ = ($this, $alpha) => {
     oajm_ComplexVector__init_(var$3, var$4);
     $this.$vector = var$3;
 },
-oajq_Qubit_getValue = $this => {
-    return $this.$vector;
-},
 oajq_Qubit_equals = ($this, $obj) => {
     let $real0, $imaginary0, $real1, $imaginary1, var$6, $realObj0, $imaginarObj0, $realObj1, $imaginaryObj1;
     if ($this === $obj)
@@ -19383,12 +19380,12 @@ jur_EmptySet_hasConsumed = ($this, $mr) => {
 juf_IntFunction = $rt_classWithoutFields(0);
 function ju_TemplateCollections$NEtriesMap() {
     let a = this; ju_TemplateCollections$AbstractImmutableMap.call(a);
-    a.$data1 = null;
+    a.$data0 = null;
     a.$entrySet0 = null;
 }
 let ju_TemplateCollections$NEtriesMap__init_ = ($this, $data) => {
     ju_TemplateCollections$AbstractImmutableMap__init_($this);
-    $this.$data1 = ju_TemplateCollections$NEtriesMap_toEntryArray($this, $data);
+    $this.$data0 = ju_TemplateCollections$NEtriesMap_toEntryArray($this, $data);
 },
 ju_TemplateCollections$NEtriesMap__init_2 = var_0 => {
     let var_1 = new ju_TemplateCollections$NEtriesMap();
@@ -19397,7 +19394,7 @@ ju_TemplateCollections$NEtriesMap__init_2 = var_0 => {
 },
 ju_TemplateCollections$NEtriesMap__init_0 = ($this, $map) => {
     ju_TemplateCollections$AbstractImmutableMap__init_($this);
-    $this.$data1 = ju_TemplateCollections$NEtriesMap_toEntryArray($this, ($map.$entrySet()).$toArray($rt_createArray(ju_Map$Entry, 0)));
+    $this.$data0 = ju_TemplateCollections$NEtriesMap_toEntryArray($this, ($map.$entrySet()).$toArray($rt_createArray(ju_Map$Entry, 0)));
 },
 ju_TemplateCollections$NEtriesMap__init_1 = var_0 => {
     let var_1 = new ju_TemplateCollections$NEtriesMap();
@@ -19449,24 +19446,24 @@ ju_TemplateCollections$NEtriesMap_toEntryArray = ($this, $entries) => {
     return $table;
 },
 ju_TemplateCollections$NEtriesMap_size = $this => {
-    return $this.$data1.data.length;
+    return $this.$data0.data.length;
 },
 ju_TemplateCollections$NEtriesMap_containsKey = ($this, $key) => {
     let $suggestedIndex, $i;
-    if ($key !== null && $this.$data1.data.length) {
-        $suggestedIndex = jl_Math_abs($key.$hashCode2()) % $this.$data1.data.length | 0;
+    if ($key !== null && $this.$data0.data.length) {
+        $suggestedIndex = jl_Math_abs($key.$hashCode2()) % $this.$data0.data.length | 0;
         $i = $suggestedIndex;
         while (true) {
-            if ($i >= $this.$data1.data.length) {
+            if ($i >= $this.$data0.data.length) {
                 $i = 0;
                 while ($i < $suggestedIndex) {
-                    if (($this.$data1.data[$i].$getKey()).$equals($key))
+                    if (($this.$data0.data[$i].$getKey()).$equals($key))
                         return 1;
                     $i = $i + 1 | 0;
                 }
                 return 0;
             }
-            if (($this.$data1.data[$i].$getKey()).$equals($key))
+            if (($this.$data0.data[$i].$getKey()).$equals($key))
                 break;
             $i = $i + 1 | 0;
         }
@@ -19478,20 +19475,20 @@ ju_TemplateCollections$NEtriesMap_get = ($this, $key) => {
     let $suggestedIndex, $i, $entry;
     if ($key === null)
         return null;
-    $suggestedIndex = jl_Math_abs($key.$hashCode2()) % $this.$data1.data.length | 0;
+    $suggestedIndex = jl_Math_abs($key.$hashCode2()) % $this.$data0.data.length | 0;
     $i = $suggestedIndex;
     while (true) {
-        if ($i >= $this.$data1.data.length) {
+        if ($i >= $this.$data0.data.length) {
             $i = 0;
             while ($i < $suggestedIndex) {
-                $entry = $this.$data1.data[$i];
+                $entry = $this.$data0.data[$i];
                 if (($entry.$getKey()).$equals($key))
                     return $entry.$getValue();
                 $i = $i + 1 | 0;
             }
             return null;
         }
-        $entry = $this.$data1.data[$i];
+        $entry = $this.$data0.data[$i];
         if (($entry.$getKey()).$equals($key))
             break;
         $i = $i + 1 | 0;
@@ -19639,52 +19636,36 @@ jus_Collectors$joining$lambda$_8_0_accept = (var$0, var$1, var$2) => {
 };
 function oajm_ComplexVector() {
     jl_Object.call(this);
-    this.$data0 = null;
+    this.$data1 = null;
 }
-let oajm_ComplexVector__init_0 = ($this, $size) => {
-    jl_Object__init_($this);
-    $this.$data0 = $rt_createDoubleArray($size * 2 | 0);
-},
-oajm_ComplexVector__init_1 = var_0 => {
-    let var_1 = new oajm_ComplexVector();
-    oajm_ComplexVector__init_0(var_1, var_0);
-    return var_1;
-},
-oajm_ComplexVector__init_ = ($this, $values) => {
+let oajm_ComplexVector__init_ = ($this, $values) => {
     let var$2, var$3, $i, var$5, var$6;
     var$2 = $values.data;
     jl_Object__init_($this);
     var$3 = var$2.length;
-    $this.$data0 = $rt_createDoubleArray(var$3 * 2 | 0);
+    $this.$data1 = $rt_createDoubleArray(var$3 * 2 | 0);
     $i = 0;
     while ($i < var$3) {
-        var$5 = $this.$data0.data;
+        var$5 = $this.$data1.data;
         var$6 = 2 * $i | 0;
         var$5[var$6] = oajm_Complex_getReal(var$2[$i]);
-        $this.$data0.data[var$6 + 1 | 0] = oajm_Complex_getImaginary(var$2[$i]);
+        $this.$data1.data[var$6 + 1 | 0] = oajm_Complex_getImaginary(var$2[$i]);
         $i = $i + 1 | 0;
     }
 },
-oajm_ComplexVector__init_2 = var_0 => {
+oajm_ComplexVector__init_0 = var_0 => {
     let var_1 = new oajm_ComplexVector();
     oajm_ComplexVector__init_(var_1, var_0);
     return var_1;
 },
 oajm_ComplexVector_getEntry = ($this, $index) => {
     let var$2, var$3;
-    var$2 = $this.$data0.data;
+    var$2 = $this.$data1.data;
     var$3 = 2 * $index | 0;
-    return oajm_ComplexVector_box(var$2[var$3], $this.$data0.data[var$3 + 1 | 0]);
-},
-oajm_ComplexVector_setEntry = ($this, $index, $value) => {
-    let var$3, var$4;
-    var$3 = $this.$data0.data;
-    var$4 = 2 * $index | 0;
-    var$3[var$4] = oajm_Complex_getReal($value);
-    $this.$data0.data[var$4 + 1 | 0] = oajm_Complex_getImaginary($value);
+    return oajm_ComplexVector_box(var$2[var$3], $this.$data1.data[var$3 + 1 | 0]);
 },
 oajm_ComplexVector_getDimension = $this => {
-    return $this.$data0.data.length / 2 | 0;
+    return $this.$data1.data.length / 2 | 0;
 },
 oajm_ComplexVector_getData = $this => {
     let $dimension, $out, $i, var$4, var$5, var$6;
@@ -19693,29 +19674,12 @@ oajm_ComplexVector_getData = $this => {
     $i = 0;
     while ($i < $dimension) {
         var$4 = $out.data;
-        var$5 = $this.$data0.data;
+        var$5 = $this.$data1.data;
         var$6 = 2 * $i | 0;
-        var$4[$i] = oajm_ComplexVector_box(var$5[var$6], $this.$data0.data[var$6 + 1 | 0]);
+        var$4[$i] = oajm_ComplexVector_box(var$5[var$6], $this.$data1.data[var$6 + 1 | 0]);
         $i = $i + 1 | 0;
     }
     return $out;
-},
-oajm_ComplexVector_outerProduct = ($this, $vector) => {
-    let $rows, $cols, $product, $r, $left, $c;
-    $rows = $this.$getDimension();
-    $cols = $vector.$getDimension();
-    $product = $rt_createMultiArray(oajm_Complex, [$cols, $rows]);
-    $r = 0;
-    while ($r < $rows) {
-        $left = $this.$getEntry($r);
-        $c = 0;
-        while ($c < $cols) {
-            $product.data[$r].data[$c] = oajm_Complex_multiply0($left, $vector.$getEntry($c));
-            $c = $c + 1 | 0;
-        }
-        $r = $r + 1 | 0;
-    }
-    return oajm_ComplexMatrix_createMatrixWithData($product);
 },
 oajm_ComplexVector_innerProduct = ($this, $vector) => {
     let $sum, $d, $i;
@@ -19731,23 +19695,6 @@ oajm_ComplexVector_innerProduct = ($this, $vector) => {
     }
     return $sum;
 },
-oajm_ComplexVector_tensorProduct = ($this, $vector) => {
-    let $outer, $rows, $cols, $output, $c, $r;
-    $outer = $this.$outerProduct($vector);
-    $rows = $this.$getDimension();
-    $cols = $vector.$getDimension();
-    $output = oajm_ComplexVector__init_1($rt_imul($rows, $cols));
-    $c = 0;
-    while ($c < $cols) {
-        $r = 0;
-        while ($r < $rows) {
-            $output.$setEntry($rt_imul($c, $rows) + $r | 0, $outer.$getEntry0($r, $c));
-            $r = $r + 1 | 0;
-        }
-        $c = $c + 1 | 0;
-    }
-    return $output;
-},
 oajm_ComplexVector_equals = ($this, $other) => {
     let $o, $i;
     if ($this === $other)
@@ -19755,11 +19702,11 @@ oajm_ComplexVector_equals = ($this, $other) => {
     if (!($other instanceof oajm_ComplexVector))
         return 0;
     $o = $other;
-    if ($this.$data0.data.length != $o.$data0.data.length)
+    if ($this.$data1.data.length != $o.$data1.data.length)
         return 0;
     $i = 0;
-    while ($i < $this.$data0.data.length) {
-        if ($this.$data0.data[$i] !== $o.$data0.data[$i])
+    while ($i < $this.$data1.data.length) {
+        if ($this.$data1.data[$i] !== $o.$data1.data[$i])
             return 0;
         $i = $i + 1 | 0;
     }
@@ -19767,8 +19714,8 @@ oajm_ComplexVector_equals = ($this, $other) => {
 },
 oajm_ComplexVector_hashCode = $this => {
     let $result, var$2, var$3, var$4, $v, var$6;
-    $result = $this.$data0.data.length;
-    var$2 = $this.$data0.data;
+    $result = $this.$data1.data.length;
+    var$2 = $this.$data1.data;
     var$3 = var$2.length;
     var$4 = 0;
     while (var$4 < var$3) {
@@ -20091,13 +20038,13 @@ ju_TemplateCollections$NEtriesMap$1$1__init_0 = var_0 => {
     return var_1;
 },
 ju_TemplateCollections$NEtriesMap$1$1_hasNext = $this => {
-    return $this.$index1 >= $this.$this$1.$this$00.$data1.data.length ? 0 : 1;
+    return $this.$index1 >= $this.$this$1.$this$00.$data0.data.length ? 0 : 1;
 },
 ju_TemplateCollections$NEtriesMap$1$1_next = $this => {
     let var$1, var$2;
-    if ($this.$index1 == $this.$this$1.$this$00.$data1.data.length)
+    if ($this.$index1 == $this.$this$1.$this$00.$data0.data.length)
         $rt_throw(ju_NoSuchElementException__init_());
-    var$1 = $this.$this$1.$this$00.$data1.data;
+    var$1 = $this.$this$1.$this$00.$data0.data;
     var$2 = $this.$index1;
     $this.$index1 = var$2 + 1 | 0;
     return var$1[var$2];
@@ -22007,7 +21954,7 @@ ju_TemplateCollections$NEtriesMap$1__init_0 = var_0 => {
     return var_1;
 },
 ju_TemplateCollections$NEtriesMap$1_size = $this => {
-    return $this.$this$00.$data1.data.length;
+    return $this.$this$00.$data0.data.length;
 },
 ju_TemplateCollections$NEtriesMap$1_iterator = $this => {
     return ju_TemplateCollections$NEtriesMap$1$1__init_0($this);
@@ -27754,16 +27701,14 @@ oajq_QuantumRegister_getResult = $this => {
     return $this.$result;
 },
 oajq_QuantumRegister_initializeQuantumRegister = $this => {
-    let $registerStateToUpdate, $i;
-    $registerStateToUpdate = (oajq_QubitZero__init_()).$getValue1();
-    $this.$input0.data[0] = oajq_QubitZero__init_();
-    $i = 1;
+    let $i;
+    $this.$registerState = $rt_createDoubleArray(2 << $this.$size1);
+    $this.$registerState.data[0] = 1.0;
+    $i = 0;
     while ($i < $this.$size1) {
-        $registerStateToUpdate = ((oajq_QubitZero__init_()).$getValue1()).$tensorProduct($registerStateToUpdate);
         $this.$input0.data[$i] = oajq_QubitZero__init_();
         $i = $i + 1 | 0;
     }
-    $this.$registerState = oajq_QuantumRegister_toInterleaved($registerStateToUpdate);
 },
 oajq_QuantumRegister_calculateCollapsedIndex0 = $this => {
     let $random, $lastIndex, $j, var$4, var$5, $re, $im;
@@ -27877,7 +27822,7 @@ oajq_QuantumRegister_toComplexVector = $this => {
             $data.data[$i] = oajm_Complex__init_($re, $im);
         $i = $i + 1 | 0;
     }
-    return oajm_ComplexVector__init_2($data);
+    return oajm_ComplexVector__init_0($data);
 },
 oajq_QuantumRegister_lambda$resetQubitAtIndexes$0 = ($this, $index) => {
     if ($index !== null && $index.$intValue() >= 0 && $index.$intValue() < $this.$size1)
@@ -28024,7 +27969,7 @@ jnc_BufferOverflowException, 0, jl_RuntimeException, [], 1, 0, 0, ["$_init_0", $
 jur_BackReferencedSingleSet, "BackReferencedSingleSet", 3, jur_SingleSet, [], 0, 0, 0, ["$_init_6", $rt_wrapFunction1(jur_BackReferencedSingleSet__init_), "$find", $rt_wrapFunction3(jur_BackReferencedSingleSet_find), "$findBack", $rt_wrapFunction4(jur_BackReferencedSingleSet_findBack), "$processBackRefReplacement", $rt_wrapFunction0(jur_BackReferencedSingleSet_processBackRefReplacement)],
 jur_AbstractCharClass$LazyWord, 0, jur_AbstractCharClass$LazyCharClass, [], 0, 0, 0, ["$_init_0", $rt_wrapFunction0(jur_AbstractCharClass$LazyWord__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyWord_computeValue)],
 jur_AbstractCharClass$LazyNonWord, 0, jur_AbstractCharClass$LazyWord, [], 0, 0, 0, ["$_init_0", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonWord__init_), "$computeValue", $rt_wrapFunction0(jur_AbstractCharClass$LazyNonWord_computeValue)],
-oajq_Qubit, 0, jl_Object, [], 1025, 0, 0, ["$_init_19", $rt_wrapFunction1(oajq_Qubit__init_), "$getValue1", $rt_wrapFunction0(oajq_Qubit_getValue), "$equals", $rt_wrapFunction1(oajq_Qubit_equals)],
+oajq_Qubit, 0, jl_Object, [], 1025, 0, 0, ["$_init_19", $rt_wrapFunction1(oajq_Qubit__init_), "$equals", $rt_wrapFunction1(oajq_Qubit_equals)],
 oajq_QubitZero, 0, oajq_Qubit, [], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(oajq_QubitZero__init_0)],
 jur_LeafSet, 0, jur_AbstractSet, [], 1024, 0, 0, ["$_init_20", $rt_wrapFunction1(jur_LeafSet__init_0), "$_init_0", $rt_wrapFunction0(jur_LeafSet__init_), "$matches", $rt_wrapFunction3(jur_LeafSet_matches), "$charCount", $rt_wrapFunction0(jur_LeafSet_charCount), "$hasConsumed", $rt_wrapFunction1(jur_LeafSet_hasConsumed)],
 jur_CISequenceSet, "CISequenceSet", 3, jur_LeafSet, [], 0, 0, 0, ["$_init_88", $rt_wrapFunction1(jur_CISequenceSet__init_), "$accepts", $rt_wrapFunction2(jur_CISequenceSet_accepts), "$getName", $rt_wrapFunction0(jur_CISequenceSet_getName)],
@@ -28433,8 +28378,8 @@ oaje_JQApiLimitException, 0, jl_IllegalArgumentException, [], 1, 0, 0, ["$_init_
 jus_Collectors$joining$lambda$_8_1, 0, jl_Object, [juf_BinaryOperator], 1, 0, 0, ["$_init_31", $rt_wrapFunction1(jus_Collectors$joining$lambda$_8_1__init_)],
 oajqs_ExpectationSampler$support$lambda$_6_0, 0, jl_Object, [juf_IntPredicate], 1, 0, 0, ["$_init_172", $rt_wrapFunction1(oajqs_ExpectationSampler$support$lambda$_6_0__init_), "$test6", $rt_wrapFunction1(oajqs_ExpectationSampler$support$lambda$_6_0_test)],
 jus_Collectors$joining$lambda$_8_0, 0, jl_Object, [juf_BiConsumer], 1, 0, 0, ["$_init_31", $rt_wrapFunction1(jus_Collectors$joining$lambda$_8_0__init_), "$accept2", $rt_wrapFunction2(jus_Collectors$joining$lambda$_8_0_accept0), "$accept4", $rt_wrapFunction2(jus_Collectors$joining$lambda$_8_0_accept)],
-oajm_ComplexVector, "ComplexVector", 21, jl_Object, [], 1, 0, 0, ["$_init_4", $rt_wrapFunction1(oajm_ComplexVector__init_0), "$_init_18", $rt_wrapFunction1(oajm_ComplexVector__init_), "$getEntry", $rt_wrapFunction1(oajm_ComplexVector_getEntry), "$setEntry", $rt_wrapFunction2(oajm_ComplexVector_setEntry), "$getDimension", $rt_wrapFunction0(oajm_ComplexVector_getDimension), "$getData0", $rt_wrapFunction0(oajm_ComplexVector_getData), "$outerProduct", $rt_wrapFunction1(oajm_ComplexVector_outerProduct), "$innerProduct",
-$rt_wrapFunction1(oajm_ComplexVector_innerProduct), "$tensorProduct", $rt_wrapFunction1(oajm_ComplexVector_tensorProduct), "$equals", $rt_wrapFunction1(oajm_ComplexVector_equals), "$hashCode2", $rt_wrapFunction0(oajm_ComplexVector_hashCode), "$toString", $rt_wrapFunction0(oajm_ComplexVector_toString)],
+oajm_ComplexVector, "ComplexVector", 21, jl_Object, [], 1, 0, 0, ["$_init_18", $rt_wrapFunction1(oajm_ComplexVector__init_), "$getEntry", $rt_wrapFunction1(oajm_ComplexVector_getEntry), "$getDimension", $rt_wrapFunction0(oajm_ComplexVector_getDimension), "$getData0", $rt_wrapFunction0(oajm_ComplexVector_getData), "$innerProduct", $rt_wrapFunction1(oajm_ComplexVector_innerProduct), "$equals", $rt_wrapFunction1(oajm_ComplexVector_equals), "$hashCode2", $rt_wrapFunction0(oajm_ComplexVector_hashCode), "$toString",
+$rt_wrapFunction0(oajm_ComplexVector_toString)],
 ju_AbstractList$1, 0, jl_Object, [ju_Iterator], 0, 0, 0, ["$_init_66", $rt_wrapFunction1(ju_AbstractList$1__init_), "$hasNext", $rt_wrapFunction0(ju_AbstractList$1_hasNext), "$next", $rt_wrapFunction0(ju_AbstractList$1_next)],
 oajw_BrowserBudget, 0, jl_Object, [], 17, 0, 0, 0,
 ju_AbstractMap$SimpleEntry, 0, jl_Object, [ju_Map$Entry, ji_Serializable], 1, 0, 0, ["$_init_21", $rt_wrapFunction2(ju_AbstractMap$SimpleEntry__init_), "$getValue", $rt_wrapFunction0(ju_AbstractMap$SimpleEntry_getValue), "$setValue", $rt_wrapFunction1(ju_AbstractMap$SimpleEntry_setValue), "$getKey", $rt_wrapFunction0(ju_AbstractMap$SimpleEntry_getKey), "$equals", $rt_wrapFunction1(ju_AbstractMap$SimpleEntry_equals), "$hashCode2", $rt_wrapFunction0(ju_AbstractMap$SimpleEntry_hashCode), "$toString", $rt_wrapFunction0(ju_AbstractMap$SimpleEntry_toString)],

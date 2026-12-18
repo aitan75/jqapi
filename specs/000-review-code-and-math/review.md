@@ -605,6 +605,7 @@ Priority scale: **P1** a scientific-correctness defect on a public API; **P2** a
 | F-G3 | G8–G10 | Per-step dense controlled matrices and per-level `Identity` padding; controlled matrices applied to every group | JVM | P2 | Trotter + `controlled().appendTo` time and allocation, separate from execution | Open |
 | F-R4 | R4 | Full-vector initial state is boxed twice and revalidated on every shot | JVM | P3 | Sampling with an initial state, allocation per shot | Open |
 | F-R6 | R6 | Per-call setup (offsets, flattened operator, boxed reads, singleton lists) | JVM, bridge | P3 | Same gate harness at n = 4–8 | Open |
+| F-R8 | R1–R4, JVM qubit caps | `JQAPIConfig` accepts up to 30 qubits, but the interleaved state needs 2^(n+1) doubles: at 30 qubits the length overflows `int` and construction fails with `NegativeArraySizeException` instead of `JQApiLimitException`. Present before and after F-R1 (`ComplexVector(int)` overflows the same way). Found while implementing F-R1 | JVM, configured above the default 24 | P3 | Test at 30 qubits with an explicit config; decide whether the hard cap is 29 | Open |
 | F-R5 | R5 | Deprecated `setRegisterState` checks dimension only (no finite or norm check), unlike R4; untested | JVM | P3 | Characterization test | Open |
 | F-G1 | G1, G8 | Validated gate indexes and circuit lists stay mutable after validation | JVM | P3 | Characterization test | Open |
 | F-G4 | G13 | With exactly half the items marked, every Grover iteration succeeds with probability 1/2; `searchSmallValidList` fails about once per 1,000 runs (2^-10) | JVM, CI | P3 | Analytic success probability; repeat count | Open |
@@ -1043,6 +1044,40 @@ Results: median per round, baseline → candidate (three rounds each).
 
 **Skipped.** The Studio journey (`benchmark:studio`, `benchmark:browser`) needs the Playwright 1.63 headless Chromium, which is not installed; downloading it awaits the maintainer's approval. The Studio comparison is recorded as skipped, not passed.
 
+### 7.2 F-R1 — zero-register initialization (historical candidate 1)
+
+**Frozen workload (T011).** Consumer entry point: `new QuantumRegister(int, JQAPIConfig)` and its delegates, reached by `LocalSimulator(Circuit)` for every run, by `CircuitSampler.sample` once per shot and by `Algorithm.search` once per attempt. Fixture: construction alone at 20 qubits (setup is the workload); the 20-qubit H-all, X, H-all circuit including construction; 8-qubit sampling, 1,000 shots, seed 112. Execution modes: sequential and default. Metrics: median ms and median bytes allocated per operation. Independent reference: the exact zero state and the analytic asymmetric product below.
+
+**Characterization added first (T012, commit `609aa84`)**, passing on the baseline before the edit, in `QuantumRegisterTest`:
+- `#zeroRegisterIsExactlyBasisZeroWithZeroInputs`: at 1, 3 and 10 qubits amplitude 0 is exactly 1, every other amplitude exactly 0, and `getInput()` returns one `QubitZero` per qubit.
+- `#asymmetricComplexProductPutsQubitZeroInTheMostSignificantBit`: q0 = (1, i)/√2 and q1 = (0.6, 0.8) give the analytic amplitudes within 1e-12, and `getInput()` returns the caller's qubits.
+- `#fullVectorIsCopiedAndHasNoPerQubitInput`: mutating the source after construction leaves the register unchanged, and `getInput()` throws.
+
+**Boundary controls touched.** Row *JVM qubit caps*: the change runs after `validateSize` in the constructors that enforce it. Valid case (registers of 1 to 10 qubits; `ConfigLimitsTest` small sizes) and negative cases (one qubit above the default, a configured value above the hard cap, size 0 and negative sizes; `ConfigLimitsTest`, 39 cases) pass on `609aa84` and `6101b11`. The overflow at 30 qubits is pre-existing and recorded as F-R8.
+
+**Candidate (T015, commit `6101b11`).** `initializeQuantumRegister()` allocates `double[2 << size]` and sets amplitude 0 to 1.0, then stores one `QubitZero` per qubit as before. The product and real-alpha paths, the full-vector path and validation are unchanged. Full core suite: 546 tests, 0 failures.
+
+**Comparison (T014, T016–T017).** Same fields as 7.1, except: baseline `609aa8468faee32178577964926712241d9fa694`, candidate `6101b115e27a97195056f7af4480fb0fc5cfb5d2`; patch `git diff 609aa84 6101b11` touches `QuantumRegister.java` only (4 insertions, 5 deletions); bridge modules SHA-256 prefixes `9cc3cccfdedd36c2` (baseline, identical to the 7.1 candidate) and `9225e56dd691b36b`; bridge module 30/30 tests and Studio Vitest 76/76 with the rebuilt module. Raw data: `evidence/<revision>/session-*-round{1,2,3}/`.
+
+| Workload | Config | Median ms (three rounds each) | Allocated per operation |
+| --- | --- | --- | --- |
+| Zero-register construction, 20 qubits | sequential | 34.46, 32.20, 31.85 → 0.21, 0.24, 0.21 | 163,587,200 B → 16,781,160 B |
+| Zero-register construction, 20 qubits | default | 30.74, 29.67, 30.62 → 0.21, 0.23, 0.20 | 163,583,040 B → 16,779,400 B |
+| H-all, X, H-all incl. construction (`ReviewCandidateBenchmark`) | sequential | 229.4, 236.0, 215.9 → 231.6, 197.5, 202.1 | 163,657,744 B → 16,851,704 B |
+| H-all, X, H-all incl. construction (`ReviewCandidateBenchmark`) | default | 145.7, 150.3, 148.9 → 111.1, 101.5, 103.0 | 1,539,483,672 B → 1,392,684,008 B |
+| H-all, X, H-all incl. construction (`MemoryLimitBenchmark`) | sequential | 123.4, 131.9, 124.2 → 137.1, 138.6, 119.2 | not measured |
+| Sample 8 qubits, 1,000 shots (`ReviewCandidateBenchmark`) | sequential | 16.01, 15.74, 14.89 → 12.61, 11.81, 10.80 | 49,504,376 B → 13,000,680 B |
+| Sample 8 qubits, 1,000 shots (`ReviewCandidateBenchmark`) | default | 15.76, 15.30, 15.90 → 12.21, 12.39, 11.50 | 49,504,376 B → 11,976,680 B |
+| Sample 8 qubits, 1,000 shots (`MemoryLimitBenchmark`) | sequential | 11.37, 10.97, 12.53 → 11.47, 8.47, 9.10 | not measured |
+| Grover, 12 qubits (`MemoryLimitBenchmark`) | sequential | 1.20, 0.90, 1.00 → 0.95, 0.84, 0.83 | not measured |
+| H on q0, existing register (control) | sequential | 5.58, 5.75, 5.71 → 5.60, 5.81, 5.46 | 360 B → 360 B |
+| Bridge `run`, 8 qubits (Node) | bridge | 0.75, 0.73, 0.74 → 0.79, 0.67, 0.74 | not available |
+| Bridge `sample`, 8 qubits, 1,000 shots (Node) | bridge | 120.7, 120.4, 122.6 → 97.6, 98.6, 101.0 | not available |
+
+**Effect.** Construction is about 150 times faster and allocates its state size plus the input qubits instead of 9.75 times the state. Sampling at the bridge's size improves about 22 % on the JVM and 18 % in the compiled bridge, with non-overlapping rounds; per-shot allocation drops from 49.5 KB to 12–13 KB. The 20-qubit circuit improves 30 % under the default configuration; under the sequential configuration both harnesses show overlapping rounds, so no time effect is claimed there. Gate rows are unchanged, as expected.
+
+**Uncertainty.** As in 7.1; the median allocation for sampling differs by 1 KB per shot between configurations within the same revision, which is GC and TLAB noise, not a scheduling effect. **Skipped:** the Studio journey in Chromium, for the same reason as 7.1.
+
 ## 8. Dispositions (T018, T024)
 
 ### F-R2 — Changed
@@ -1056,6 +1091,19 @@ Results: median per round, baseline → candidate (three rounds each).
 | Remaining limitation and priority | Studio journey in Chromium not measured (P2, pending browser install). Executor tasks still allocate per group (P3; measure separately if parallel allocation matters) |
 
 **Documentation (principle VIII).** No public or protected member was added, changed or removed: the edited method is private, and its comment now states the scratch contract. README triggers: none (no installation, CLI, dependency or default-behaviour change). Updated: `CHANGELOG.md` (user-visible speed-up in Studio sampling), `docs/java-25-review.md` (outcome of historical candidate 2) and `docs/benchmarks/README.md` (the harness added in T010). Javadoc check on `4c0d973`: exit 0, 100 warnings, none in `QuantumRegister.java`, identical to the baseline count ([output](evidence/4c0d973c0ba0e9c32f7f308dcf83b13415424dba/javadoc.txt)).
+
+
+### F-R1 — Changed (zero state)
+
+| Field | Value |
+| --- | --- |
+| Decision | **Changed** |
+| Rationale | Reproducible reductions far beyond variation in the finding's cost (construction time and allocation), carried through to sampling on the JVM and in the bridge. The exact zero state and per-qubit inputs are unchanged; limits are enforced before the new allocation |
+| Supporting checks/comparisons | Section 7.2; `QuantumRegisterTest` initialization cases; `ConfigLimitsTest` (row *JVM qubit caps*) on both revisions |
+| Resulting owner or revision | `QuantumRegister.initializeQuantumRegister()`, commit `6101b11`; rebuilt `jqapi-web/src/wasm/jqapi.js` from that revision |
+| Remaining limitation and priority | Product and real-alpha constructors keep the boxed tensor path (P3; they are JVM-only and carry F-R3 and F-M1, which should be settled before optimizing them). Studio journey in Chromium not measured (P2). 30-qubit overflow, F-R8 (P3) |
+
+**Documentation (principle VIII).** No public or protected member changed. README triggers: none. Updated `CHANGELOG.md` (one entry now covers both register changes), `docs/java-25-review.md` (outcome of historical candidate 1). Javadoc check on `6101b11`: exit 0, 100 warnings, none in `QuantumRegister.java` ([output](evidence/6101b115e27a97195056f7af4480fb0fc5cfb5d2/javadoc.txt)).
 
 ## 9. Verification (T025–T027)
 

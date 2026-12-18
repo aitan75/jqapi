@@ -82,6 +82,11 @@ overhead, not simulator throughput.
    repeated `ComplexVector.tensorProduct` calls before flattening it. A direct
    primitive-array initializer could avoid intermediate vectors. Benchmark peak
    allocation and retain input-qubit semantics before changing all constructors.
+   **Outcome (spec 000): changed for the zero state.** The zero-state constructors
+   write amplitude 0 directly; a 20-qubit register now allocates its state size
+   (16.8 MB, was 163.6 MB) and is created in about 0.2 ms (was about 30 ms).
+   Product and real-alpha inputs keep the tensor path. Evidence is in
+   `specs/000-review-code-and-math/review.md`.
 2. `QuantumRegister.applyOperatorGroup()` allocates two scratch arrays per group.
    A sequential path could reuse scratch buffers; parallel execution needs buffers
    isolated per task. Measure with the existing hot-loop benchmarks and retain

@@ -44,8 +44,11 @@ the published release notes and source archives.
 - Corrected the documented TeaVM requirement to JDK 25 exactly and refreshed the
   README with a studio overview and shots demo.
 - Sequential gate application reuses one scratch buffer per call instead of
-  allocating one per amplitude group: far less garbage on the JVM, and Studio
-  sampling through the bridge runs about three times faster. Results are unchanged.
+  allocating one per amplitude group, and zero-state registers are written
+  directly instead of through repeated tensor products. Far less garbage on the
+  JVM, a 20-qubit register is created about 150 times faster, and Studio
+  sampling through the bridge runs about 3.7 times faster than before. Results
+  are unchanged.
 
 ## 1.1.1 - 2026-09-24
 
