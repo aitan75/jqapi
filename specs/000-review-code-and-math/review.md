@@ -622,6 +622,17 @@ Priority scale: **P1** a scientific-correctness defect on a public API; **P2** a
 | F-M8 | M33 | `Utils.round` throws on NaN/∞ and allocates a `BigDecimal` per call | JVM | P3 | Decide non-finite behaviour; test | Open |
 | F-M10 | M19 | `ComplexMatrix.getEntry` has no bounds check; out-of-range column aliases the next row | JVM | P3 | Rejection test | Open |
 | F-M11 | M25 | Boxing reads back −0.0 as +0.0, which changes `sqrt` branch selection | JVM | P3 | Document or round-trip test | Open |
+| F-S2 | S2, S3 (T019) | "Re-run trajectory" called `stopWork` and bumped the `revision` that also guards counts, so a reseed silently dropped a pending Run or QASM import/export; Re-run stays enabled during a Run | Studio | P2 | e2e: Run, then Re-run, then counts must appear | Fixed (section 8) |
+| F-S3 | S1, V2 (T019) | `isCircuitSpec` accepted a level with two multi-qubit gates of one kind; the canvas drew every gate but `toSpec` kept only the first pair per kind, so simulation, export and save silently dropped or merged gates | Studio | P1 | Vitest: such a level is rejected; mixed kinds round-trip | Fixed (section 8) |
+| F-V1 | V2, V3 (T020) | `GateSpec` accepted a `MEASUREMENT` or `RESET` with controls, parameters, a matrix or no target; `CircuitSpecs.build` dropped them, so the bridge measured unconditionally while `exportQasm` refused the same spec | JVM, bridge | P2 | Java and bridge regression with a controlled measurement | Fixed (section 8) |
+| F-V4 | V2, V3 (T020) | The same silent drop for controls on single-qubit kinds (H, X, …) and parameters on non-parametric kinds; Studio's own guard rejects them, direct bridge and Java callers do not | JVM, bridge | P2 | Bridge regression with `H` plus a control | Open (outside the selection) |
+| F-S4 | S1 (T019) | Malformed JSON shows the browser's raw `SyntaxError` text instead of a localized message (`App.tsx` `loadFile` catch) | Studio | P3 | e2e in Italian loading `not json` | Open |
+| F-S5 | S2 (T019) | Re-run then Cancel keeps the previous trajectory on screen while the seed label shows the new seed (`cancelWork` does not clear `live`) | Studio | P3 | e2e | Open |
+| F-S6 | S1–S3 (T019) | The global `error` stores an already localized string, so switching language leaves the current alert in the old language; `liveError` already stores a code | Studio | P3 | e2e: trigger an error, switch language | Open |
+| F-O8 | O1, O2 (T020) | `calculateCollapsedIndex(int)` returns a 0/1 outcome, not an index (private; its overload does return an index) | JVM | P3 | Rename only; `QuantumMeasurementTest` covers behaviour | Open |
+| F-O9 | O2 (T020) | `measureQubitAtIndexes` switches to a full-register `measure()` when every qubit is listed: one draw instead of n, so seeded traces differ between one gate measuring all qubits and n single measurements (distributions equal) | JVM, bridge, Studio | P3 | Seeded trace comparison | Open |
+| F-O10 | O1–O3 (T020) | `getResult()` is documented as available after `measure()`, but partial measurements also write it, `reset` and gates never clear it, and it returns the internal array | JVM | P3 | Unit test after `reset` | Open |
+| F-V2 | V1 (T020) | `Circuit.java:68` ("Stored measurement needs one qubit") is unreachable: a classical destination exists only through `Measurement.into`, which builds one index | JVM | P3 | None needed | Open (harmless) |
 
 ### Finding details
 
@@ -910,6 +921,23 @@ All measured costs below are **unknown**. Every finding still needs a baseline m
 - **Evidence needed:** construct `MultiControlled(PAULI_X, c, …)` for c = 10–14 and record heap use and the exception type. **Measured cost: unknown.**
 - **Priority:** P2. This is a resource-safety gap at a public boundary.
 
+### Caller traces (T019–T021)
+
+**Studio edit, import and late reply (T019).**
+- *Stale success.* One worker per job (`client.ts:7-35`) with a `settled` latch that ignores replies after cancel or deadline (`client.ts:16-19`). App tokens guard publication: `revision` for the trace (`App.tsx:193,199`), job identity for counts (`App.tsx:301` after F-S2), `transferRevision` for import and export, a `current` flag plus `version` for lint. Every edit and successful import runs `syncModel` → `stopWork`, which cancels trace, counts and transfer jobs and invalidates every token. No path lets a late success replace a newer circuit or its results; the defect was the reverse, F-S2.
+- *Owners.* Cancellation: `App` (`stopWork`, effect cleanups). Deadline: the client (`client.ts:31`, 5,000 ms, `TIMEOUT`). Display publication: `App` (`live`, `sampled`, `observableOutcome`); panels only render. Localized messages: `App` (`liveError` keeps a code; the global `error` keeps a localized string, F-S6).
+- *Import.* File import checks size (`App.tsx:340`), then QASM through the worker (Java parser and `BrowserBudget`) or JSON through `isUnsupportedCircuitSpec` and `isCircuitSpec` (`App.tsx:357-358`); `CircuitModel.fromSpec` repeats both guards (`circuit.ts:195-196`). A failed import leaves canvas, jobs and results unchanged (`qasm-budget.spec.ts`, `bell.spec.ts:140`). Shared links are read once on mount and ignored when invalid (`specFromHash`, `App.tsx:51-62`), a documented choice (`App.tsx:178`), not a finding.
+- *Repeated decisions.* Representability runs at three entry points (`specFromHash`, `loadFile`, `editableQasmSpec`) through the same two guards: one policy, no change. The QASM size cap runs in `App` (`:340`, early feedback) and in `BrowserBudget.input` (the control for direct bridge callers): both stay.
+- *Found.* F-S2 and F-S3 (defects), F-S4 to F-S6 (minor).
+
+**Bridge measurement (T020).**
+- *Path.* `JqapiBridge.run`/`trace`/`sample` → `parseSpec` → `BrowserBudget.input` → `CircuitSpecJson.fromJson` (`mapGate`, `mapIndexes`: range and duplicates) → `GateSpec`, `CircuitSpec` → `BrowserBudget.check` → `CircuitSpecs.toCircuit` (`Measurement` or `Measurement.into`) → `LocalSimulator.execute` → `QuantumRegister.measureQubitAtIndexes` → classical write at `LocalSimulator.java:147`. `sample` reruns the circuit per shot (`CircuitSampler.java:58-61`) and folds q0 and c0 as most significant (`:65`, `:71-73`). The MSB convention agrees across bridge JSON, `CircuitSpec`, `LocalSimulator` and `QuantumRegister`.
+- *Repeated checks, classified.* Classical-bit range and count (`GateSpec`, `CircuitSpec`, `Circuit`), duplicate targets (`CircuitSpecJson`, `Gate`, `CircuitLevel`), qubit range (`CircuitSpecJson`, `Circuit`, `QuantumRegister`) and classical re-validation (`LocalSimulator` constructors and `execute`, `CircuitSampler`) protect independent public Java entry points and stay. Bridge-specific: shot counts (`INVALID_SHOT_COUNT`), `BrowserBudget.work`, and the classical-bit bound in `BrowserBudget.check`, unreachable today because the bridge's 8-qubit configuration rejects first; kept as a cheap guard. Direct bridge callers keep every protection. Because every `Gate` rejects duplicate indexes, F-O2 is reachable only through direct `measureQubitAtIndexes` calls.
+- *Not a finding.* `isUnitary` treats every `ConditionalGate`, a conditional identity included, as non-unitary, so `expectation` returns `NON_UNITARY_CIRCUIT`; this is the documented rule that exact expectation rejects classical control.
+- *Found.* F-V1 (defect) and its wider form F-V4; F-O8 to F-O10 and F-V2 (names, paths, dead branch).
+
+**Selection (T021).** On 2026-12-18 the maintainer chose to fix the three defects in this review: F-S2, F-S3 and F-V1. Each names its caller, its owner before and after, the benefit and the distinguishing test in section 8. The other findings keep the dispositions in the index. Register rows touched: F-S3, *Studio import representability*; F-V1, *Measurement and reset shape* (row added to the plan before the edit); F-S2, none, explained under [Changes that touch no control](plan.md#changes-that-touch-no-control).
+
 ## 6. Baseline measurements and ranking (T010)
 
 **Measured revision.** `0769e87741acfe831836b567345e21d6a1ce75a2`: baseline `982aa72` plus the test-only harness `ReviewCandidateBenchmark`. `git diff 982aa72 0769e87 -- src/main jqapi-wasm/src/main` is empty, so the measured production code is the baseline. Working tree `clean` (spec folder excluded, per the quickstart).
@@ -1125,7 +1153,7 @@ Results: median ms per round (three rounds per revision).
 | Resulting owner or revision | `QuantumRegister.applyOperator` (sequential branch) and `applyOperatorGroup`, commit `4c0d973`; rebuilt `jqapi-web/src/wasm/jqapi.js` from that revision |
 | Remaining limitation and priority | Executor tasks still allocate per group (P3; measure separately if parallel allocation matters) |
 
-**Documentation (principle VIII).** No public or protected member was added, changed or removed: the edited method is private, and its comment now states the scratch contract. README triggers: none (no installation, CLI, dependency or default-behaviour change). Updated: `CHANGELOG.md` (user-visible speed-up in Studio sampling), `docs/java-25-review.md` (outcome of historical candidate 2) and `docs/benchmarks/README.md` (the harness added in T010). Javadoc check on `4c0d973`: exit 0, 100 warnings, none in `QuantumRegister.java`, identical to the baseline count ([output](evidence/4c0d973c0ba0e9c32f7f308dcf83b13415424dba/javadoc.txt)).
+**Documentation (principle VIII).** No public or protected member was added, changed or removed: the edited method is private, and its comment now states the scratch contract. README triggers: none (no installation, CLI, dependency or default-behaviour change). Updated: `CHANGELOG.md` (user-visible speed-up in Studio sampling), `docs/java-25-review.md` (outcome of historical candidate 2) and `docs/benchmarks/README.md` (the harness added in T010). Javadoc check on `4c0d973`: exit 0, 361 warnings, identical to the baseline; the four in `QuantumRegister.java` (lines 214, 219, 509, 519) are on getters the change does not touch ([output](evidence/4c0d973c0ba0e9c32f7f308dcf83b13415424dba/javadoc.txt)). An earlier record of 100 warnings was the `javadoc` default cap (`-Xmaxwarns`); the evidence now holds the uncapped output.
 
 
 ### F-R1 — Changed (zero state)
@@ -1138,7 +1166,52 @@ Results: median ms per round (three rounds per revision).
 | Resulting owner or revision | `QuantumRegister.initializeQuantumRegister()`, commit `6101b11`; rebuilt `jqapi-web/src/wasm/jqapi.js` from that revision |
 | Remaining limitation and priority | Product and real-alpha constructors keep the boxed tensor path (P3; they are JVM-only and carry F-R3 and F-M1, which should be settled before optimizing them). 30-qubit overflow, F-R8 (P3) |
 
-**Documentation (principle VIII).** No public or protected member changed. README triggers: none. Updated `CHANGELOG.md` (one entry now covers both register changes), `docs/java-25-review.md` (outcome of historical candidate 1). Javadoc check on `6101b11`: exit 0, 100 warnings, none in `QuantumRegister.java` ([output](evidence/6101b115e27a97195056f7af4480fb0fc5cfb5d2/javadoc.txt)).
+**Documentation (principle VIII).** No public or protected member changed. README triggers: none. Updated `CHANGELOG.md` (one entry now covers both register changes), `docs/java-25-review.md` (outcome of historical candidate 1). Javadoc check on `6101b11`: exit 0, 361 warnings, identical to the baseline, none on the changed member ([output](evidence/6101b115e27a97195056f7af4480fb0fc5cfb5d2/javadoc.txt)).
+
+### F-S2 — Changed (Re-run keeps other work)
+
+| Field | Value |
+| --- | --- |
+| Decision | **Changed**, commit `358c753` |
+| Responsibility before | `rerun` called `stopWork`, cancelling trace, counts and transfers, and bumped `revision`, which the counts guard also read. A reseed during a Run or a QASM import dropped it with no message, and Re-run stayed enabled during a Run |
+| Responsibility after | `rerun` bumps `revision` and the seed only; the trace effect's cleanup cancels the old trace. Counts are guarded by job identity (`countsJob.current !== job`), and `stopWork` clears `countsJob`, so edits, imports and Cancel still drop late counts. Counts do not depend on the seed, so keeping them is correct |
+| Regression observed | e2e `qasm-budget.spec.ts` "re-running the trajectory keeps a pending Run and publishes its counts" failed before the fix (Run re-enabled, no counts, no alert) and passes after |
+| Supporting checks | Studio lint (the 3 earlier warnings), Vitest 76/76, e2e 29/29: cancellation, deadline recovery, pending-import cancellation, failed imports, localized errors and v2 save/load included |
+| Boundary rows | None; see [Changes that touch no control](plan.md#changes-that-touch-no-control). The *Studio deadline* row (`client.test.ts`) passed in Vitest before and after |
+| Remaining limitation | F-S5 (seed label after Re-run and Cancel), P3 |
+
+**Documentation.** `CHANGELOG.md` (Fixed). No Java member changed; README triggers: none, because documented features and defaults are unchanged.
+
+### F-S3 — Changed (reject levels one editor column cannot hold)
+
+| Field | Value |
+| --- | --- |
+| Decision | **Changed**, commit `65e38e6` |
+| Responsibility before | `isCircuitSpec` accepted a level holding two multi-qubit gates of one kind. `placeGate` drew every cell, but `toSpec` emits one control and target pair per kind and column, so simulation, export and save dropped gates, and two MCX gates merged their controls |
+| Responsibility after | `isCircuitSpec`, the shared import guard, rejects such a level (`MULTI_CONTROLLED` with a phase matrix counts as its own kind, as on the canvas). File import, shared links, `CircuitModel.fromSpec` and the QASM editable check inherit the rule; the user sees `INVALID_CIRCUIT_SPEC` and the canvas is unchanged |
+| Regression observed | `circuit.test.ts` "rejects a level with two multi-qubit gates of one kind…" failed before (`expected true to be false`) and passes after; it also checks that different kinds share a column and round-trip |
+| Supporting checks | Vitest 77/77, build, e2e 29/29 |
+| Boundary rows | *Studio import representability*: valid supported v2 load and round-trips (`bell.spec.ts`, `live-state.test.ts`) and negative invalid or over-budget imports (`qasm-budget.spec.ts`, `bell.spec.ts:140`), before and after. The policy narrows; nothing broadens |
+| Compatibility | Studio never saves such a level, and QASM import puts one gate per level. Only hand-written or third-party JSON is affected, and it was already being altered silently |
+| Remaining limitation | Splitting such gates across columns instead of rejecting them (P3, if a need appears) |
+
+**Documentation.** `CHANGELOG.md` (Fixed); the guard's comment lists the new rule. README triggers: none.
+
+### F-V1 — Changed (measurement and reset shape)
+
+| Field | Value |
+| --- | --- |
+| Decision | **Changed**, commit `1be4bf1` |
+| Responsibility before | `GateSpec` forbade controls only together with a classical destination. Controls, parameters and matrices on `MEASUREMENT` or `RESET` were dropped by `CircuitSpecs.build`, so `{"kind":"MEASUREMENT","targets":[0],"controls":[1]}` measured q0 unconditionally, `trace` echoed the controls, and only `exportQasm` refused the spec. An empty target list built a no-op |
+| Responsibility after | The `GateSpec` compact constructor, the shape owner shared by Java, JSON and bridge callers, rejects them. The bridge returns `INVALID_CIRCUIT_SPEC`, and `run` and `exportQasm` agree |
+| Regression observed | `CircuitSpecRoundTripV2Test#measurementAndResetRejectOperandsTheyWouldSilentlyDrop` failed before ("MEASUREMENT controls ==> Expected IllegalArgumentException"); `BridgeCrossCheckTest#measurementWithDroppedOperandsIsRejectedLikeJvm` failed before on the JVM bridge (`ok:true` with amplitudes). Both pass after, the bridge test also on the compiled module in Node |
+| Supporting checks | Core 547/547 with the JaCoCo check; bridge 31/31 on the rebuilt module; Studio Vitest 77/77, build and e2e 29/29 with the copied module |
+| Boundary rows | *Measurement and reset shape* (new): valid single-target measurement succeeds and the negative controlled measurement returns `INVALID_CIRCUIT_SPEC`, on the JVM bridge and compiled module. The other bridge rows (`BridgeBudgetQasmTest`, 5/5) passed before and after |
+| Compatibility | `CircuitSpecs.toSpec`, Studio's `toSpec` and the QASM parser never emit such operands; multi-target measurements remain valid |
+| Remaining limitation | F-V4, the same silent drop on single-qubit and non-parametric kinds (P2) |
+
+**Documentation.** Javadoc of the `GateSpec` record (now documents `classicalTarget` and `condition`) and of its compact constructor (`@throws`); `docs/api/visualization.md` (`GateSpec` row); `CHANGELOG.md` (Fixed). README triggers: none. Javadoc check on `1be4bf1`: exit 0, 359 warnings against 361 at the baseline; none on the touched members, and 7 remain on untouched `GateSpec` members ([output](evidence/1be4bf1edfcf4ec28e5a9a83e3ee71605419fbb3/javadoc.txt)).
+
 
 ## 9. Verification (T025–T027)
 

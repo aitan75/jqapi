@@ -298,4 +298,787 @@ src/main/java/org/aitan/jqapi/math/Complex.java:34: warning: no main description
 src/main/java/org/aitan/jqapi/math/Complex.java:39: warning: no main description
     /** @return the imaginary part */
         ^
-100 warnings
+src/main/java/org/aitan/jqapi/math/Complex.java:45: warning: no main description
+     * @param addend the value to add
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:53: warning: no main description
+     * @param addend the real value to add
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:61: warning: no main description
+     * @param subtrahend the value to subtract
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:69: warning: no main description
+     * @param factor the value to multiply by
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:78: warning: no main description
+     * @param factor the real value to multiply by
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:86: warning: no main description
+     * @param theta the angle in radians
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:93: warning: no main description
+    /** @return the absolute value (modulus) of this complex number */
+        ^
+src/main/java/org/aitan/jqapi/math/Complex.java:117: warning: no main description
+     * @return the principal square root of {@code 1 - this*this}
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:147: warning: no main description
+    /** @return the complex conjugate (a - bi) */
+        ^
+src/main/java/org/aitan/jqapi/math/ComplexMatrix.java:33: warning: no main description
+     * @param size the matrix dimension
+       ^
+src/main/java/org/aitan/jqapi/math/ComplexMatrix.java:47: warning: no main description
+     * @param data the matrix entries (row-major)
+       ^
+src/main/java/org/aitan/jqapi/math/ComplexMatrix.java:55: warning: no main description
+     * @param g the gate
+       ^
+src/main/java/org/aitan/jqapi/math/ComplexMatrix.java:141: warning: no main description
+     * @param row the row index
+       ^
+src/main/java/org/aitan/jqapi/math/ComplexMatrix.java:150: warning: no main description
+    /** @return the number of rows */
+        ^
+src/main/java/org/aitan/jqapi/math/ComplexMatrix.java:155: warning: no main description
+    /** @return the number of columns */
+        ^
+src/main/java/org/aitan/jqapi/math/ComplexMatrix.java:160: warning: no main description
+    /** @return the matrix entries as a row-major 2D array (boxing boundary) */
+        ^
+src/main/java/org/aitan/jqapi/math/ComplexVector.java:39: warning: no main description
+     * @param index the entry index
+       ^
+src/main/java/org/aitan/jqapi/math/ComplexVector.java:47: warning: no main description
+     * @param index the entry index
+       ^
+src/main/java/org/aitan/jqapi/math/ComplexVector.java:55: warning: no main description
+    /** @return the number of complex entries */
+        ^
+src/main/java/org/aitan/jqapi/math/ComplexVector.java:60: warning: no main description
+    /** @return the complex entries of this vector (boxing boundary) */
+        ^
+src/main/java/org/aitan/jqapi/math/ComplexVector.java:71: warning: no main description
+     * @param vector the right-hand vector
+       ^
+src/main/java/org/aitan/jqapi/math/ComplexVector.java:124: warning: no main description
+     * @param vector the right-hand vector
+       ^
+src/main/java/org/aitan/jqapi/quantum/classical/Condition.java:5: warning: no comment
+    public Condition {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Gate.java:33: warning: no main description
+    /** @return the unitary matrix representing this gate */
+        ^
+src/main/java/org/aitan/jqapi/quantum/gates/Gate.java:38: warning: no main description
+    /** @return the qubit indexes this gate acts on */
+        ^
+src/main/java/org/aitan/jqapi/quantum/gates/Gate.java:43: warning: no main description
+    /** @return a human-readable gate type name */
+        ^
+src/main/java/org/aitan/jqapi/quantum/gates/Gate.java:48: warning: no main description
+    /** @return the number of qubits this gate acts on */
+        ^
+src/main/java/org/aitan/jqapi/quantum/gates/Gate.java:53: warning: no main description
+    /** @return the dimension of the gate matrix */
+        ^
+src/main/java/org/aitan/jqapi/quantum/gates/ConditionalGate.java:12: warning: no comment
+    public ConditionalGate(Gate gate, Condition condition) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/ConditionalGate.java:24: warning: no comment
+    public Condition condition() { return condition; }
+                     ^
+src/main/java/org/aitan/jqapi/quantum/gates/ConditionalGate.java:23: warning: no comment
+    public Gate gate() { return gate; }
+                ^
+src/main/java/org/aitan/jqapi/quantum/classical/ConditionPredicate.java:9: warning: no comment
+    public ConditionPredicate(Condition condition) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/classical/ConditionPredicate.java:12: warning: no comment
+    public boolean matches(List<ClassicalRecord> records) {
+                   ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:120: warning: no main description
+    /** @param theta angle in radians @return the Rx(theta) rotation matrix */
+        ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:121: warning: no @return
+    public static ComplexMatrix rotationXMatrix(double theta) {
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:131: warning: no main description
+    /** @param theta angle in radians @return the Ry(theta) rotation matrix */
+        ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:132: warning: no @return
+    public static ComplexMatrix rotationYMatrix(double theta) {
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:140: warning: no main description
+    /** @param theta angle in radians @return the Rz(theta) rotation matrix */
+        ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:141: warning: no @return
+    public static ComplexMatrix rotationZMatrix(double theta) {
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:147: warning: no main description
+    /** @param theta angle in radians @return the phase-shift P(theta) matrix */
+        ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:148: warning: no @return
+    public static ComplexMatrix phaseMatrix(double theta) {
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:154: warning: no main description
+    /** @return the universal single-qubit U3(theta, phi, lambda) matrix */
+        ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:155: warning: no @param for theta
+    public static ComplexMatrix u3Matrix(double theta, double phi, double lambda) {
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:155: warning: no @param for phi
+    public static ComplexMatrix u3Matrix(double theta, double phi, double lambda) {
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:155: warning: no @param for lambda
+    public static ComplexMatrix u3Matrix(double theta, double phi, double lambda) {
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:28: warning: no comment
+    public static final String CNot = "CNot";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:46: warning: no comment
+    public static final ComplexMatrix CONTROLLED_NOT_MATRIX
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:37: warning: no comment
+    public static final String CONTROLLED_SWAP = "CSwap";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:85: warning: no comment
+    public static final ComplexMatrix CONTROLLED_SWAP_MATRIX
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:60: warning: no comment
+    public static final ComplexMatrix CONTROLLED_Y_MATRIX
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:53: warning: no comment
+    public static final ComplexMatrix CONTROLLED_Z_MATRIX
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:27: warning: no comment
+    public static final String CY = "CY";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:26: warning: no comment
+    public static final String CZ = "CZ";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:25: warning: no comment
+    public static final String GENERIC_GATE = "Generic Gate";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:34: warning: no comment
+    public static final String HADAMARD = "H";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:96: warning: no comment
+    public static final ComplexMatrix HADAMARD_MATRIX = ComplexMatrix.createMatrixWithData(new Complex[][]{
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:17: warning: no comment
+    public static final Complex HALF_COMPLEX = new Complex(HALF_VALUE, 0.d);
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:18: warning: no comment
+    public static final Complex HALF_NEGATIVE_COMPLEX = new Complex(-HALF_VALUE, 0.d);
+                                ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:35: warning: no comment
+    public static final String IDENTITY = "I";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:22: warning: no comment
+    public static final String MEASUREMENT = "M";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:44: warning: no comment
+    public static final String MULTI_CONTROLLED = "MC";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:20: warning: no comment
+    public static final String ONE_QUANTUM = "|1>";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:24: warning: no comment
+    public static final String ORACLE = "Oracle";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:30: warning: no comment
+    public static final String PAULI_S = "S";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:100: warning: no comment
+    public static final ComplexMatrix PAULI_S_MATRIX = ComplexMatrix.createMatrixWithData(new Complex[][]{
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:31: warning: no comment
+    public static final String PAULI_T = "T";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:104: warning: no comment
+    public static final ComplexMatrix PAULI_T_MATRIX = ComplexMatrix.createMatrixWithData(new Complex[][]{
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:29: warning: no comment
+    public static final String PAULI_X = "X";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:108: warning: no comment
+    public static final ComplexMatrix PAULI_X_MATRIX = ComplexMatrix.createMatrixWithData(new Complex[][]{
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:32: warning: no comment
+    public static final String PAULI_Y = "Y";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:112: warning: no comment
+    public static final ComplexMatrix PAULI_Y_MATRIX = ComplexMatrix.createMatrixWithData(new Complex[][]{
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:33: warning: no comment
+    public static final String PAULI_Z = "Z";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:116: warning: no comment
+    public static final ComplexMatrix PAULI_Z_MATRIX = ComplexMatrix.createMatrixWithData(new Complex[][]{
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:42: warning: no comment
+    public static final String PHASE = "P";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:21: warning: no comment
+    public static final String PSI_QUANTUM = "|ψ>";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:23: warning: no comment
+    public static final String RESET = "RST";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:39: warning: no comment
+    public static final String RX = "Rx";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:40: warning: no comment
+    public static final String RY = "Ry";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:41: warning: no comment
+    public static final String RZ = "Rz";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:36: warning: no comment
+    public static final String SWAP = "Swap";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:67: warning: no comment
+    public static final ComplexMatrix SWAP_MATRIX
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:38: warning: no comment
+    public static final String TOFFOLI = "TOFF";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:74: warning: no comment
+    public static final ComplexMatrix TOFFOLI_MATRIX
+                                      ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:43: warning: no comment
+    public static final String U3 = "U3";
+                               ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:19: warning: no comment
+    public static final String ZERO_QUANTUM = "|0>";
+                               ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledNot.java:13: warning: no comment
+    public ControlledNot(Integer controlQubit, Integer targetQubit) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledSwap.java:11: warning: no comment
+    public ControlledSwap(Integer firstQubit, Integer secondQubit, Integer thirdQubit) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledY.java:11: warning: no comment
+    public ControlledY(Integer controlQubit, Integer targetQubit) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledZ.java:11: warning: no comment
+    public ControlledZ(Integer controlQubit, Integer targetQubit) {
+           ^
+src/main/java/org/aitan/jqapi/observable/Expectation.java:56: warning: no main description
+     * @param state normalized state vector of dimension 2^n
+       ^
+src/main/java/org/aitan/jqapi/observable/Expectation.java:76: warning: no main description
+     * @param state normalized state vector of dimension 2^n
+       ^
+src/main/java/org/aitan/jqapi/quantum/gates/Gate.java:18: warning: no comment
+    protected final List<Integer> indexes;
+                                  ^
+src/main/java/org/aitan/jqapi/quantum/gates/Gate.java:22: warning: no comment
+    protected Gate(int numberQubits, ComplexMatrix matrix, String type, Integer... idxs) {
+              ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:12: warning: no comment
+    CNOT, CZ, CY, SWAP, CSWAP, TOFFOLI,
+    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:12: warning: no comment
+    CNOT, CZ, CY, SWAP, CSWAP, TOFFOLI,
+                        ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:12: warning: no comment
+    CNOT, CZ, CY, SWAP, CSWAP, TOFFOLI,
+              ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:12: warning: no comment
+    CNOT, CZ, CY, SWAP, CSWAP, TOFFOLI,
+          ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:14: warning: no comment
+    MULTI_CONTROLLED, ORACLE, GENERIC,
+                              ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:11: warning: no comment
+    H, X, Y, Z, S, T,
+    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:15: warning: no comment
+    MEASUREMENT, RESET, IDENTITY
+                        ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:15: warning: no comment
+    MEASUREMENT, RESET, IDENTITY
+    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:14: warning: no comment
+    MULTI_CONTROLLED, ORACLE, GENERIC,
+    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:14: warning: no comment
+    MULTI_CONTROLLED, ORACLE, GENERIC,
+                      ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:13: warning: no comment
+    RX, RY, RZ, PHASE, U3,
+                ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:15: warning: no comment
+    MEASUREMENT, RESET, IDENTITY
+                 ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:13: warning: no comment
+    RX, RY, RZ, PHASE, U3,
+    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:13: warning: no comment
+    RX, RY, RZ, PHASE, U3,
+        ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:13: warning: no comment
+    RX, RY, RZ, PHASE, U3,
+            ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:11: warning: no comment
+    H, X, Y, Z, S, T,
+                ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:12: warning: no comment
+    CNOT, CZ, CY, SWAP, CSWAP, TOFFOLI,
+                  ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:11: warning: no comment
+    H, X, Y, Z, S, T,
+                   ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:12: warning: no comment
+    CNOT, CZ, CY, SWAP, CSWAP, TOFFOLI,
+                               ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:13: warning: no comment
+    RX, RY, RZ, PHASE, U3,
+                       ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:11: warning: no comment
+    H, X, Y, Z, S, T,
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:11: warning: no comment
+    H, X, Y, Z, S, T,
+          ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateKind.java:11: warning: no comment
+    H, X, Y, Z, S, T,
+             ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:57: warning: no @param for destination
+    public GateSpec withClassical(Integer destination, org.aitan.jqapi.quantum.classical.Condition predicate) {
+                    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:57: warning: no @param for predicate
+    public GateSpec withClassical(Integer destination, org.aitan.jqapi.quantum.classical.Condition predicate) {
+                    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:57: warning: no @return
+    public GateSpec withClassical(Integer destination, org.aitan.jqapi.quantum.classical.Condition predicate) {
+                    ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:62: warning: no @param for kind
+    public static GateSpec of(GateKind kind, Integer... targets) {
+                           ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:62: warning: no @param for targets
+    public static GateSpec of(GateKind kind, Integer... targets) {
+                           ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:62: warning: no @return
+    public static GateSpec of(GateKind kind, Integer... targets) {
+                           ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:51: warning: no comment
+    public GateSpec(GateKind kind, List<Integer> targets, List<Integer> controls,
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/GenericGate.java:12: warning: no comment
+    public GenericGate(ComplexMatrix matrix, int size,Integer...qubitIndex) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Hadamard.java:11: warning: no comment
+    public Hadamard(Integer...qubitIndex) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Identity.java:12: warning: no comment
+    public Identity(Integer...qubitIndex) {
+           ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:40: warning: no comment
+    public static final int DEFAULT_MAX_QUBITS = 24;
+                            ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:41: warning: no comment
+    public static final int DEFAULT_MAX_SEARCH_QUBITS = 12;
+                            ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:42: warning: no comment
+    public static final boolean DEFAULT_PARALLEL_ENABLED = true;
+                                ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:35: warning: no comment
+    public static final String MAX_QUBITS_PROPERTY = "jqapi.max.qubits";
+                               ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:36: warning: no comment
+    public static final String MAX_SEARCH_QUBITS_PROPERTY = "jqapi.max.search.qubits";
+                               ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:37: warning: no comment
+    public static final String PARALLEL_ENABLED_PROPERTY = "jqapi.parallel.enabled";
+                               ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:38: warning: no comment
+    public static final String PARALLEL_THRESHOLD_PROPERTY = "jqapi.parallel.threshold";
+                               ^
+src/main/java/org/aitan/jqapi/exceptions/JQApiException.java:9: warning: no comment
+    public JQApiException(String message) {
+           ^
+src/main/java/org/aitan/jqapi/exceptions/JQApiLimitException.java:17: warning: no comment
+    public JQApiLimitException(String message) {
+           ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:27: warning: no main description
+     * @param json the JSON text
+       ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:37: warning: no main description
+     * @param o parsed tree node
+       ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:52: warning: no @param for o
+    public static List<Object> asArray(Object o, String what) {
+                               ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:52: warning: no @param for what
+    public static List<Object> asArray(Object o, String what) {
+                               ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:52: warning: no @return
+    public static List<Object> asArray(Object o, String what) {
+                               ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:62: warning: no @param for o
+    public static String asString(Object o, String what) {
+                         ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:62: warning: no @param for what
+    public static String asString(Object o, String what) {
+                         ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:62: warning: no @return
+    public static String asString(Object o, String what) {
+                         ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:70: warning: no @param for o
+    public static double asDouble(Object o, String what) {
+                         ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:70: warning: no @param for what
+    public static double asDouble(Object o, String what) {
+                         ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:70: warning: no @return
+    public static double asDouble(Object o, String what) {
+                         ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:81: warning: no @param for o
+    public static int asInt(Object o, String what) {
+                      ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:81: warning: no @param for what
+    public static int asInt(Object o, String what) {
+                      ^
+src/main/java/org/aitan/jqapi/utils/JsonParser.java:81: warning: no @return
+    public static int asInt(Object o, String what) {
+                      ^
+src/main/java/org/aitan/jqapi/quantum/simulator/QuantumSimulator.java:15: warning: no main description
+    /** @return the register holding the (post-execution) quantum state */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/LocalSimulator.java:67: warning: no main description
+    /** @param circuit the circuit to simulate (register initialised to |0...0>) */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/LocalSimulator.java:75: warning: no main description
+    /** @param circuit the circuit to simulate
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/LocalSimulator.java:88: warning: no main description
+    /** @param circuit the circuit to simulate
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/LocalSimulator.java:165: warning: no @return
+    public List<ClassicalRecord> extractClassicalRecords() {
+                                 ^
+src/main/java/org/aitan/jqapi/quantum/simulator/LocalSimulator.java:108: warning: no main description
+         * @param level zero-based circuit level
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Measurement.java:20: warning: no @param for qubit
+    public static Measurement into(int qubit, int classicalBit) {
+                              ^
+src/main/java/org/aitan/jqapi/quantum/gates/Measurement.java:20: warning: no @param for classicalBit
+    public static Measurement into(int qubit, int classicalBit) {
+                              ^
+src/main/java/org/aitan/jqapi/quantum/gates/Measurement.java:20: warning: no @return
+    public static Measurement into(int qubit, int classicalBit) {
+                              ^
+src/main/java/org/aitan/jqapi/quantum/gates/Measurement.java:28: warning: no @return
+    public Integer classicalTarget() { return classicalTarget; }
+                   ^
+src/main/java/org/aitan/jqapi/quantum/gates/Measurement.java:10: warning: no comment
+    public Measurement(Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/MultiControlled.java:17: warning: no comment
+    public MultiControlled(ComplexMatrix u, int numControls, Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:79: warning: no @param for source
+    public static CircuitSpec parse(String source, JQAPIConfig config) {
+                              ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:79: warning: no @param for config
+    public static CircuitSpec parse(String source, JQAPIConfig config) {
+                              ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:79: warning: no @return
+    public static CircuitSpec parse(String source, JQAPIConfig config) {
+                              ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:84: warning: no @param for source
+    public static Program parseProgram(String source, JQAPIConfig config) {
+                          ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:84: warning: no @param for config
+    public static Program parseProgram(String source, JQAPIConfig config) {
+                          ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:84: warning: no @return
+    public static Program parseProgram(String source, JQAPIConfig config) {
+                          ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:23: warning: no comment
+    public static final int MAX_EXPRESSION_DEPTH = 64;
+                            ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:22: warning: no comment
+    public static final int MAX_OPERATIONS = 10_000;
+                            ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:21: warning: no comment
+    public static final int MAX_SOURCE_LENGTH = 1_000_000;
+                            ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:74: warning: no comment
+    public static CircuitSpec parse(String source) {
+                              ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:53: warning: no comment
+        public Barrier { qubits = List.copyOf(qubits); }
+               ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:57: warning: no comment
+        public Program {
+               ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmSerializer.java:19: warning: no comment
+    public static String serialize(CircuitSpec spec) {
+                         ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmSerializer.java:23: warning: no comment
+    public static String serialize(CircuitSpec spec, JQAPIConfig config) {
+                         ^
+src/main/java/org/aitan/jqapi/quantum/gates/Oracle.java:12: warning: no comment
+    public Oracle(ComplexMatrix matrix,Integer...indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/ParallelOperatorExecutor.java:19: warning: no main description
+    /** @param pool the pool to run in, or {@code null} for the common pool */
+        ^
+src/main/java/org/aitan/jqapi/quantum/ParallelOperatorExecutor.java:24: warning: no main description
+    /** @return the pool this executor submits to, or {@code null} for the common pool */
+        ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:81: warning: no @param for inputSize
+    public ParametricCircuit(int inputSize, JQAPIConfig config, List<ParametricGate> gates) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:81: warning: no @param for config
+    public ParametricCircuit(int inputSize, JQAPIConfig config, List<ParametricGate> gates) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:81: warning: no @param for gates
+    public ParametricCircuit(int inputSize, JQAPIConfig config, List<ParametricGate> gates) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:100: warning: no @param for params
+    public Circuit bind(Map<String, Double> params) {
+                   ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:100: warning: no @return
+    public Circuit bind(Map<String, Double> params) {
+                   ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:109: warning: no @param for params
+    public CircuitSpec bindToSpec(Map<String, Double> params) {
+                       ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:109: warning: no @return
+    public CircuitSpec bindToSpec(Map<String, Double> params) {
+                       ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:42: warning: no @param for kind
+        public ParametricGate(String kind, int[] indexes, String... params) {
+               ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:42: warning: no @param for indexes
+        public ParametricGate(String kind, int[] indexes, String... params) {
+               ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:42: warning: no @param for params
+        public ParametricGate(String kind, int[] indexes, String... params) {
+               ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:76: warning: no comment
+        public int[] indexes() { return indexes.clone(); }
+                     ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:75: warning: no comment
+        public String kind() { return kind.name(); }
+                      ^
+src/main/java/org/aitan/jqapi/quantum/ParametricCircuit.java:77: warning: no comment
+        public String[] params() { return params.clone(); }
+                        ^
+src/main/java/org/aitan/jqapi/observable/Pauli.java:5: warning: no comment
+    I, X, Y, Z
+    ^
+src/main/java/org/aitan/jqapi/observable/Pauli.java:5: warning: no comment
+    I, X, Y, Z
+       ^
+src/main/java/org/aitan/jqapi/observable/Pauli.java:5: warning: no comment
+    I, X, Y, Z
+          ^
+src/main/java/org/aitan/jqapi/observable/Pauli.java:5: warning: no comment
+    I, X, Y, Z
+             ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliS.java:11: warning: no comment
+    public PauliS(Integer...indexes) {
+           ^
+src/main/java/org/aitan/jqapi/observable/PauliString.java:28: warning: no main description
+     * @param label one of I, X, Y, Z per qubit; character 0 is qubit 0 (MSB)
+       ^
+src/main/java/org/aitan/jqapi/observable/PauliString.java:51: warning: no main description
+     * @param numQubits number of qubits
+       ^
+src/main/java/org/aitan/jqapi/observable/PauliString.java:68: warning: no main description
+     * @param qubit qubit index, 0 = MSB
+       ^
+src/main/java/org/aitan/jqapi/observable/PauliString.java:79: warning: no main description
+    /** @return number of Y factors, which contribute a global factor i^yCount */
+        ^
+src/main/java/org/aitan/jqapi/observable/PauliString.java:20: warning: no comment
+    public PauliString {
+           ^
+src/main/java/org/aitan/jqapi/observable/PauliSum.java:37: warning: no main description
+     * @param terms nonempty terms on the same number of qubits
+       ^
+src/main/java/org/aitan/jqapi/observable/PauliSum.java:45: warning: no main description
+     * @param terms nonempty terms on the same number of qubits
+       ^
+src/main/java/org/aitan/jqapi/observable/PauliSum.java:52: warning: no main description
+    /** @return number of qubits every term acts on */
+        ^
+src/main/java/org/aitan/jqapi/observable/PauliSum.java:27: warning: no comment
+    public PauliSum {
+           ^
+src/main/java/org/aitan/jqapi/observable/PauliSum.java:21: warning: no comment
+        public Term {
+               ^
+src/main/java/org/aitan/jqapi/observable/PauliSumJson.java:40: warning: no main description
+     * @param observable the sum to serialize
+       ^
+src/main/java/org/aitan/jqapi/observable/PauliSumJson.java:55: warning: no main description
+     * @param json the JSON to parse
+       ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliT.java:11: warning: no comment
+    public PauliT(Integer...indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliX.java:11: warning: no comment
+    public PauliX(Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliY.java:11: warning: no comment
+    public PauliY(Integer...indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliZ.java:11: warning: no comment
+    public PauliZ(Integer...indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Phase.java:12: warning: no comment
+    public Phase(double theta, Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/QuantumRegister.java:214: warning: no main description
+    /** @return the number of qubits in the register */
+        ^
+src/main/java/org/aitan/jqapi/quantum/QuantumRegister.java:219: warning: no main description
+    /** @return the full complex amplitude vector of the register state */
+        ^
+src/main/java/org/aitan/jqapi/quantum/QuantumRegister.java:509: warning: no main description
+    /** @return the input qubits the register was initialised with
+        ^
+src/main/java/org/aitan/jqapi/quantum/QuantumRegister.java:519: warning: no main description
+    /** @return the measured result qubits, available after {@link #measure()} */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Qubit.java:36: warning: no main description
+    /** @return the probability of measuring |0> */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Qubit.java:39: warning: no main description
+    /** @return the probability of measuring |1> */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Qubit.java:48: warning: no main description
+    /** @return the two-component complex amplitude vector of this qubit */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Qubit.java:16: warning: no comment
+    protected ComplexVector vector;
+                            ^
+src/main/java/org/aitan/jqapi/quantum/Qubit.java:21: warning: no comment
+    protected Qubit() {
+              ^
+src/main/java/org/aitan/jqapi/quantum/Qubit.java:26: warning: no comment
+    protected Qubit(double alpha) {
+              ^
+src/main/java/org/aitan/jqapi/quantum/Qubit.java:31: warning: no comment
+    protected Qubit(Complex a) {
+              ^
+src/main/java/org/aitan/jqapi/quantum/QubitOne.java:9: warning: no comment
+    public QubitOne() {
+           ^
+src/main/java/org/aitan/jqapi/quantum/QubitSuperposition.java:13: warning: no comment
+    public QubitSuperposition(double alpha) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/QubitSuperposition.java:17: warning: no comment
+    public QubitSuperposition(Complex complex) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/QubitSuperposition.java:21: warning: no comment
+    public QubitSuperposition(ComplexVector vector) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/QubitZero.java:9: warning: no comment
+    public QubitZero() {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Reset.java:15: warning: no comment
+    public Reset(Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Rx.java:12: warning: no comment
+    public Rx(double theta, Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Ry.java:12: warning: no comment
+    public Ry(double theta, Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Rz.java:12: warning: no comment
+    public Rz(double theta, Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SampledExpectation.java:16: warning: no comment
+    public SampledExpectation {
+           ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:25: warning: no main description
+    /** @param shots number of shots, from 1 to {@value MAX_SHOTS} */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:58: warning: no @param for indexes
+    public SamplingOptions withClassicalBits(int... indexes) {
+                           ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:58: warning: no @return
+    public SamplingOptions withClassicalBits(int... indexes) {
+                           ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:69: warning: no main description
+    /** @param seed simulation seed (not cryptographic)
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:76: warning: no main description
+     * @param factory factory called once per sample call; it must return a fresh,
+       ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:95: warning: no main description
+    /** @return requested shot count */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:98: warning: no main description
+    /** @return preflight work limit */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:17: warning: no comment
+    public static final long DEFAULT_MAX_WORK = 1_000_000_000L;
+                             ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingOptions.java:16: warning: no comment
+    public static final int MAX_SHOTS = 10_000;
+                            ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingResult.java:25: warning: no main description
+    /** @return total shots, equal to the sum of all counts */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingResult.java:28: warning: no main description
+    /** @return copied physical qubit indexes, ordered from MSB to LSB */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingResult.java:31: warning: no main description
+    /** @return copied counts, indexed by the measured basis bit string */
+        ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingResult.java:35: warning: no @return
+    public int[] classicalBits() { return classicalBits.clone(); }
+                 ^
+src/main/java/org/aitan/jqapi/quantum/simulator/SamplingResult.java:38: warning: no @return
+    public int[] classicalCounts() { return classicalCounts.clone(); }
+                 ^
+src/main/java/org/aitan/jqapi/quantum/SequentialOperatorExecutor.java:11: warning: use of default constructor, which does not provide a comment
+public final class SequentialOperatorExecutor implements OperatorExecutor {
+             ^
+src/main/java/org/aitan/jqapi/quantum/gates/Swap.java:11: warning: no comment
+    public Swap(Integer firstQubit, Integer secondQubit) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/gates/Toffoli.java:12: warning: no comment
+    public Toffoli(Integer firstQubit, Integer secondQubit, Integer thirdQubit) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/UnitaryOperation.java:130: warning: no main description
+    /** @return the number of local qubits */
+        ^
+src/main/java/org/aitan/jqapi/quantum/UnitaryOperation.java:135: warning: no main description
+    /** @return the number of gate steps this operation appends to a circuit */
+        ^
+src/main/java/org/aitan/jqapi/quantum/UnitaryOperation.java:141: warning: no main description
+     * @param next operation applied after this one, of the same width
+       ^
+src/main/java/org/aitan/jqapi/quantum/UnitaryOperation.java:156: warning: no main description
+    /** @return the inverse: steps reversed, each base unitary conjugate-transposed */
+        ^
+src/main/java/org/aitan/jqapi/quantum/UnitaryOperation.java:166: warning: no main description
+    /** @return {@link #power(int, long)} with {@link #DEFAULT_MAX_STEPS} */
+        ^
+src/main/java/org/aitan/jqapi/quantum/UnitaryOperation.java:167: warning: no @param for exponent
+    public UnitaryOperation power(int exponent) {
+                            ^
+src/main/java/org/aitan/jqapi/quantum/gates/U3.java:12: warning: no comment
+    public U3(double theta, double phi, double lambda, Integer... indexes) {
+           ^
+src/main/java/org/aitan/jqapi/exceptions/UnsupportedSpecVersionException.java:5: warning: no comment
+    public UnsupportedSpecVersionException(int version) {
+           ^
+src/main/java/org/aitan/jqapi/utils/Utils.java:43: warning: no comment
+    public static int bitAtIndex(int index,int number, int length)
+                      ^
+src/main/java/org/aitan/jqapi/utils/Utils.java:30: warning: no comment
+    public static String toBinary(int number, int length)
+                         ^
+361 warnings
