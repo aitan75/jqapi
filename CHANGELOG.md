@@ -73,8 +73,10 @@ the published release notes and source archives.
 ### Changed
 
 - The core and TeaVM bridge now require Java 25; the bridge uses TeaVM 0.15.
-- Updated locked frontend dependencies, including React 19.3, Vite 8.3,
+- Updated locked frontend dependencies, including React 19.3, Vite 8.4,
   and oxlint 1.85; TypeScript 6.0 and Vitest 4.1 remain in use.
+  Vite 8.4.4, Vitest 4.1.12 and source-map-js 1.3.0 resolve published
+  advisories against the previously locked development tooling.
 - Reduced allocations in circuit rendering and CircuitSpec JSON serialization.
 - Documented the unavoidable inline-style requirement of the editor's CSP
   (`style-src 'unsafe-inline'`) and the retained shared `SecureRandom` for
