@@ -86,6 +86,11 @@ overhead, not simulator throughput.
    A sequential path could reuse scratch buffers; parallel execution needs buffers
    isolated per task. Measure with the existing hot-loop benchmarks and retain
    bit-for-bit parallel/sequential equivalence before changing scheduling.
+   **Outcome (spec 000): changed.** The sequential loop now allocates one scratch
+   pair per call; executor tasks keep their own. At 20 qubits an H gate allocated
+   33.5 MB and now allocates under 1 KB; the compiled bridge in Node samples an
+   8-qubit circuit about three times faster. The executor path is unchanged.
+   Evidence and spread are in `specs/000-review-code-and-math/review.md`.
 
 Both are follow-up optimization candidates, not performance claims. This pass
 does not replace the executor or alter the state-vector representation.

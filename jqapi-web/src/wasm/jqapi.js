@@ -27584,7 +27584,7 @@ oajq_QuantumRegister_applyOperator = ($this, $operator, $targetQubits) => {
     $this.$applyOperator0($operator, $targetQubits, $parallel);
 },
 oajq_QuantumRegister_applyOperator0 = ($this, $operator, $targetQubits, $parallel) => {
-    let $k, $targetMask, var$6, $localDimension, $dimension, $offsets, $t, $offset, $j, var$13, $opRe, $opIm, $opNonZero, $r, $c, $entry, $flat, var$21, var$22, var$23, $base, var$25, $target, $bit;
+    let $k, $targetMask, var$6, $localDimension, $dimension, $offsets, $t, $offset, $j, var$13, $opRe, $opIm, $opNonZero, $r, $c, $entry, $flat, var$21, var$22, var$23, $localRe, $localIm, $base, var$27, $target, $bit;
     ju_Objects_requireNonNull($operator, $rt_s(802));
     ju_Objects_requireNonNull($targetQubits, $rt_s(803));
     $k = $targetQubits.$size();
@@ -27637,22 +27637,24 @@ oajq_QuantumRegister_applyOperator0 = ($this, $operator, $targetQubits, $paralle
                         if ($parallel)
                             (oaj_JQAPIConfig_operatorExecutor($this.$config0)).$applyGroups($dimension, $targetMask, oajq_QuantumRegister$applyOperator$lambda$_18_0__init_0($this, $localDimension, $offsets, $opRe, $opIm, $opNonZero));
                         else {
+                            $localRe = $rt_createDoubleArray($localDimension);
+                            $localIm = $rt_createDoubleArray($localDimension);
                             $base = 0;
                             while (true) {
                                 if ($base >= $dimension)
                                     break b;
                                 if (!($base & $targetMask))
-                                    oajq_QuantumRegister_applyOperatorGroup($this, $base, $localDimension, $offsets, $opRe, $opIm, $opNonZero);
+                                    oajq_QuantumRegister_applyOperatorGroup($this, $base, $localDimension, $offsets, $opRe, $opIm, $opNonZero, $localRe, $localIm);
                                 $base = $base + 1 | 0;
                             }
                         }
                     }
                     return;
                 }
-                var$25 = new jl_IllegalArgumentException;
+                var$27 = new jl_IllegalArgumentException;
                 var$6 = (((jl_StringBuilder__init_()).$append1($rt_s(805))).$append2($operator.$getRowDimension())).$append1($rt_s(329));
-                jl_IllegalArgumentException__init_1(var$25, ((((var$6.$append2($operator.$getColumnDimension())).$append1($rt_s(806))).$append2($k)).$append1($rt_s(807))).$toString());
-                $rt_throw(var$25);
+                jl_IllegalArgumentException__init_1(var$27, ((((var$6.$append2($operator.$getColumnDimension())).$append1($rt_s(806))).$append2($k)).$append1($rt_s(807))).$toString());
+                $rt_throw(var$27);
             }
             $target = var$6.$next();
             ju_Objects_requireNonNull($target, $rt_s(808));
@@ -27669,10 +27671,8 @@ oajq_QuantumRegister_applyOperator0 = ($this, $operator, $targetQubits, $paralle
     }
     $rt_throw(oaje_JQApiLimitException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(810))).$append2($this.$size1)).$append1($rt_s(19))).$append($target)).$toString()));
 },
-oajq_QuantumRegister_applyOperatorGroup = ($this, $base, $localDimension, $offsets, $opRe, $opIm, $opNonZero) => {
-    let $localRe, $localIm, $t, var$10, var$11, $amplitudeIndex, var$13, var$14, $r, $sumRe, $sumIm, $c, $flat, var$20;
-    $localRe = $rt_createDoubleArray($localDimension);
-    $localIm = $rt_createDoubleArray($localDimension);
+oajq_QuantumRegister_applyOperatorGroup = ($this, $base, $localDimension, $offsets, $opRe, $opIm, $opNonZero, $localRe, $localIm) => {
+    let $t, var$10, var$11, $amplitudeIndex, var$13, var$14, $r, $sumRe, $sumIm, $c, $flat, var$20;
     $t = 0;
     while ($t < $localDimension) {
         var$10 = $localIm.data;
@@ -27899,7 +27899,7 @@ oajq_QuantumRegister_lambda$measureQubitAtIndexes$0 = ($this, $index) => {
     $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(815))).$append($index)).$append1($rt_s(812))).$append2($this.$size1)).$append1($rt_s(559))).$toString()));
 },
 oajq_QuantumRegister_lambda$applyOperator$0 = ($this, $fLocalDimension, $fOffsets, $fOpRe, $fOpIm, $fOpNonZero, $base) => {
-    oajq_QuantumRegister_applyOperatorGroup($this, $base, $fLocalDimension, $fOffsets, $fOpRe, $fOpIm, $fOpNonZero);
+    oajq_QuantumRegister_applyOperatorGroup($this, $base, $fLocalDimension, $fOffsets, $fOpRe, $fOpIm, $fOpNonZero, $rt_createDoubleArray($fLocalDimension), $rt_createDoubleArray($fLocalDimension));
 },
 oajq_QuantumRegister__clinit_ = () => {
     oajq_QuantumRegister_RANDOM = js_SecureRandom__init_();

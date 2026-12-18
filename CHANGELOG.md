@@ -43,6 +43,9 @@ the published release notes and source archives.
   matrices (#113).
 - Corrected the documented TeaVM requirement to JDK 25 exactly and refreshed the
   README with a studio overview and shots demo.
+- Sequential gate application reuses one scratch buffer per call instead of
+  allocating one per amplitude group: far less garbage on the JVM, and Studio
+  sampling through the bridge runs about three times faster. Results are unchanged.
 
 ## 1.1.1 - 2026-09-24
 

@@ -1,0 +1,301 @@
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:56: warning: no @param for spec
+    public record Program(CircuitSpec spec, List<Location> levelLocations, List<Barrier> barriers, List<String> qubitNames) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:56: warning: no @param for levelLocations
+    public record Program(CircuitSpec spec, List<Location> levelLocations, List<Barrier> barriers, List<String> qubitNames) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:56: warning: no @param for barriers
+    public record Program(CircuitSpec spec, List<Location> levelLocations, List<Barrier> barriers, List<String> qubitNames) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:56: warning: no @param for qubitNames
+    public record Program(CircuitSpec spec, List<Location> levelLocations, List<Barrier> barriers, List<String> qubitNames) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:52: warning: no @param for beforeLevel
+    public record Barrier(int beforeLevel, List<Integer> qubits, Location location) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:52: warning: no @param for qubits
+    public record Barrier(int beforeLevel, List<Integer> qubits, Location location) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:52: warning: no @param for location
+    public record Barrier(int beforeLevel, List<Integer> qubits, Location location) {
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:50: warning: no @param for line
+    public record Location(int line, int column) { }
+           ^
+src/main/java/org/aitan/jqapi/visualization/openqasm/OpenQasmParser.java:50: warning: no @param for column
+    public record Location(int line, int column) { }
+           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:29: warning: no main description
+     * @param levels    involved level indexes, in order (empty for whole-circuit findings)
+       ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:32: warning: no @param for rule
+    public record Diagnostic(String rule, Severity severity, List<Integer> levels, List<Integer> qubits,
+           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:32: warning: no @param for severity
+    public record Diagnostic(String rule, Severity severity, List<Integer> levels, List<Integer> qubits,
+           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:32: warning: no @param for qubits
+    public record Diagnostic(String rule, Severity severity, List<Integer> levels, List<Integer> qubits,
+           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:32: warning: no @param for message
+    public record Diagnostic(String rule, Severity severity, List<Integer> levels, List<Integer> qubits,
+           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:32: warning: no @param for suggestion
+    public record Diagnostic(String rule, Severity severity, List<Integer> levels, List<Integer> qubits,
+           ^
+src/main/java/org/aitan/jqapi/visualization/spec/ComplexCell.java:10: warning: no @param for re
+public record ComplexCell(double re, double im) {
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/ComplexCell.java:10: warning: no @param for im
+public record ComplexCell(double re, double im) {
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:26: warning: no @param for classicalTarget
+public record GateSpec(
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/GateSpec.java:26: warning: no @param for condition
+public record GateSpec(
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:6: warning: no @param for version
+public record CircuitSpec(int version, int numQubits, List<LevelSpec> levels, int numClassicalBits) {
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:6: warning: no @param for numQubits
+public record CircuitSpec(int version, int numQubits, List<LevelSpec> levels, int numClassicalBits) {
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:6: warning: no @param for levels
+public record CircuitSpec(int version, int numQubits, List<LevelSpec> levels, int numClassicalBits) {
+       ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:6: warning: no @param for numClassicalBits
+public record CircuitSpec(int version, int numQubits, List<LevelSpec> levels, int numClassicalBits) {
+       ^
+src/main/java/org/aitan/jqapi/Algorithm.java:20: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/utils/Utils.java:8: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/utils/Constants.java:8: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/exceptions/JQApiException.java:5: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliZ.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/Hadamard.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledNot.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/Swap.java:8: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/Identity.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledY.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/GenericGate.java:8: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledZ.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/Oracle.java:8: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/Toffoli.java:8: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliS.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/ControlledSwap.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliX.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliT.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/gates/PauliY.java:7: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/QubitSuperposition.java:9: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/QubitZero.java:5: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/QubitOne.java:5: warning: no main description
+ * @author Gaetano Ferrara
+   ^
+src/main/java/org/aitan/jqapi/quantum/classical/ClassicalRecord.java:4: warning: no @param for bit
+public record ClassicalRecord(int bit) {
+       ^
+src/main/java/org/aitan/jqapi/quantum/classical/Condition.java:4: warning: no @param for bitIndex
+public record Condition(int bitIndex, int expected) {
+       ^
+src/main/java/org/aitan/jqapi/quantum/classical/Condition.java:4: warning: no @param for expected
+public record Condition(int bitIndex, int expected) {
+       ^
+src/main/java/org/aitan/jqapi/Algorithm.java:22: warning: use of default constructor, which does not provide a comment
+public class Algorithm {
+       ^
+src/main/java/org/aitan/jqapi/Algorithm.java:24: warning: no comment
+    public static int randomBit() {
+                      ^
+src/main/java/org/aitan/jqapi/Algorithm.java:37: warning: no comment
+    public static <T> T search(List<T> list, Function<T, Boolean> function) throws JQApiException {
+                        ^
+src/main/java/org/aitan/jqapi/visualization/render/AsciiCircuitRenderer.java:46: warning: no main description
+     * @param asciiOnly if {@code true}, use the pure-ASCII glyph fallback
+       ^
+src/main/java/org/aitan/jqapi/visualization/render/AsciiCircuitRenderer.java:57: warning: no main description
+    /** @return the ASCII drawing of {@code circuit} (via {@link CircuitSpecs#toSpec}) */
+        ^
+src/main/java/org/aitan/jqapi/visualization/render/AsciiCircuitRenderer.java:58: warning: no @param for circuit
+    public String draw(Circuit circuit) {
+                  ^
+src/main/java/org/aitan/jqapi/visualization/render/AsciiCircuitRenderer.java:62: warning: no main description
+    /** @return the ASCII drawing of {@code spec} */
+        ^
+src/main/java/org/aitan/jqapi/visualization/render/AsciiCircuitRenderer.java:63: warning: no @param for spec
+    public String draw(CircuitSpec spec) {
+                  ^
+src/main/java/org/aitan/jqapi/visualization/render/AsciiCircuitRenderer.java:154: warning: no @param for spec
+    public void print(CircuitSpec spec) {
+                ^
+src/main/java/org/aitan/jqapi/visualization/render/AsciiCircuitRenderer.java:159: warning: no @param for circuit
+    public void print(Circuit circuit) {
+                ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:39: warning: no @param for inputSize
+    public Circuit(int inputSize, int numClassicalBits) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:39: warning: no @param for numClassicalBits
+    public Circuit(int inputSize, int numClassicalBits) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:87: warning: no main description
+    /** @return the number of qubits the circuit operates on */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:92: warning: no main description
+    /** @return the configuration bounding this circuit */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:97: warning: no main description
+    /** @param inputSize the number of qubits the circuit operates on */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:112: warning: no main description
+    /** @return the ordered list of levels composing this circuit */
+        ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:43: warning: no comment
+    public Circuit(int inputSize, int numClassicalBits, JQAPIConfig config) {
+           ^
+src/main/java/org/aitan/jqapi/quantum/Circuit.java:54: warning: no comment
+    public int getNumClassicalBits() { return numClassicalBits; }
+               ^
+src/main/java/org/aitan/jqapi/quantum/CircuitLevel.java:39: warning: no main description
+    /** @return the gates applied during this level */
+        ^
+src/main/java/org/aitan/jqapi/quantum/CircuitLevel.java:44: warning: no main description
+    /** @param gates the gates applied during this level */
+        ^
+src/main/java/org/aitan/jqapi/quantum/CircuitLevel.java:18: warning: no comment
+    public CircuitLevel() {
+           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:59: warning: no @param for spec
+    public static List<Diagnostic> lint(CircuitSpec spec, Set<String> disabledRules) {
+                                   ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:59: warning: no @param for disabledRules
+    public static List<Diagnostic> lint(CircuitSpec spec, Set<String> disabledRules) {
+                                   ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:59: warning: no @return
+    public static List<Diagnostic> lint(CircuitSpec spec, Set<String> disabledRules) {
+                                   ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:66: warning: no @param for program
+    public static List<Diagnostic> lint(OpenQasmParser.Program program, Set<String> disabledRules) {
+                                   ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:66: warning: no @param for disabledRules
+    public static List<Diagnostic> lint(OpenQasmParser.Program program, Set<String> disabledRules) {
+                                   ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:66: warning: no @return
+    public static List<Diagnostic> lint(OpenQasmParser.Program program, Set<String> disabledRules) {
+                                   ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:72: warning: no @param for diagnostics
+    public static String format(List<Diagnostic> diagnostics) {
+                         ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:72: warning: no @return
+    public static String format(List<Diagnostic> diagnostics) {
+                         ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:26: warning: no comment
+    public enum Severity { INFO, WARNING }
+           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:20: warning: no comment
+    public static final String REDUNDANT_HADAMARD = "QED001";
+                               ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:21: warning: no comment
+    public static final String REUSE_AFTER_MEASUREMENT = "QED002";
+                               ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:22: warning: no comment
+    public static final String UNUSED_QUBITS = "QED003";
+                               ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:54: warning: no comment
+    public static List<Diagnostic> lint(CircuitSpec spec) {
+                                   ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:34: warning: no comment
+        public Diagnostic {
+               ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:26: warning: no comment
+    public enum Severity { INFO, WARNING }
+                           ^
+src/main/java/org/aitan/jqapi/visualization/lint/CircuitLinter.java:26: warning: no comment
+    public enum Severity { INFO, WARNING }
+                                 ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:10: warning: no comment
+    public CircuitSpec {
+           ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:44: warning: no comment
+    public static CircuitSpec of(int numQubits, List<LevelSpec> levels) {
+                              ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:48: warning: no comment
+    public static CircuitSpec of(int numQubits, List<LevelSpec> levels, int numClassicalBits) {
+                              ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:52: warning: no comment
+    public static CircuitSpec migrateV1(CircuitSpec v1) {
+                              ^
+src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:40: warning: no comment
+    public CircuitSpec(int version, int numQubits, List<LevelSpec> levels) {
+           ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:170: warning: no main description
+    /** @return the maximum allowed qubits in circuits and registers */
+        ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:175: warning: no main description
+    /** @return the maximum allowed qubits for search algorithms (e.g. Grover's search) */
+        ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:180: warning: no main description
+    /** @return whether gate application may parallelize the amplitude-group loop */
+        ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:185: warning: no main description
+    /** @return the state-vector dimension at/above which gate application parallelizes */
+        ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:190: warning: no main description
+    /** @return the executor gate application delegates its group loop to when parallelizing */
+        ^
+src/main/java/org/aitan/jqapi/JQAPIConfig.java:196: warning: no main description
+     * @return the pool that gate application submits its parallel work to, or
+       ^
+src/main/java/org/aitan/jqapi/quantum/classical/ClassicalRecord.java:5: warning: no comment
+    public ClassicalRecord {
+           ^
+src/main/java/org/aitan/jqapi/math/Complex.java:26: warning: no main description
+     * @param real the real part
+       ^
+src/main/java/org/aitan/jqapi/math/Complex.java:34: warning: no main description
+    /** @return the real part */
+        ^
+src/main/java/org/aitan/jqapi/math/Complex.java:39: warning: no main description
+    /** @return the imaginary part */
+        ^
+100 warnings

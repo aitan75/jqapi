@@ -975,11 +975,87 @@ Every inventory entry in section 4 carries its outcome and reason: retained as r
 
 ## 7. Comparisons (T014–T017)
 
-_Pending._
+Candidates are taken one at a time, in ranked order, from the findings measured in section 6 (T011). Correctness findings (F-R7, F-G2, F-O1 and the other P2 defects) are not optimization candidates: they change behaviour, so they are left for the ranked remaining work in section 9 rather than fixed inside this review.
+
+### 7.1 F-R2 — per-group operator scratch (historical candidate 2)
+
+**Frozen workload (T011)**, per [data-model.md](data-model.md) `Workload`:
+
+| Field | Value |
+| --- | --- |
+| Consumer entry point | `QuantumRegister.applyOperator(ComplexMatrix, List<Integer>)`, the default two-argument call used by `LocalSimulator` for every gate, and through it `LocalSimulator.execute()` and `CircuitSampler.sample` |
+| Fixture/parameters and size | H on q0 and CNOT(0, 19) on an existing 20-qubit register; H-all, X, H-all on 20 qubits including construction; H-all on 8 qubits sampled 1,000 times with seed 112 |
+| Execution mode | `JQAPIConfig.sequential(24)` (the bridge's mode and the default below 65,536 amplitudes) and `JQAPIConfig.getDefault()` (executor at 20 qubits) as the control that must not change |
+| Setup included or excluded | Gate rows exclude construction; circuit and sampling rows include it |
+| Metric and units | Median elapsed ms per operation; median bytes allocated by all Java threads per operation |
+
+**Independent reference.** `ScientificReferenceTest#analyticComplexBellStateAndNonAdjacentQubitOrder` (1e-12) and exact sequential/parallel parity in `QuantumRegisterParallelTest`.
+
+**Characterization added first (T012–T013, commit `0cced11`)**, passing on the baseline before the edit:
+- `QuantumRegisterOperatorValidationTest#defaultCallAppliesValidTargetsAndRejectsDuplicatesWithoutChangingState`: the default call applies H on q0 (amplitudes 0 and 2 equal √½ within 1e-15) and rejects targets `[0, 0]` leaving every amplitude bit-identical.
+- `QuantumRegisterParallelTest#simultaneousSequentialCallsOnIndependentRegistersMatchTheReference`: eight registers driven concurrently on four threads match a single-threaded reference exactly.
+
+**Boundary controls touched (principle VII).** Row *Operator targets* of the [boundary control register](plan.md#boundary-control-register): the change sits in the method that enforces it, after validation. Valid case (H on q0) and negative case (duplicate targets with an unchanged snapshot) pass on the baseline `0cced11` and on the candidate `4c0d973`. No other row applies: the change allocates less and adds no input, limit or policy.
+
+**Candidate (T015, commit `4c0d973`).** The sequential loop allocates one scratch pair per call and passes it to every group; the executor path still allocates a pair per group, because its groups can run concurrently. Validation, operator flattening, arithmetic order and the executor contract are unchanged. Full core suite on the candidate: 543 tests, 0 failures.
+
+**Comparison (T014, T016–T017)**, per [data-model.md](data-model.md) `Comparison`:
+
+| Field | Value |
+| --- | --- |
+| Finding and workload | F-R2; the frozen workload above, plus the compiled bridge in Node |
+| Baseline and candidate revisions | `0cced117e8fa8911ebc07c67b7a8c054e5d970be` and `4c0d973c0ba0e9c32f7f308dcf83b13415424dba` |
+| Patch identity | `git diff 0cced11 4c0d973`: `QuantumRegister.java` only, 11 insertions and 7 deletions |
+| Harness identity | `ReviewCandidateBenchmark`, `QuantumRegisterHotLoopBenchmark --baseline`, `MemoryLimitBenchmark --baseline` at the same test sources (the two revisions differ only in production code); bridge: a Node script importing each revision's TeaVM `jqapi.js` and timing `run` and `sample` on an 8-qubit H, CNOT ladder, H circuit |
+| Runtime/tool versions | JDK 25.0.3; TeaVM 0.15 (JDK 25); Node v24.14.1 |
+| Machine | Apple M2, 8 cores, 24 GiB, macOS 27.3, idle |
+| Heap/flags | `-Xms256m -Xmx1g`; Node defaults |
+| Warmup/repetitions | Harness defaults (20/30, 50/200, 3/7); bridge 20/30 |
+| Random policy | JVM sampling seed 112; bridge `sample` uses the bridge's unseeded source (timing only) |
+| Raw samples per process | Three alternating rounds per revision in fresh processes: `evidence/<revision>/session-*-round{1,2,3}/`, one file per harness plus `bridge-node.json` (module SHA-256 recorded in the file) |
+| Linked correctness check | Full core suite 543/543; the T012–T013 cases above; `ScientificReferenceTest` (1e-12); exact sequential/parallel parity; bridge module 30/30 tests including `BridgeCrossCheckTest` (compiled JS against the JVM) and `BridgeBudgetQasmTest`; Studio Vitest 76/76 with the rebuilt module |
+
+Results: median per round, baseline → candidate (three rounds each).
+
+| Workload | Config | Median ms | Allocated per operation |
+| --- | --- | --- | --- |
+| H on q0, 20 qubits (`ReviewCandidateBenchmark`) | sequential | 6.75, 6.41, 6.35 → 5.77, 5.30, 5.88 | 33,554,728 B → 360 B |
+| H on q0, 20 qubits (`QuantumRegisterHotLoopBenchmark`) | sequential | 6.41, 6.65, 6.81 → 5.45, 5.82, 5.82 | not measured by this harness |
+| CNOT(0, 19), 20 qubits (`ReviewCandidateBenchmark`) | sequential | 5.77, 6.26, 5.63 → 5.73, 5.66, 5.85 | 25,166,200 B → 472 B |
+| CNOT(0, 19), 20 qubits (`QuantumRegisterHotLoopBenchmark`) | sequential | 6.90, 5.89, 5.81 → 5.37, 5.80, 5.80 | not measured |
+| H-all, X, H-all incl. construction (`ReviewCandidateBenchmark`) | sequential | 298.1, 300.5, 278.7 → 234.4, 235.3, 228.6 | 1,539,386,832 B → 163,657,744 B |
+| H-all, X, H-all incl. construction (`MemoryLimitBenchmark`) | sequential | 123.9, 121.7, 124.3 → 115.5, 127.4, 123.8 | not measured |
+| Sample 8 qubits, 1,000 shots (`ReviewCandidateBenchmark`) | sequential | 18.8, 20.2, 18.4 → 15.3, 16.4, 17.2 | 114,528,376 B → 49,504,376 B |
+| Sample 8 qubits, 1,000 shots (`ReviewCandidateBenchmark`) | default | 18.0, 18.5, 18.8 → 14.9, 16.1, 15.1 | 114,528,376 B → 49,504,376 B |
+| Sample 8 qubits, 1,000 shots (`MemoryLimitBenchmark`) | sequential | 11.7, 10.9, 11.2 → 11.4, 11.4, 15.7 | not measured |
+| H on q0, 20 qubits (control: executor path) | default | 2.44, 2.18, 2.62 → 2.27, 2.22, 2.50 | 33,557,256 B → 33,557,256 B |
+| Zero-register construction (control: unchanged code) | sequential | 28.6, 28.1, 28.4 → 32.2, 31.6, 29.6 | 163,587,200 B → 163,587,200 B |
+| Bridge `run`, 8 qubits (Node) | sequential (bridge) | 1.061, 1.099, 0.994 → 0.845, 0.755, 0.816 | not available in Node |
+| Bridge `sample`, 8 qubits, 1,000 shots (Node) | sequential (bridge) | 388.1, 364.0, 363.6 → 130.4, 121.0, 124.5 | not available in Node |
+
+**Effect.**
+- *Allocation (deterministic):* per sequential gate from 2× the state size to under 500 B; the 20-qubit circuit from 1.54 GB to 164 MB (what remains is construction, F-R1); sampling at 8 qubits from 114.5 KB to 49.5 KB per shot.
+- *JVM time:* H on q0 improves about 10–15 % with non-overlapping round ranges in two harnesses. CNOT, the circuit and sampling under `MemoryLimitBenchmark` are within variation; `ReviewCandidateBenchmark` shows the circuit −20 % and sampling −15 to −17 %.
+- *Bridge (Node):* `run` −23 %, `sample` about 3× faster, with non-overlapping rounds. JavaScript pays far more per small typed array than the JVM.
+- *Executor path:* unchanged allocation and time within variation, as intended.
+
+**Uncertainty.** The unchanged construction row moved +4 to +13 % between revisions, which bounds the process-to-process drift on this machine; JVM time effects below that size are not claimed. The two harnesses still disagree on absolute circuit and sampling times for the same work (section 6); only within-harness pairs are compared. The bridge rows were measured in Node, not in Chromium, and attribute the bridge only.
+
+**Skipped.** The Studio journey (`benchmark:studio`, `benchmark:browser`) needs the Playwright 1.63 headless Chromium, which is not installed; downloading it awaits the maintainer's approval. The Studio comparison is recorded as skipped, not passed.
 
 ## 8. Dispositions (T018, T024)
 
-_Pending._
+### F-R2 — Changed
+
+| Field | Value |
+| --- | --- |
+| Decision | **Changed** |
+| Rationale | The finding's cost is allocation, and the reduction is deterministic and reproducible on every run (2× state size per sequential gate to under 500 B). Time is neutral to better on the JVM and markedly better in the compiled bridge. Scientific, parity, isolation and boundary checks pass; the executor path is untouched, so the default JVM configuration above 65,536 amplitudes behaves exactly as before |
+| Supporting checks/comparisons | Section 7.1 comparison and correctness list; boundary row *Operator targets* valid and negative cases on both revisions |
+| Resulting owner or revision | `QuantumRegister.applyOperator` (sequential branch) and `applyOperatorGroup`, commit `4c0d973`; rebuilt `jqapi-web/src/wasm/jqapi.js` from that revision |
+| Remaining limitation and priority | Studio journey in Chromium not measured (P2, pending browser install). Executor tasks still allocate per group (P3; measure separately if parallel allocation matters) |
+
+**Documentation (principle VIII).** No public or protected member was added, changed or removed: the edited method is private, and its comment now states the scratch contract. README triggers: none (no installation, CLI, dependency or default-behaviour change). Updated: `CHANGELOG.md` (user-visible speed-up in Studio sampling), `docs/java-25-review.md` (outcome of historical candidate 2) and `docs/benchmarks/README.md` (the harness added in T010). Javadoc check on `4c0d973`: exit 0, 100 warnings, none in `QuantumRegister.java`, identical to the baseline count ([output](evidence/4c0d973c0ba0e9c32f7f308dcf83b13415424dba/javadoc.txt)).
 
 ## 9. Verification (T025–T027)
 
