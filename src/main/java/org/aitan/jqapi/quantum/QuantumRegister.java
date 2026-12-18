@@ -522,13 +522,12 @@ public class QuantumRegister {
     }
 
     private void initializeQuantumRegister() {
-        ComplexVector registerStateToUpdate = new QubitZero().getValue();
-        this.input[0] = new QubitZero();
-        for (int i = 1; i < size; i++) {
-            registerStateToUpdate = new QubitZero().getValue().tensorProduct(registerStateToUpdate);
+        // |0...0>: written directly, without building the tensor product.
+        this.registerState = new double[2 << size];
+        this.registerState[0] = 1.0;
+        for (int i = 0; i < size; i++) {
             this.input[i] = new QubitZero();
         }
-        this.registerState = toInterleaved(registerStateToUpdate);
     }
 
     private void initializeQuantumRegister(Qubit[] qubits) {
