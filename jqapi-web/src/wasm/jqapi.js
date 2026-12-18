@@ -3277,6 +3277,9 @@ ju_HashMap_findNullKeyEntry = $this => {
     }
     return $m;
 },
+ju_HashMap_isEmpty = $this => {
+    return $this.$elementCount ? 0 : 1;
+},
 ju_HashMap_keySet = $this => {
     if ($this.$cachedKeySet === null)
         $this.$cachedKeySet = ju_HashMap$1__init_0($this);
@@ -10841,6 +10844,9 @@ ju_Collections$2_size = $this => {
 ju_Collections$2_get = ($this, $key) => {
     return null;
 },
+ju_Collections$2_isEmpty = $this => {
+    return 1;
+},
 ju_Collections$2_containsKey = ($this, $key) => {
     return 0;
 };
@@ -13424,6 +13430,9 @@ ju_TemplateCollections$SingleEntryMap_entrySet = $this => {
     if ($this.$entrySet1 === null)
         $this.$entrySet1 = ju_TemplateCollections$SingleElementSet__init_0($this.$entry0);
     return $this.$entrySet1;
+},
+ju_TemplateCollections$SingleEntryMap_isEmpty = $this => {
+    return 0;
 },
 jnci_UTF8Charset = $rt_classWithoutFields(jnc_Charset),
 jnci_UTF8Charset_INSTANCE = null,
@@ -16857,23 +16866,15 @@ function oajvs_GateSpec() {
 }
 let oajvs_GateSpec__init_ = ($this, $kind, $targets, $controls, $params, $matrix, $classicalTarget, $condition) => {
     let var$8, var$9, var$10, var$11;
-    a: {
-        jl_Record__init_($this);
-        ju_Objects_requireNonNull($kind, $rt_s(310));
-        if ($classicalTarget !== null) {
-            if ($classicalTarget.$intValue() >= 0 && $classicalTarget.$intValue() < 30) {
-                oajvs_GateKind_$callClinit();
-                if ($kind === oajvs_GateKind_MEASUREMENT && $targets.$size() == 1 && $controls.$isEmpty())
-                    break a;
-            }
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(492)));
-        }
-    }
-    if ($condition !== null) {
-        oajvs_GateKind_$callClinit();
-        if (!($kind !== oajvs_GateKind_MEASUREMENT && $kind !== oajvs_GateKind_RESET))
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(493)));
-    }
+    jl_Record__init_($this);
+    ju_Objects_requireNonNull($kind, $rt_s(310));
+    oajvs_GateKind_$callClinit();
+    if (!($kind !== oajvs_GateKind_MEASUREMENT && $kind !== oajvs_GateKind_RESET) && !(!$targets.$isEmpty() && $controls.$isEmpty() && $params.$isEmpty() && $matrix === null))
+        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append($kind)).$append1($rt_s(492))).$toString()));
+    if ($classicalTarget !== null && !($classicalTarget.$intValue() >= 0 && $classicalTarget.$intValue() < 30 && $kind === oajvs_GateKind_MEASUREMENT && $targets.$size() == 1 && $controls.$isEmpty()))
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(493)));
+    if ($condition !== null && !($kind !== oajvs_GateKind_MEASUREMENT && $kind !== oajvs_GateKind_RESET))
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(494)));
     var$8 = ju_List_copyOf($targets);
     var$9 = ju_List_copyOf($controls);
     var$10 = ju_Map_copyOf($params);
@@ -16892,7 +16893,7 @@ oajvs_GateSpec__init_0 = (var_0, var_1, var_2, var_3, var_4, var_5, var_6) => {
     return var_7;
 },
 oajvs_GateSpec_toString = $this => {
-    return ((((((((((((((((jl_StringBuilder__init_0($rt_s(494))).$append1($rt_s(495))).$append($this.$kind0)).$append1($rt_s(406))).$append($this.$targets2)).$append1($rt_s(405))).$append($this.$controls1)).$append1($rt_s(496))).$append($this.$params0)).$append1($rt_s(497))).$append($this.$matrix0)).$append1($rt_s(498))).$append($this.$classicalTarget0)).$append1($rt_s(499))).$append($this.$condition0)).$append1($rt_s(52))).$toString();
+    return ((((((((((((((((jl_StringBuilder__init_0($rt_s(495))).$append1($rt_s(496))).$append($this.$kind0)).$append1($rt_s(406))).$append($this.$targets2)).$append1($rt_s(405))).$append($this.$controls1)).$append1($rt_s(497))).$append($this.$params0)).$append1($rt_s(498))).$append($this.$matrix0)).$append1($rt_s(499))).$append($this.$classicalTarget0)).$append1($rt_s(500))).$append($this.$condition0)).$append1($rt_s(52))).$toString();
 },
 oajvs_GateSpec_hashCode = $this => {
     return ((((((((((((31 + ju_Objects_hashCode($this.$kind0) | 0) * 31 | 0) + ju_Objects_hashCode($this.$targets2) | 0) * 31 | 0) + ju_Objects_hashCode($this.$controls1) | 0) * 31 | 0) + ju_Objects_hashCode($this.$params0) | 0) * 31 | 0) + ju_Objects_hashCode($this.$matrix0) | 0) * 31 | 0) + ju_Objects_hashCode($this.$classicalTarget0) | 0) * 31 | 0) + ju_Objects_hashCode($this.$condition0) | 0;
@@ -17512,13 +17513,13 @@ jl_Long_parseLongImpl = ($s, $beginIndex, $endIndex, $radix) => {
                 var$12 = new jl_NumberFormatException;
                 var$13 = jl_String_valueOf($s.$subSequence($beginIndex, $endIndex));
                 var$14 = jl_StringBuilder__init_();
-                jl_StringBuilder_append(jl_StringBuilder_append(var$14, $rt_s(500)), var$13);
+                jl_StringBuilder_append(jl_StringBuilder_append(var$14, $rt_s(501)), var$13);
                 jl_NumberFormatException__init_0(var$12, jl_StringBuilder_toString(var$14));
                 $rt_throw(var$12);
             }
             var$6 = var$10;
         }
-        $rt_throw(jl_NumberFormatException__init_1($rt_s(501)));
+        $rt_throw(jl_NumberFormatException__init_1($rt_s(502)));
     }
     var$13 = new jl_NumberFormatException;
     var$14 = jl_StringBuilder__init_();
@@ -17681,9 +17682,9 @@ jm_BigInteger__init_1 = ($this, $val, $radix) => {
             jm_BigInteger_setFromString($this, $val, $radix);
             return;
         }
-        $rt_throw(jl_NumberFormatException__init_1($rt_s(502)));
+        $rt_throw(jl_NumberFormatException__init_1($rt_s(503)));
     }
-    $rt_throw(jl_NumberFormatException__init_1($rt_s(503)));
+    $rt_throw(jl_NumberFormatException__init_1($rt_s(504)));
 },
 jm_BigInteger__init_10 = (var_0, var_1) => {
     let var_2 = new jm_BigInteger();
@@ -17858,7 +17859,7 @@ jm_BigInteger_testBit = ($this, $n) => {
     if (!$n)
         return !($this.$digits.data[0] & 1) ? 0 : 1;
     if ($n < 0)
-        $rt_throw(jl_ArithmeticException__init_($rt_s(504)));
+        $rt_throw(jl_ArithmeticException__init_($rt_s(505)));
     $intCount = $n >> 5;
     if ($intCount >= $this.$numberLength)
         return $this.$sign0 >= 0 ? 0 : 1;
@@ -17928,7 +17929,7 @@ jm_BigInteger_multiply = ($this, $val) => {
 jm_BigInteger_pow = ($this, $exp) => {
     let $x;
     if ($exp < 0)
-        $rt_throw(jl_ArithmeticException__init_($rt_s(505)));
+        $rt_throw(jl_ArithmeticException__init_($rt_s(506)));
     if (!$exp) {
         jm_BigInteger_$callClinit();
         return jm_BigInteger_ONE;
@@ -17951,7 +17952,7 @@ jm_BigInteger_divideAndRemainder = ($this, $divisor) => {
     let $divisorSign, $divisorLen, $divisorDigits, $thisDigits, $thisLen, var$7, $cmp, var$9, var$10, $thisSign, $quotientLength, $quotientSign, $quotientDigits, $remainderDigits, $result0, $result1;
     $divisorSign = $divisor.$sign0;
     if (!$divisorSign)
-        $rt_throw(jl_ArithmeticException__init_($rt_s(506)));
+        $rt_throw(jl_ArithmeticException__init_($rt_s(507)));
     $divisorLen = $divisor.$numberLength;
     $divisorDigits = $divisor.$digits;
     if ($divisorLen == 1)
@@ -18453,7 +18454,7 @@ oajqg_Measurement_into = ($qubit, $classicalBit) => {
         oajqg_Measurement__init_(var$3, var$4, var$5);
         return var$3;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(507)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(508)));
 },
 oajqg_Measurement_classicalTarget = $this => {
     return $this.$classicalTarget1;
@@ -18608,7 +18609,7 @@ oajq_CircuitLevel_verify = ($this, $gate) => {
         ju_Objects_requireNonNull0(var$3);
         $verify = var$2.$anyMatch(oajq_CircuitLevel$verify$lambda$_5_1__init_0(var$3));
         if ($verify)
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(508)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(509)));
     }
 },
 oajq_CircuitLevel_lambda$verify$0 = $g => {
@@ -18734,7 +18735,7 @@ jur_UCISequenceSet_getName = $this => {
     let var$1, var$2;
     var$1 = $this.$string2;
     var$2 = jl_StringBuilder__init_();
-    jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(509)), var$1);
+    jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(510)), var$1);
     return jl_StringBuilder_toString(var$2);
 };
 function jur_CharClass$16() {
@@ -19039,7 +19040,7 @@ jur_CompositeRangeSet_getName = $this => {
     var$1 = jl_String_valueOf($this.$withoutSurrogates);
     var$2 = jl_String_valueOf($this.$withSurrogates);
     var$3 = jl_StringBuilder__init_();
-    jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(510)), var$1), $rt_s(511)), var$2);
+    jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(511)), var$1), $rt_s(512)), var$2);
     return jl_StringBuilder_toString(var$3);
 },
 jur_CompositeRangeSet_hasConsumed = ($this, $matchResult) => {
@@ -19203,7 +19204,7 @@ jur_FinalSet_matches = ($this, $stringIndex, $testString, $matchResult) => {
     return $stringIndex;
 },
 jur_FinalSet_getName = $this => {
-    return $rt_s(512);
+    return $rt_s(513);
 },
 oaju_Utils = $rt_classWithoutFields(),
 oaju_Utils_round = ($value, $scale) => {
@@ -19240,19 +19241,19 @@ oajqs_CircuitSampler_sample = ($circuit, $options) => {
     return oajqs_CircuitSampler_execute($circuit, $options, null);
 },
 oajqs_CircuitSampler_sample0 = ($circuit, $options, $initialState) => {
-    return oajqs_CircuitSampler_execute($circuit, $options, ju_Objects_requireNonNull($initialState, $rt_s(513)));
+    return oajqs_CircuitSampler_execute($circuit, $options, ju_Objects_requireNonNull($initialState, $rt_s(514)));
 },
 oajqs_CircuitSampler_execute = ($circuit, $options, $initialState) => {
     let $size, $classicalIndexes, $indexes, $work, var$8, var$9, $random, var$11, var$12, var$13, $histogramCells, $counts, $classicalCounts, $one, $shot, $simulator, $records, $classicalOutcome, var$22, $bit, var$24, $measured, $outcome, var$27, $index;
-    ju_Objects_requireNonNull($circuit, $rt_s(514));
-    ju_Objects_requireNonNull($options, $rt_s(515));
+    ju_Objects_requireNonNull($circuit, $rt_s(515));
+    ju_Objects_requireNonNull($options, $rt_s(516));
     $circuit.$validateClassicalOperations();
     $size = $circuit.$getInputSize();
     $classicalIndexes = oajqs_SamplingOptions_classicalIndexesFor($options, $circuit.$getNumClassicalBits());
     $indexes = oajqs_SamplingOptions_indexesFor($options, $size);
     $work = Long_mul(Long_fromInt(oajqs_SamplingOptions_shots($options)), Long_shl(Long_fromInt(1), $size));
     if (Long_gt($work, Long_div(oajqs_SamplingOptions_maxWork($options), oajqs_CircuitSampler_passes($circuit))))
-        $rt_throw(oaje_JQApiLimitException__init_($rt_s(516)));
+        $rt_throw(oaje_JQApiLimitException__init_($rt_s(517)));
     var$8 = $classicalIndexes.data;
     var$9 = $indexes.data;
     $random = oajqs_SamplingOptions_newRandom($options);
@@ -19261,7 +19262,7 @@ oajqs_CircuitSampler_execute = ($circuit, $options, $initialState) => {
     var$13 = var$8.length;
     $histogramCells = Long_add(var$12, !var$13 ? Long_ZERO : Long_shl(Long_fromInt(1), var$13));
     if (Long_gt($histogramCells, oajqs_SamplingOptions_maxWork($options)))
-        $rt_throw(oaje_JQApiLimitException__init_($rt_s(517)));
+        $rt_throw(oaje_JQApiLimitException__init_($rt_s(518)));
     $counts = $rt_createIntArray(1 << var$11);
     $classicalCounts = !var$13 ? $rt_createIntArray(0) : $rt_createIntArray(1 << var$13);
     $one = oajq_QubitOne__init_();
@@ -19372,7 +19373,7 @@ jur_EmptySet_findBack = ($this, $stringIndex, $startSearch, $testString, $matchR
     return $startSearch;
 },
 jur_EmptySet_getName = $this => {
-    return $rt_s(518);
+    return $rt_s(519);
 },
 jur_EmptySet_hasConsumed = ($this, $mr) => {
     return 0;
@@ -19447,6 +19448,9 @@ ju_TemplateCollections$NEtriesMap_toEntryArray = ($this, $entries) => {
 },
 ju_TemplateCollections$NEtriesMap_size = $this => {
     return $this.$data0.data.length;
+},
+ju_TemplateCollections$NEtriesMap_isEmpty = $this => {
+    return $this.$data0.data.length ? 0 : 1;
 },
 ju_TemplateCollections$NEtriesMap_containsKey = ($this, $key) => {
     let $suggestedIndex, $i;
@@ -19684,7 +19688,7 @@ oajm_ComplexVector_getData = $this => {
 oajm_ComplexVector_innerProduct = ($this, $vector) => {
     let $sum, $d, $i;
     if ($this.$getDimension() != $vector.$getDimension())
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(519))).$append2($this.$getDimension())).$append1($rt_s(520))).$append2($vector.$getDimension())).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(520))).$append2($this.$getDimension())).$append1($rt_s(521))).$append2($vector.$getDimension())).$toString()));
     oajm_Complex_$callClinit();
     $sum = oajm_Complex_ZERO;
     $d = $this.$getDimension();
@@ -19729,7 +19733,7 @@ oajm_ComplexVector_hashCode = $this => {
     return $result;
 },
 oajm_ComplexVector_toString = $this => {
-    return ((((jl_StringBuilder__init_()).$append1($rt_s(521))).$append1(ju_Arrays_toString($this.$getData0()))).$append0(125)).$toString();
+    return ((((jl_StringBuilder__init_()).$append1($rt_s(522))).$append1(ju_Arrays_toString($this.$getData0()))).$append0(125)).$toString();
 },
 oajm_ComplexVector_box = ($re, $im) => {
     if ($re === 0.0 && $im === 0.0) {
@@ -19785,7 +19789,7 @@ oajw_BrowserBudget_config = () => {
 },
 oajw_BrowserBudget_input = $value => {
     if ($value === null)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(522)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(523)));
     oajw_BrowserBudget_require(jl_String_length($value) > 1000000 ? 0 : 1);
 },
 oajw_BrowserBudget_check = $spec => {
@@ -19830,7 +19834,7 @@ oajw_BrowserBudget_work = ($spec, $trajectories, $extraPasses) => {
 oajw_BrowserBudget_require = $allowed => {
     if ($allowed)
         return;
-    $rt_throw(oaje_JQApiLimitException__init_($rt_s(523)));
+    $rt_throw(oaje_JQApiLimitException__init_($rt_s(524)));
 };
 function ju_AbstractMap$SimpleEntry() {
     let a = this; jl_Object.call(a);
@@ -19917,13 +19921,13 @@ oaj_JQAPIConfig__init_0 = ($this, $maxQubits, $maxSearchQubits, $parallelEnabled
     oaj_JQAPIConfig_$callClinit();
     jl_Object__init_($this);
     if ($maxQubits <= 0)
-        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(524))).$append2($maxQubits)).$toString()));
-    if ($maxQubits > 30)
         $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(525))).$append2($maxQubits)).$toString()));
+    if ($maxQubits > 30)
+        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(526))).$append2($maxQubits)).$toString()));
     if ($maxSearchQubits <= 0)
-        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(526))).$append2($maxSearchQubits)).$toString()));
-    if ($maxSearchQubits > 30)
         $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(527))).$append2($maxSearchQubits)).$toString()));
+    if ($maxSearchQubits > 30)
+        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(528))).$append2($maxSearchQubits)).$toString()));
     if ($parallelThreshold >= 1) {
         $this.$maxQubits0 = $maxQubits;
         $this.$maxSearchQubits = $maxSearchQubits;
@@ -19932,7 +19936,7 @@ oaj_JQAPIConfig__init_0 = ($this, $maxQubits, $maxSearchQubits, $parallelEnabled
         $this.$operatorExecutor0 = $operatorExecutor;
         return;
     }
-    $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(528))).$append2($parallelThreshold)).$toString()));
+    $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(529))).$append2($parallelThreshold)).$toString()));
 },
 oaj_JQAPIConfig__init_ = (var_0, var_1, var_2, var_3, var_4) => {
     let var_5 = new oaj_JQAPIConfig();
@@ -19972,8 +19976,8 @@ oaj_JQAPIConfig_operatorExecutor = $this => {
     return $this.$operatorExecutor0;
 },
 oaj_JQAPIConfig__clinit_ = () => {
-    oaj_JQAPIConfig_RESOLVED_PARALLEL_ENABLED = oaj_JQAPIConfig_readBooleanProperty($rt_s(529), 1);
-    oaj_JQAPIConfig_RESOLVED_PARALLEL_THRESHOLD = oaj_JQAPIConfig_readThresholdProperty($rt_s(530), 65536);
+    oaj_JQAPIConfig_RESOLVED_PARALLEL_ENABLED = oaj_JQAPIConfig_readBooleanProperty($rt_s(530), 1);
+    oaj_JQAPIConfig_RESOLVED_PARALLEL_THRESHOLD = oaj_JQAPIConfig_readThresholdProperty($rt_s(531), 65536);
 };
 function oajq_QuantumRegister$resetQubitAtIndexes$lambda$_25_1() {
     jl_Object.call(this);
@@ -20347,7 +20351,7 @@ jur_EOISet_hasConsumed = ($this, $matchResult) => {
     return 0;
 },
 jur_EOISet_getName = $this => {
-    return $rt_s(531);
+    return $rt_s(532);
 },
 ju_Spliterator = $rt_classWithoutFields(0);
 function jusi_SpliteratorOverCollection() {
@@ -20530,7 +20534,7 @@ function oajqc_ClassicalRecord() {
 let oajqc_ClassicalRecord__init_ = ($this, $bit) => {
     jl_Record__init_($this);
     if ($bit && $bit != 1)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(532)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(533)));
     $this.$bit0 = $bit;
 },
 oajqc_ClassicalRecord__init_0 = var_0 => {
@@ -20539,7 +20543,7 @@ oajqc_ClassicalRecord__init_0 = var_0 => {
     return var_1;
 },
 oajqc_ClassicalRecord_toString = $this => {
-    return ((((jl_StringBuilder__init_0($rt_s(533))).$append1($rt_s(534))).$append2($this.$bit0)).$append1($rt_s(52))).$toString();
+    return ((((jl_StringBuilder__init_0($rt_s(534))).$append1($rt_s(535))).$append2($this.$bit0)).$append1($rt_s(52))).$toString();
 },
 oajqc_ClassicalRecord_hashCode = $this => {
     return 31 + jl_Integer_hashCode($this.$bit0) | 0;
@@ -20601,7 +20605,7 @@ jur_MultiLineSOLSet_hasConsumed = ($this, $matchResult) => {
     return 0;
 },
 jur_MultiLineSOLSet_getName = $this => {
-    return $rt_s(535);
+    return $rt_s(536);
 };
 function oajvs_ComplexCell() {
     let a = this; jl_Record.call(a);
@@ -20619,7 +20623,7 @@ oajvs_ComplexCell__init_0 = (var_0, var_1) => {
     return var_2;
 },
 oajvs_ComplexCell_toString = $this => {
-    return ((((((jl_StringBuilder__init_0($rt_s(536))).$append1($rt_s(537))).$append4($this.$re0)).$append1($rt_s(538))).$append4($this.$im0)).$append1($rt_s(52))).$toString();
+    return ((((((jl_StringBuilder__init_0($rt_s(537))).$append1($rt_s(538))).$append4($this.$re0)).$append1($rt_s(539))).$append4($this.$im0)).$append1($rt_s(52))).$toString();
 },
 oajvs_ComplexCell_hashCode = $this => {
     return ((31 + jl_Double_hashCode($this.$re0) | 0) * 31 | 0) + jl_Double_hashCode($this.$im0) | 0;
@@ -20741,14 +20745,14 @@ jur_AbstractCharClass$LazyJavaTitleCase_computeValue = $this => {
 oajvo_OpenQasmSerializer = $rt_classWithoutFields(),
 oajvo_OpenQasmSerializer_serialize = ($spec, $config) => {
     let $output, $bit, $operations, var$6, $level, $used, var$9, $original, $operands, var$12, $operand, var$14, $gate, $gateOperands, $mapping, $placements, var$19, $placement, var$21, var$22;
-    ju_Objects_requireNonNull($spec, $rt_s(539));
+    ju_Objects_requireNonNull($spec, $rt_s(540));
     ju_Objects_requireNonNull($config, $rt_s(8));
     if (oajvs_CircuitSpec_numQubits($spec) >= 1 && oajvs_CircuitSpec_numQubits($spec) <= oaj_JQAPIConfig_maxQubits($config) && oajvs_CircuitSpec_numClassicalBits($spec) <= oaj_JQAPIConfig_maxQubits($config)) {
-        $output = jl_StringBuilder__init_0($rt_s(540));
-        (($output.$append1($rt_s(541))).$append2(oajvs_CircuitSpec_numQubits($spec))).$append1($rt_s(542));
+        $output = jl_StringBuilder__init_0($rt_s(541));
+        (($output.$append1($rt_s(542))).$append2(oajvs_CircuitSpec_numQubits($spec))).$append1($rt_s(543));
         $bit = 0;
         while ($bit < oajvs_CircuitSpec_numClassicalBits($spec)) {
-            (($output.$append1($rt_s(543))).$append2($bit)).$append1($rt_s(544));
+            (($output.$append1($rt_s(544))).$append2($bit)).$append1($rt_s(545));
             $bit = $bit + 1 | 0;
         }
         $operations = 0;
@@ -20766,7 +20770,7 @@ oajvo_OpenQasmSerializer_serialize = ($spec, $config) => {
                 while (var$12.$hasNext()) {
                     $operand = (var$12.$next()).$intValue();
                     if (!$used.$add(jl_Integer_valueOf($operand)))
-                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(545)));
+                        $rt_throw(jl_IllegalArgumentException__init_($rt_s(546)));
                 }
                 var$14 = (oajvo_OpenQasmSerializer_lowerSwaps($original)).$iterator();
                 while (var$14.$hasNext()) {
@@ -20780,10 +20784,10 @@ oajvo_OpenQasmSerializer_serialize = ($spec, $config) => {
                         $placement = var$19.$next();
                         $operations = $operations + 1 | 0;
                         if ($operations > 10000)
-                            $rt_throw(oaje_JQApiLimitException__init_($rt_s(546)));
+                            $rt_throw(oaje_JQApiLimitException__init_($rt_s(547)));
                         if (oajvs_GateSpec_condition($gate) !== null) {
-                            var$21 = (($output.$append1($rt_s(547))).$append2(oajqc_Condition_bitIndex(oajvs_GateSpec_condition($gate)))).$append1($rt_s(548));
-                            (var$21.$append2(oajqc_Condition_expected(oajvs_GateSpec_condition($gate)))).$append1($rt_s(549));
+                            var$21 = (($output.$append1($rt_s(548))).$append2(oajqc_Condition_bitIndex(oajvs_GateSpec_condition($gate)))).$append1($rt_s(549));
+                            (var$21.$append2(oajqc_Condition_expected(oajvs_GateSpec_condition($gate)))).$append1($rt_s(550));
                         }
                         $output.$append1(oajvo_OpenQasmGates$Mapping_name($mapping));
                         if (!(oajvo_OpenQasmGates$Mapping_parameters($mapping)).$isEmpty()) {
@@ -20791,28 +20795,28 @@ oajvo_OpenQasmSerializer_serialize = ($spec, $config) => {
                             var$22 = (oajvo_OpenQasmGates$Mapping_parameters($mapping)).$stream();
                             var$21 = oajvo_OpenQasmSerializer$serialize$lambda$_2_2__init_0($gate);
                             var$21 = var$22.$map(var$21);
-                            var$21 = var$21.$collect(jus_Collectors_joining($rt_s(550)));
+                            var$21 = var$21.$collect(jus_Collectors_joining($rt_s(551)));
                             var$21 = var$12.$append1(var$21);
                             var$21.$append0(41);
                         }
                         var$21 = $output.$append0(32);
                         var$12 = ($placement.$stream()).$map(oajvo_OpenQasmSerializer$serialize$lambda$_2_1__init_0());
-                        var$12 = var$12.$collect(jus_Collectors_joining($rt_s(550)));
+                        var$12 = var$12.$collect(jus_Collectors_joining($rt_s(551)));
                         var$21.$append1(var$12);
                         var$21 = oajvs_GateSpec_kind($gate);
                         oajvs_GateKind_$callClinit();
                         if (var$21 === oajvs_GateKind_MEASUREMENT)
-                            (($output.$append1($rt_s(551))).$append(oajvs_GateSpec_classicalTarget($gate))).$append1($rt_s(552));
-                        $output.$append1($rt_s(553));
+                            (($output.$append1($rt_s(552))).$append(oajvs_GateSpec_classicalTarget($gate))).$append1($rt_s(553));
+                        $output.$append1($rt_s(554));
                         if ($output.$length() > 1000000)
-                            $rt_throw(oaje_JQApiLimitException__init_($rt_s(554)));
+                            $rt_throw(oaje_JQApiLimitException__init_($rt_s(555)));
                     }
                 }
             }
         }
         return $output.$toString();
     }
-    $rt_throw(oaje_JQApiLimitException__init_($rt_s(555)));
+    $rt_throw(oaje_JQApiLimitException__init_($rt_s(556)));
 },
 oajvo_OpenQasmSerializer_lowerSwaps = $gate => {
     let var$2, $a, $b, $middle, var$6, var$7, var$8;
@@ -20839,7 +20843,7 @@ oajvo_OpenQasmSerializer_cx = ($control, $target, $source) => {
     return var$4;
 },
 oajvo_OpenQasmSerializer_lambda$serialize$1 = $index => {
-    return ((((jl_StringBuilder__init_()).$append1($rt_s(556))).$append($index)).$append1($rt_s(52))).$toString();
+    return ((((jl_StringBuilder__init_()).$append1($rt_s(557))).$append($index)).$append1($rt_s(52))).$toString();
 },
 oajvo_OpenQasmSerializer_lambda$serialize$0 = ($gate, $parameter) => {
     return jl_Double_toString(((oajvs_GateSpec_params($gate)).$get($parameter)).$doubleValue());
@@ -20893,7 +20897,7 @@ jur_PreviousMatch_hasConsumed = ($this, $matchResult) => {
     return 0;
 },
 jur_PreviousMatch_getName = $this => {
-    return $rt_s(557);
+    return $rt_s(558);
 };
 function oajm_Complex() {
     let a = this; jl_Object.call(a);
@@ -20956,7 +20960,7 @@ oajm_Complex_conjugate = $this => {
     return oajm_Complex__init_($this.$real,  -$this.$imaginary);
 },
 oajm_Complex_toString = $this => {
-    return ((((((jl_StringBuilder__init_()).$append1($rt_s(558))).$append4($this.$real)).$append1($rt_s(62))).$append4($this.$imaginary)).$append1($rt_s(559))).$toString();
+    return ((((((jl_StringBuilder__init_()).$append1($rt_s(559))).$append4($this.$real)).$append1($rt_s(62))).$append4($this.$imaginary)).$append1($rt_s(560))).$toString();
 },
 oajm_Complex__clinit_ = () => {
     oajm_Complex_ZERO = oajm_Complex__init_(0.0, 0.0);
@@ -21046,23 +21050,23 @@ oajvs_GateKind__clinit_ = () => {
     oajvs_GateKind_Z = oajvs_GateKind__init_($rt_s(483), 3);
     oajvs_GateKind_S = oajvs_GateKind__init_($rt_s(105), 4);
     oajvs_GateKind_T = oajvs_GateKind__init_($rt_s(484), 5);
-    oajvs_GateKind_CNOT = oajvs_GateKind__init_($rt_s(560), 6);
+    oajvs_GateKind_CNOT = oajvs_GateKind__init_($rt_s(561), 6);
     oajvs_GateKind_CZ = oajvs_GateKind__init_($rt_s(397), 7);
     oajvs_GateKind_CY = oajvs_GateKind__init_($rt_s(396), 8);
-    oajvs_GateKind_SWAP = oajvs_GateKind__init_($rt_s(561), 9);
-    oajvs_GateKind_CSWAP = oajvs_GateKind__init_($rt_s(562), 10);
-    oajvs_GateKind_TOFFOLI = oajvs_GateKind__init_($rt_s(563), 11);
-    oajvs_GateKind_RX = oajvs_GateKind__init_($rt_s(564), 12);
-    oajvs_GateKind_RY = oajvs_GateKind__init_($rt_s(565), 13);
-    oajvs_GateKind_RZ = oajvs_GateKind__init_($rt_s(566), 14);
-    oajvs_GateKind_PHASE = oajvs_GateKind__init_($rt_s(567), 15);
+    oajvs_GateKind_SWAP = oajvs_GateKind__init_($rt_s(562), 9);
+    oajvs_GateKind_CSWAP = oajvs_GateKind__init_($rt_s(563), 10);
+    oajvs_GateKind_TOFFOLI = oajvs_GateKind__init_($rt_s(564), 11);
+    oajvs_GateKind_RX = oajvs_GateKind__init_($rt_s(565), 12);
+    oajvs_GateKind_RY = oajvs_GateKind__init_($rt_s(566), 13);
+    oajvs_GateKind_RZ = oajvs_GateKind__init_($rt_s(567), 14);
+    oajvs_GateKind_PHASE = oajvs_GateKind__init_($rt_s(568), 15);
     oajvs_GateKind_U3 = oajvs_GateKind__init_($rt_s(377), 16);
-    oajvs_GateKind_MULTI_CONTROLLED = oajvs_GateKind__init_($rt_s(568), 17);
-    oajvs_GateKind_ORACLE = oajvs_GateKind__init_($rt_s(569), 18);
-    oajvs_GateKind_GENERIC = oajvs_GateKind__init_($rt_s(570), 19);
-    oajvs_GateKind_MEASUREMENT = oajvs_GateKind__init_($rt_s(571), 20);
-    oajvs_GateKind_RESET = oajvs_GateKind__init_($rt_s(572), 21);
-    oajvs_GateKind_IDENTITY = oajvs_GateKind__init_($rt_s(573), 22);
+    oajvs_GateKind_MULTI_CONTROLLED = oajvs_GateKind__init_($rt_s(569), 17);
+    oajvs_GateKind_ORACLE = oajvs_GateKind__init_($rt_s(570), 18);
+    oajvs_GateKind_GENERIC = oajvs_GateKind__init_($rt_s(571), 19);
+    oajvs_GateKind_MEASUREMENT = oajvs_GateKind__init_($rt_s(572), 20);
+    oajvs_GateKind_RESET = oajvs_GateKind__init_($rt_s(573), 21);
+    oajvs_GateKind_IDENTITY = oajvs_GateKind__init_($rt_s(574), 22);
     oajvs_GateKind_$VALUES = oajvs_GateKind_$values();
 },
 jur_NonCapFSet = $rt_classWithoutFields(jur_FSet);
@@ -21081,7 +21085,7 @@ jur_NonCapFSet_matches = ($this, $stringIndex, $testString, $matchResult) => {
     return $this.$next6.$matches($stringIndex, $testString, $matchResult);
 },
 jur_NonCapFSet_getName = $this => {
-    return $rt_s(574);
+    return $rt_s(575);
 },
 jur_NonCapFSet_hasConsumed = ($this, $mr) => {
     return 0;
@@ -21166,7 +21170,7 @@ jl_System_arraycopy = ($src, $srcPos, $dest, $destPos, $length) => {
         }
         $rt_throw(jl_IndexOutOfBoundsException__init_());
     }
-    $rt_throw(jl_NullPointerException__init_0($rt_s(575)));
+    $rt_throw(jl_NullPointerException__init_0($rt_s(576)));
 },
 jl_System_fastArraycopy = ($src, $srcPos, $dest, $destPos, $length) => {
     let var$6;
@@ -21203,19 +21207,19 @@ jl_System_initPropertiesIfNeeded = () => {
     let var$1;
     if (jl_System_properties === null) {
         var$1 = ju_Properties__init_1();
-        var$1.$put($rt_s(576), $rt_s(577));
-        var$1.$put($rt_s(578), $rt_s(579));
-        var$1.$put($rt_s(580), !(otrf_VirtualFileSystemProvider_getInstance()).$isWindows() ? $rt_s(475) : $rt_s(581));
-        var$1.$put($rt_s(582), !(otrf_VirtualFileSystemProvider_getInstance()).$isWindows() ? $rt_s(583) : $rt_s(584));
-        var$1.$put($rt_s(585), jl_System_lineSeparator());
-        var$1.$put($rt_s(586), jl_System_getTempDir());
-        var$1.$put($rt_s(587), $rt_s(577));
-        var$1.$put($rt_s(588), jl_System_getHomeDir());
+        var$1.$put($rt_s(577), $rt_s(578));
+        var$1.$put($rt_s(579), $rt_s(580));
+        var$1.$put($rt_s(581), !(otrf_VirtualFileSystemProvider_getInstance()).$isWindows() ? $rt_s(475) : $rt_s(582));
+        var$1.$put($rt_s(583), !(otrf_VirtualFileSystemProvider_getInstance()).$isWindows() ? $rt_s(584) : $rt_s(585));
+        var$1.$put($rt_s(586), jl_System_lineSeparator());
+        var$1.$put($rt_s(587), jl_System_getTempDir());
+        var$1.$put($rt_s(588), $rt_s(578));
+        var$1.$put($rt_s(589), jl_System_getHomeDir());
         jl_System_properties = ju_Properties__init_2(var$1);
     }
 },
 jl_System_getTempDir = () => {
-    return $rt_s(589);
+    return $rt_s(590);
 },
 jl_System_getHomeDir = () => {
     return $rt_s(475);
@@ -21225,7 +21229,7 @@ jl_System_getProperty = $key => {
     return jl_System_properties.$getProperty($key);
 },
 jl_System_lineSeparator = () => {
-    return $rt_s(590);
+    return $rt_s(591);
 },
 jm_Conversion = $rt_classWithoutFields(),
 jm_Conversion_digitFitInInt = null,
@@ -21491,7 +21495,7 @@ jur_DotAllSet_matches = ($this, $stringIndex, $testString, $matchResult) => {
     return $this.$next6.$matches(var$5, $testString, $matchResult);
 },
 jur_DotAllSet_getName = $this => {
-    return $rt_s(591);
+    return $rt_s(592);
 },
 jur_DotAllSet_setNext = ($this, $next) => {
     $this.$next6 = $next;
@@ -21550,7 +21554,7 @@ oajvs_LevelSpec__init_0 = var_0 => {
     return var_1;
 },
 oajvs_LevelSpec_toString = $this => {
-    return ((((jl_StringBuilder__init_0($rt_s(592))).$append1($rt_s(593))).$append($this.$gates1)).$append1($rt_s(52))).$toString();
+    return ((((jl_StringBuilder__init_0($rt_s(593))).$append1($rt_s(594))).$append($this.$gates1)).$append1($rt_s(52))).$toString();
 },
 oajvs_LevelSpec_hashCode = $this => {
     return 31 + ju_Objects_hashCode($this.$gates1) | 0;
@@ -21657,7 +21661,7 @@ jur_HangulDecomposedCharSet_getName = $this => {
     let var$1, var$2;
     var$1 = jur_HangulDecomposedCharSet_getDecomposedChar($this);
     var$2 = jl_StringBuilder__init_();
-    jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(594)), var$1);
+    jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(595)), var$1);
     return jl_StringBuilder_toString(var$2);
 },
 jur_HangulDecomposedCharSet_matches = ($this, $strIndex, $testString, $matchResult) => {
@@ -21785,7 +21789,7 @@ let oajqg_ConditionalGate__init_ = ($this, $gate, $condition) => {
         $this.$condition1 = ju_Objects_requireNonNull($condition, $rt_s(317));
         return;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(595)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(596)));
 },
 oajqg_ConditionalGate__init_0 = (var_0, var_1) => {
     let var_2 = new oajqg_ConditionalGate();
@@ -22197,7 +22201,7 @@ jm_Multiplication_powerOf10 = $exp => {
         return (jm_Multiplication_bigFivePows.data[1].$pow1($intExp)).$shiftLeft($intExp);
     $byteArraySize = Long_add(Long_fromInt(1), Long_fromNumber(Long_toNumber($exp) / 2.4082399653118496));
     if (Long_gt($byteArraySize, Long_fromInt(1000000)))
-        $rt_throw(jl_ArithmeticException__init_($rt_s(596)));
+        $rt_throw(jl_ArithmeticException__init_($rt_s(597)));
     if (Long_le($exp, Long_fromInt(2147483647)))
         return (jm_Multiplication_bigFivePows.data[1].$pow1($intExp)).$shiftLeft($intExp);
     $powerOfFive = jm_Multiplication_bigFivePows.data[1].$pow1(2147483647);
@@ -22295,7 +22299,7 @@ jur_WordBoundary_hasConsumed = ($this, $matchResult) => {
     return 0;
 },
 jur_WordBoundary_getName = $this => {
-    return $rt_s(597);
+    return $rt_s(598);
 },
 jur_WordBoundary_isSpace = ($this, $ch, $index, $leftBound, $testString) => {
     let var$5;
@@ -22471,9 +22475,9 @@ jl_Double_parseDouble = $string => {
                             $start = $start + 1 | 0;
                         }
                     } else {
-                        if ($c == 73 && ($end - $start | 0) == 8 && jl_String_regionMatches($string, 0, $start, $rt_s(598), 0, 8))
+                        if ($c == 73 && ($end - $start | 0) == 8 && jl_String_regionMatches($string, 0, $start, $rt_s(599), 0, 8))
                             return !$negative ? Infinity : (-Infinity);
-                        if ($c == 78 && ($end - $start | 0) == 3 && jl_String_regionMatches($string, 0, $start, $rt_s(599), 0, 3))
+                        if ($c == 78 && ($end - $start | 0) == 3 && jl_String_regionMatches($string, 0, $start, $rt_s(600), 0, 3))
                             return NaN;
                         $rt_throw(jl_NumberFormatException__init_());
                     }
@@ -22823,7 +22827,7 @@ oajvo_OpenQasmParser$Argument__init_ = (var_0, var_1) => {
     return var_2;
 },
 oajvo_OpenQasmParser$Argument_toString = $this => {
-    return ((((((jl_StringBuilder__init_0($rt_s(600))).$append1($rt_s(601))).$append($this.$indexes0)).$append1($rt_s(602))).$append23($this.$wholeRegister0)).$append1($rt_s(52))).$toString();
+    return ((((((jl_StringBuilder__init_0($rt_s(601))).$append1($rt_s(602))).$append($this.$indexes0)).$append1($rt_s(603))).$append23($this.$wholeRegister0)).$append1($rt_s(52))).$toString();
 },
 oajvo_OpenQasmParser$Argument_hashCode = $this => {
     return ((31 + ju_Objects_hashCode($this.$indexes0) | 0) * 31 | 0) + jl_Boolean_hashCode($this.$wholeRegister0) | 0;
@@ -23039,12 +23043,12 @@ let oajqc_Condition__init_0 = ($this, $bitIndex, $expected) => {
     jl_Record__init_($this);
     if ($bitIndex >= 0 && $bitIndex < 30) {
         if ($expected && $expected != 1)
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(603)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(604)));
         $this.$bitIndex0 = $bitIndex;
         $this.$expected0 = $expected;
         return;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(604)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(605)));
 },
 oajqc_Condition__init_ = (var_0, var_1) => {
     let var_2 = new oajqc_Condition();
@@ -23052,7 +23056,7 @@ oajqc_Condition__init_ = (var_0, var_1) => {
     return var_2;
 },
 oajqc_Condition_toString = $this => {
-    return ((((((jl_StringBuilder__init_0($rt_s(605))).$append1($rt_s(606))).$append2($this.$bitIndex0)).$append1($rt_s(607))).$append2($this.$expected0)).$append1($rt_s(52))).$toString();
+    return ((((((jl_StringBuilder__init_0($rt_s(606))).$append1($rt_s(607))).$append2($this.$bitIndex0)).$append1($rt_s(608))).$append2($this.$expected0)).$append1($rt_s(52))).$toString();
 },
 oajqc_Condition_hashCode = $this => {
     return ((31 + jl_Integer_hashCode($this.$bitIndex0) | 0) * 31 | 0) + jl_Integer_hashCode($this.$expected0) | 0;
@@ -23081,7 +23085,7 @@ oajw_JqapiBridge_$callClinit = () => {
 },
 oajw_JqapiBridge_capabilities = () => {
     oajw_JqapiBridge_$callClinit();
-    return $rt_s(608);
+    return $rt_s(609);
 },
 oajw_JqapiBridge_importQasm = $source => {
     let $spec, var$3, $e, $$je;
@@ -23092,7 +23096,7 @@ oajw_JqapiBridge_importQasm = $source => {
                 oajw_BrowserBudget_input($source);
                 $spec = oajvo_OpenQasmParser_parse($source, oajw_BrowserBudget_config());
                 oajw_BrowserBudget_check($spec);
-                var$3 = oajw_JqapiBridge_boundedResult(((((jl_StringBuilder__init_()).$append1($rt_s(609))).$append1(oajvs_CircuitSpecJson_toJson($spec))).$append1($rt_s(610))).$toString());
+                var$3 = oajw_JqapiBridge_boundedResult(((((jl_StringBuilder__init_()).$append1($rt_s(610))).$append1(oajvs_CircuitSpecJson_toJson($spec))).$append1($rt_s(611))).$toString());
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof oaje_JQApiLimitException) {
@@ -23111,7 +23115,7 @@ oajw_JqapiBridge_importQasm = $source => {
         }
         return oajw_JqapiBridge_qasmError($e);
     }
-    return oajw_JqapiBridge_error($rt_s(611));
+    return oajw_JqapiBridge_error($rt_s(612));
 },
 oajw_JqapiBridge_exportQasm = $specJson => {
     let $source, var$3, $e, $$je;
@@ -23120,7 +23124,7 @@ oajw_JqapiBridge_exportQasm = $specJson => {
         b: {
             try {
                 $source = oajvo_OpenQasmSerializer_serialize(oajw_JqapiBridge_parseSpec($specJson), oajw_BrowserBudget_config());
-                var$3 = oajw_JqapiBridge_boundedResult(((((jl_StringBuilder__init_()).$append1($rt_s(612))).$append1(oajw_JqapiBridge_quote($source))).$append1($rt_s(610))).$toString());
+                var$3 = oajw_JqapiBridge_boundedResult(((((jl_StringBuilder__init_()).$append1($rt_s(613))).$append1(oajw_JqapiBridge_quote($source))).$append1($rt_s(611))).$toString());
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof oaje_JQApiLimitException) {
@@ -23139,7 +23143,7 @@ oajw_JqapiBridge_exportQasm = $specJson => {
         }
         return oajw_JqapiBridge_qasmError($e);
     }
-    return oajw_JqapiBridge_error($rt_s(611));
+    return oajw_JqapiBridge_error($rt_s(612));
 },
 oajw_JqapiBridge_lint = ($specJson, $disabledRules) => {
     let var$3, $e, $$je;
@@ -23147,8 +23151,8 @@ oajw_JqapiBridge_lint = ($specJson, $disabledRules) => {
     a: {
         b: {
             try {
-                var$3 = (jl_StringBuilder__init_()).$append1($rt_s(613));
-                var$3 = ((var$3.$append1(oajw_JqapiBridge_diagnostics(oajvl_CircuitLinter_lint(oajw_JqapiBridge_parseSpec($specJson), oajw_JqapiBridge_rules($disabledRules))))).$append1($rt_s(610))).$toString();
+                var$3 = (jl_StringBuilder__init_()).$append1($rt_s(614));
+                var$3 = ((var$3.$append1(oajw_JqapiBridge_diagnostics(oajvl_CircuitLinter_lint(oajw_JqapiBridge_parseSpec($specJson), oajw_JqapiBridge_rules($disabledRules))))).$append1($rt_s(611))).$toString();
                 var$3 = oajw_JqapiBridge_boundedResult(var$3);
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
@@ -23165,7 +23169,7 @@ oajw_JqapiBridge_lint = ($specJson, $disabledRules) => {
         }
         return oajw_JqapiBridge_errorFor($e);
     }
-    return oajw_JqapiBridge_error($rt_s(611));
+    return oajw_JqapiBridge_error($rt_s(612));
 },
 oajw_JqapiBridge_lintQasm = ($source, $disabledRules) => {
     let $program, $names, var$5, $name, $e, $$je;
@@ -23180,10 +23184,10 @@ oajw_JqapiBridge_lintQasm = ($source, $disabledRules) => {
                 var$5 = (oajvo_OpenQasmParser$Program_qubitNames($program)).$iterator();
                 while (var$5.$hasNext()) {
                     $name = var$5.$next();
-                    ($names.$append1($names.$length() <= 1 ? $rt_s(72) : $rt_s(550))).$append1(oajw_JqapiBridge_quote($name));
+                    ($names.$append1($names.$length() <= 1 ? $rt_s(72) : $rt_s(551))).$append1(oajw_JqapiBridge_quote($name));
                 }
-                var$5 = (((jl_StringBuilder__init_()).$append1($rt_s(613))).$append1(oajw_JqapiBridge_diagnostics(oajvl_CircuitLinter_lint0($program, oajw_JqapiBridge_rules($disabledRules))))).$append1($rt_s(614));
-                var$5 = ((((var$5.$append($names.$append0(93))).$append1($rt_s(615))).$append1(oajvs_CircuitSpecJson_toJson(oajvo_OpenQasmParser$Program_spec($program)))).$append1($rt_s(610))).$toString();
+                var$5 = (((jl_StringBuilder__init_()).$append1($rt_s(614))).$append1(oajw_JqapiBridge_diagnostics(oajvl_CircuitLinter_lint0($program, oajw_JqapiBridge_rules($disabledRules))))).$append1($rt_s(615));
+                var$5 = ((((var$5.$append($names.$append0(93))).$append1($rt_s(616))).$append1(oajvs_CircuitSpecJson_toJson(oajvo_OpenQasmParser$Program_spec($program)))).$append1($rt_s(611))).$toString();
                 var$5 = oajw_JqapiBridge_boundedResult(var$5);
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
@@ -23203,13 +23207,13 @@ oajw_JqapiBridge_lintQasm = ($source, $disabledRules) => {
         }
         return oajw_JqapiBridge_qasmError($e);
     }
-    return oajw_JqapiBridge_error($rt_s(611));
+    return oajw_JqapiBridge_error($rt_s(612));
 },
 oajw_JqapiBridge_rules = $list => {
     let $rules, var$3, var$4, var$5, $rule;
     oajw_JqapiBridge_$callClinit();
     $rules = ju_HashSet__init_();
-    var$3 = (jl_String_split($list, $rt_s(550))).data;
+    var$3 = (jl_String_split($list, $rt_s(551))).data;
     var$4 = var$3.length;
     var$5 = 0;
     while (var$5 < var$4) {
@@ -23229,14 +23233,14 @@ oajw_JqapiBridge_diagnostics = $diagnostics => {
         $d = var$3.$next();
         if ($result.$length() > 1)
             $result.$append0(44);
-        var$5 = ((($result.$append1($rt_s(616))).$append1(oajvl_CircuitLinter$Diagnostic_rule($d))).$append1($rt_s(617))).$append(oajvl_CircuitLinter$Diagnostic_severity($d));
-        var$5 = (var$5.$append1($rt_s(618))).$append1(jl_String_replace((oajvl_CircuitLinter$Diagnostic_levels($d)).$toString(), $rt_s(53), $rt_s(72)));
-        ((var$5.$append1($rt_s(619))).$append1(jl_String_replace((oajvl_CircuitLinter$Diagnostic_qubits($d)).$toString(), $rt_s(53), $rt_s(72)))).$append1($rt_s(620));
+        var$5 = ((($result.$append1($rt_s(617))).$append1(oajvl_CircuitLinter$Diagnostic_rule($d))).$append1($rt_s(618))).$append(oajvl_CircuitLinter$Diagnostic_severity($d));
+        var$5 = (var$5.$append1($rt_s(619))).$append1(jl_String_replace((oajvl_CircuitLinter$Diagnostic_levels($d)).$toString(), $rt_s(53), $rt_s(72)));
+        ((var$5.$append1($rt_s(620))).$append1(jl_String_replace((oajvl_CircuitLinter$Diagnostic_qubits($d)).$toString(), $rt_s(53), $rt_s(72)))).$append1($rt_s(621));
         $i = 0;
         while ($i < (oajvl_CircuitLinter$Diagnostic_locations($d)).$size()) {
             $location = (oajvl_CircuitLinter$Diagnostic_locations($d)).$get0($i);
-            var$5 = (($result.$append1($i <= 0 ? $rt_s(72) : $rt_s(550))).$append1($rt_s(621))).$append2(oajvo_OpenQasmParser$Location_line($location));
-            ((var$5.$append1($rt_s(622))).$append2(oajvo_OpenQasmParser$Location_column($location))).$append0(125);
+            var$5 = (($result.$append1($i <= 0 ? $rt_s(72) : $rt_s(551))).$append1($rt_s(622))).$append2(oajvo_OpenQasmParser$Location_line($location));
+            ((var$5.$append1($rt_s(623))).$append2(oajvo_OpenQasmParser$Location_column($location))).$append0(125);
             $i = $i + 1 | 0;
         }
         $result.$append1($rt_s(272));
@@ -23247,12 +23251,12 @@ oajw_JqapiBridge_qasmError = $e => {
     oajw_JqapiBridge_$callClinit();
     if ($e instanceof oaje_UnsupportedSpecVersionException)
         return oajw_JqapiBridge_errorFor($e);
-    return ((((jl_StringBuilder__init_()).$append1($rt_s(623))).$append1(oajw_JqapiBridge_quote($e.$getMessage()))).$append1($rt_s(624))).$toString();
+    return ((((jl_StringBuilder__init_()).$append1($rt_s(624))).$append1(oajw_JqapiBridge_quote($e.$getMessage()))).$append1($rt_s(625))).$toString();
 },
 oajw_JqapiBridge_quote = $value => {
     let $result, $i, $c, $hex;
     oajw_JqapiBridge_$callClinit();
-    $result = jl_StringBuilder__init_0($rt_s(625));
+    $result = jl_StringBuilder__init_0($rt_s(626));
     $i = 0;
     while ($i < jl_String_length($value)) {
         $c = jl_String_charAt($value, $i);
@@ -23261,7 +23265,7 @@ oajw_JqapiBridge_quote = $value => {
                 $result.$append0($c);
             else {
                 $hex = jl_Integer_toHexString($c);
-                (($result.$append1($rt_s(626))).$append22($rt_s(627), 0, 4 - jl_String_length($hex) | 0)).$append1($hex);
+                (($result.$append1($rt_s(627))).$append22($rt_s(628), 0, 4 - jl_String_length($hex) | 0)).$append1($hex);
             }
         } else
             ($result.$append0(92)).$append0($c);
@@ -23291,10 +23295,10 @@ oajw_JqapiBridge_run = $specJson => {
                     $sim = oajqs_LocalSimulator__init_2($circuit);
                     $sim.$execute1();
                     $state = ($sim.$getQuantumRegister()).$getRegisterState();
-                    $sb = jl_StringBuilder__init_0($rt_s(628));
+                    $sb = jl_StringBuilder__init_0($rt_s(629));
                     oajw_JqapiBridge_appendAmplitudes($sb, $state);
                     if ($circuit.$getNumClassicalBits() > 0) {
-                        $sb.$append1($rt_s(629));
+                        $sb.$append1($rt_s(630));
                         $records = $sim.$extractClassicalRecords();
                         $i = 0;
                         while ($i < $records.$size()) {
@@ -23315,18 +23319,18 @@ oajw_JqapiBridge_run = $specJson => {
                     } else if ($$je instanceof jl_IllegalArgumentException) {
                         break a;
                     } else if ($$je instanceof jl_RuntimeException) {
-                        return oajw_JqapiBridge_error($rt_s(630));
+                        return oajw_JqapiBridge_error($rt_s(631));
                     } else {
                         throw $$e;
                     }
                 }
                 return var$10;
             }
-            return oajw_JqapiBridge_error($rt_s(631));
+            return oajw_JqapiBridge_error($rt_s(632));
         }
-        return oajw_JqapiBridge_error($rt_s(611));
+        return oajw_JqapiBridge_error($rt_s(612));
     }
-    return oajw_JqapiBridge_error($rt_s(632));
+    return oajw_JqapiBridge_error($rt_s(633));
 },
 oajw_JqapiBridge_trace = ($specJson, $seed) => {
     let $config, $spec, $frames, var$6, $level, var$8, $gate, var$10, $e, $circuit, $sim, $sb, $operation, $previousLevel, $$je;
@@ -23361,7 +23365,7 @@ oajw_JqapiBridge_trace = ($specJson, $seed) => {
             try {
                 if (Long_le(Long_mul($frames, Long_shl(Long_fromInt(1), oajvs_CircuitSpec_numQubits($spec))), Long_fromInt(65536)))
                     break b;
-                var$6 = oajw_JqapiBridge_error($rt_s(611));
+                var$6 = oajw_JqapiBridge_error($rt_s(612));
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jl_RuntimeException) {
@@ -23376,7 +23380,7 @@ oajw_JqapiBridge_trace = ($specJson, $seed) => {
         try {
             $circuit = oajv_CircuitSpecs_toCircuit($spec, $config);
             $sim = oajqs_LocalSimulator__init_3($circuit, oajw_JqapiBridge$trace$lambda$_13_0__init_0(ju_Random__init_1(Long_fromInt($seed))));
-            $sb = jl_StringBuilder__init_0($rt_s(633));
+            $sb = jl_StringBuilder__init_0($rt_s(634));
             oajw_JqapiBridge_appendFrame($sb, $sim, (-1), (-1), null, 1);
             $operation = $rt_createIntArray(1);
             $operation.data[0] = 0;
@@ -23400,20 +23404,20 @@ oajw_JqapiBridge_trace = ($specJson, $seed) => {
 oajw_JqapiBridge_appendFrame = ($sb, $sim, $level, $gateIndex, $gate, $applied) => {
     let var$7, $records, $i;
     oajw_JqapiBridge_$callClinit();
-    var$7 = ((($sb.$append1($rt_s(634))).$append2($level)).$append1($rt_s(635))).$append2($gateIndex);
-    ((var$7.$append1($rt_s(636))).$append23($applied)).$append1($rt_s(637));
+    var$7 = ((($sb.$append1($rt_s(635))).$append2($level)).$append1($rt_s(636))).$append2($gateIndex);
+    ((var$7.$append1($rt_s(637))).$append23($applied)).$append1($rt_s(638));
     if ($gate === null)
         $sb.$append1($rt_s(63));
     else {
-        var$7 = (($sb.$append1($rt_s(273))).$append1(jl_Enum_name(oajvs_GateSpec_kind($gate)))).$append1($rt_s(638));
+        var$7 = (($sb.$append1($rt_s(273))).$append1(jl_Enum_name(oajvs_GateSpec_kind($gate)))).$append1($rt_s(639));
         ((var$7.$append(oajvs_GateSpec_targets($gate))).$append1($rt_s(275))).$append(oajvs_GateSpec_controls($gate));
         if (oajvs_GateSpec_classicalTarget($gate) !== null)
             ($sb.$append1($rt_s(278))).$append(oajvs_GateSpec_classicalTarget($gate));
         $sb.$append0(125);
     }
-    $sb.$append1($rt_s(639));
+    $sb.$append1($rt_s(640));
     oajw_JqapiBridge_appendAmplitudes($sb, ($sim.$getQuantumRegister()).$getRegisterState());
-    $sb.$append1($rt_s(629));
+    $sb.$append1($rt_s(630));
     $records = $sim.$extractClassicalRecords();
     $i = 0;
     while ($i < $records.$size()) {
@@ -23465,7 +23469,7 @@ oajw_JqapiBridge_sample = ($specJson, $shots) => {
                         }
                         $result = oajqs_CircuitSampler_sample($circuit, $options);
                         $counts = oajqs_SamplingResult_counts($result);
-                        $sb = ((jl_StringBuilder__init_0($rt_s(640))).$append2($shots)).$append1($rt_s(641));
+                        $sb = ((jl_StringBuilder__init_0($rt_s(641))).$append2($shots)).$append1($rt_s(642));
                         $i = 0;
                         while (true) {
                             var$9 = $counts.data;
@@ -23478,7 +23482,7 @@ oajw_JqapiBridge_sample = ($specJson, $shots) => {
                         }
                         $sb.$append0(93);
                         if ($circuit.$getNumClassicalBits() > 0) {
-                            $sb.$append1($rt_s(642));
+                            $sb.$append1($rt_s(643));
                             $classicalCounts = oajqs_SamplingResult_classicalCounts($result);
                             $i = 0;
                             while (true) {
@@ -23502,20 +23506,20 @@ oajw_JqapiBridge_sample = ($specJson, $shots) => {
                         } else if ($$je instanceof jl_IllegalArgumentException) {
                             break a;
                         } else if ($$je instanceof jl_RuntimeException) {
-                            return oajw_JqapiBridge_error($rt_s(630));
+                            return oajw_JqapiBridge_error($rt_s(631));
                         } else {
                             throw $$e;
                         }
                     }
                     return var$14;
                 }
-                return oajw_JqapiBridge_error($rt_s(631));
+                return oajw_JqapiBridge_error($rt_s(632));
             }
-            return oajw_JqapiBridge_error($rt_s(611));
+            return oajw_JqapiBridge_error($rt_s(612));
         }
-        return oajw_JqapiBridge_error($rt_s(632));
+        return oajw_JqapiBridge_error($rt_s(633));
     }
-    return oajw_JqapiBridge_error($rt_s(643));
+    return oajw_JqapiBridge_error($rt_s(644));
 },
 oajw_JqapiBridge_expectation = ($specJson, $observableJson) => {
     let $spec, $circuit, var$5, $e, $observable, $sim, $state, $sb, $i, $term, $$je;
@@ -23527,7 +23531,7 @@ oajw_JqapiBridge_expectation = ($specJson, $observableJson) => {
                 $circuit = oajv_CircuitSpecs_toCircuit($spec, oajw_BrowserBudget_config());
                 if (oajw_JqapiBridge_isUnitary($circuit))
                     break b;
-                var$5 = oajw_JqapiBridge_error($rt_s(644));
+                var$5 = oajw_JqapiBridge_error($rt_s(645));
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jl_RuntimeException) {
@@ -23546,15 +23550,15 @@ oajw_JqapiBridge_expectation = ($specJson, $observableJson) => {
             $sim = oajqs_LocalSimulator__init_2($circuit);
             $sim.$execute1();
             $state = ($sim.$getQuantumRegister()).$getRegisterState();
-            var$5 = (jl_StringBuilder__init_0($rt_s(645))).$append4(oajo_Expectation_of($state, $observable));
-            $sb = var$5.$append1($rt_s(646));
+            var$5 = (jl_StringBuilder__init_0($rt_s(646))).$append4(oajo_Expectation_of($state, $observable));
+            $sb = var$5.$append1($rt_s(647));
             $i = 0;
             while ($i < (oajo_PauliSum_terms($observable)).$size()) {
                 $term = (oajo_PauliSum_terms($observable)).$get0($i);
                 if ($i > 0)
                     $sb.$append0(44);
-                var$5 = ((($sb.$append1($rt_s(647))).$append4(oajo_PauliSum$Term_coeff($term))).$append1($rt_s(648))).$append(oajo_PauliSum$Term_pauli($term));
-                ((var$5.$append1($rt_s(649))).$append4(oajo_Expectation_of1($state, oajo_PauliSum$Term_pauli($term)))).$append0(125);
+                var$5 = ((($sb.$append1($rt_s(648))).$append4(oajo_PauliSum$Term_coeff($term))).$append1($rt_s(649))).$append(oajo_PauliSum$Term_pauli($term));
+                ((var$5.$append1($rt_s(650))).$append4(oajo_Expectation_of1($state, oajo_PauliSum$Term_pauli($term)))).$append0(125);
                 $i = $i + 1 | 0;
             }
             var$5 = oajw_JqapiBridge_boundedResult(($sb.$append1($rt_s(272))).$toString());
@@ -23583,17 +23587,17 @@ oajw_JqapiBridge_sampleExpectation = ($specJson, $observableJson, $shots) => {
                 $terms = (((oajo_PauliSum_terms($observable)).$stream()).$filter(oajw_JqapiBridge$sampleExpectation$lambda$_18_0__init_0())).$count();
                 oajw_BrowserBudget_work($spec, Long_mul(Long_fromInt($shots), $terms), Long_mul(Long_fromInt(2), Long_fromInt(oajvs_CircuitSpec_numQubits($spec))));
                 $result = oajqs_ExpectationSampler_estimate($circuit, $observable, oajqs_SamplingOptions__init_0($shots));
-                var$9 = (jl_StringBuilder__init_0($rt_s(645))).$append4(oajqs_SampledExpectation_value($result));
-                var$9 = (var$9.$append1($rt_s(650))).$append4(oajqs_SampledExpectation_standardError($result));
-                $sb = ((var$9.$append1($rt_s(651))).$append2(oajqs_SampledExpectation_totalShots($result))).$append1($rt_s(646));
+                var$9 = (jl_StringBuilder__init_0($rt_s(646))).$append4(oajqs_SampledExpectation_value($result));
+                var$9 = (var$9.$append1($rt_s(651))).$append4(oajqs_SampledExpectation_standardError($result));
+                $sb = ((var$9.$append1($rt_s(652))).$append2(oajqs_SampledExpectation_totalShots($result))).$append1($rt_s(647));
                 $i = 0;
                 while ($i < (oajqs_SampledExpectation_terms($result)).$size()) {
                     $term = (oajqs_SampledExpectation_terms($result)).$get0($i);
                     if ($i > 0)
                         $sb.$append0(44);
-                    var$9 = ((($sb.$append1($rt_s(647))).$append4(oajqs_SampledExpectation$TermEstimate_coeff($term))).$append1($rt_s(648))).$append(oajqs_SampledExpectation$TermEstimate_pauli($term));
-                    var$9 = (((var$9.$append1($rt_s(652))).$append2(oajqs_SampledExpectation$TermEstimate_shots($term))).$append1($rt_s(653))).$append4(oajqs_SampledExpectation$TermEstimate_mean($term));
-                    ((var$9.$append1($rt_s(654))).$append4(oajqs_SampledExpectation$TermEstimate_variance($term))).$append0(125);
+                    var$9 = ((($sb.$append1($rt_s(648))).$append4(oajqs_SampledExpectation$TermEstimate_coeff($term))).$append1($rt_s(649))).$append(oajqs_SampledExpectation$TermEstimate_pauli($term));
+                    var$9 = (((var$9.$append1($rt_s(653))).$append2(oajqs_SampledExpectation$TermEstimate_shots($term))).$append1($rt_s(654))).$append4(oajqs_SampledExpectation$TermEstimate_mean($term));
+                    ((var$9.$append1($rt_s(655))).$append4(oajqs_SampledExpectation$TermEstimate_variance($term))).$append0(125);
                     $i = $i + 1 | 0;
                 }
                 var$9 = oajw_JqapiBridge_boundedResult(($sb.$append1($rt_s(272))).$toString());
@@ -23610,7 +23614,7 @@ oajw_JqapiBridge_sampleExpectation = ($specJson, $observableJson, $shots) => {
         }
         return oajw_JqapiBridge_errorFor($e);
     }
-    return oajw_JqapiBridge_error($rt_s(643));
+    return oajw_JqapiBridge_error($rt_s(644));
 },
 oajw_JqapiBridge_parseSpec = $specJson => {
     let $spec;
@@ -23710,18 +23714,18 @@ oajw_JqapiBridge_isUnitary = $circuit => {
 oajw_JqapiBridge_errorFor = $e => {
     oajw_JqapiBridge_$callClinit();
     if ($e instanceof oajw_JqapiBridge$InvalidObservableException)
-        return oajw_JqapiBridge_error($rt_s(655));
+        return oajw_JqapiBridge_error($rt_s(656));
     if ($e instanceof oaje_UnsupportedSpecVersionException)
-        return oajw_JqapiBridge_error($rt_s(631));
+        return oajw_JqapiBridge_error($rt_s(632));
     if ($e instanceof oaje_JQApiLimitException)
-        return oajw_JqapiBridge_error($rt_s(611));
+        return oajw_JqapiBridge_error($rt_s(612));
     if (!($e instanceof jl_IllegalArgumentException))
-        return oajw_JqapiBridge_error($rt_s(630));
-    return oajw_JqapiBridge_error($rt_s(632));
+        return oajw_JqapiBridge_error($rt_s(631));
+    return oajw_JqapiBridge_error($rt_s(633));
 },
 oajw_JqapiBridge_error = $code => {
     oajw_JqapiBridge_$callClinit();
-    return ((((jl_StringBuilder__init_()).$append1($rt_s(656))).$append1($code)).$append1($rt_s(657))).$toString();
+    return ((((jl_StringBuilder__init_()).$append1($rt_s(657))).$append1($code)).$append1($rt_s(658))).$toString();
 },
 oajw_JqapiBridge_lambda$sampleExpectation$0 = $term => {
     oajw_JqapiBridge_$callClinit();
@@ -23796,7 +23800,7 @@ oajw_JqapiBridge__clinit_ = () => {
 jur_IntArrHash = $rt_classWithoutFields(),
 oaje_UnsupportedSpecVersionException = $rt_classWithoutFields(jl_IllegalArgumentException),
 oaje_UnsupportedSpecVersionException__init_0 = ($this, $version) => {
-    jl_IllegalArgumentException__init_1($this, (((jl_StringBuilder__init_()).$append1($rt_s(658))).$append2($version)).$toString());
+    jl_IllegalArgumentException__init_1($this, (((jl_StringBuilder__init_()).$append1($rt_s(659))).$append2($version)).$toString());
 },
 oaje_UnsupportedSpecVersionException__init_ = var_0 => {
     let var_1 = new oaje_UnsupportedSpecVersionException();
@@ -23876,7 +23880,7 @@ function oajvl_CircuitLinter() {
 let oajvl_CircuitLinter__init_0 = ($this, $spec, $levelLocations, $names, $disabled) => {
     jl_Object__init_($this);
     $this.$diagnostics0 = ju_ArrayList__init_();
-    $this.$spec0 = ju_Objects_requireNonNull($spec, $rt_s(539));
+    $this.$spec0 = ju_Objects_requireNonNull($spec, $rt_s(540));
     $this.$levelLocations1 = $levelLocations;
     $this.$names = $names;
     $this.$disabled = ju_Set_copyOf($disabled);
@@ -23891,7 +23895,7 @@ oajvl_CircuitLinter_lint = ($spec, $disabledRules) => {
     $names = ju_ArrayList__init_();
     $q = 0;
     while ($q < oajvs_CircuitSpec_numQubits($spec)) {
-        $names.$add(((((jl_StringBuilder__init_()).$append1($rt_s(556))).$append2($q)).$append1($rt_s(52))).$toString());
+        $names.$add(((((jl_StringBuilder__init_()).$append1($rt_s(557))).$append2($q)).$append1($rt_s(52))).$toString());
         $q = $q + 1 | 0;
     }
     return oajvl_CircuitLinter_run(oajvl_CircuitLinter__init_($spec, ju_List_of0(), $names, $disabledRules), ju_List_of0());
@@ -23985,13 +23989,13 @@ oajvl_CircuitLinter_hadamard = ($this, $gate, $operands, $level, $pending) => {
         var$10 = oajvl_CircuitLinter$Severity_WARNING;
         var$11 = ju_List_of1(var$8[$q], jl_Integer_valueOf($level));
         var$5 = ju_List_of(jl_Integer_valueOf($q));
-        var$12 = (jl_StringBuilder__init_()).$append1($rt_s(659));
+        var$12 = (jl_StringBuilder__init_()).$append1($rt_s(660));
         var$13 = $this.$names;
-        var$12 = ((var$12.$append1(var$13.$get0($q))).$append1($rt_s(660))).$toString();
-        var$13 = (jl_StringBuilder__init_()).$append1($rt_s(661));
+        var$12 = ((var$12.$append1(var$13.$get0($q))).$append1($rt_s(661))).$toString();
+        var$13 = (jl_StringBuilder__init_()).$append1($rt_s(662));
         var$14 = $this.$names;
-        var$13 = ((var$13.$append1(var$14.$get0($q))).$append1($rt_s(662))).$toString();
-        oajvl_CircuitLinter_report($this, $rt_s(663), var$10, var$11, var$5, var$12, var$13);
+        var$13 = ((var$13.$append1(var$14.$get0($q))).$append1($rt_s(663))).$toString();
+        oajvl_CircuitLinter_report($this, $rt_s(664), var$10, var$11, var$5, var$12, var$13);
         var$8[$q] = null;
     }
 },
@@ -24014,8 +24018,8 @@ oajvl_CircuitLinter_reuse = ($this, $gate, $operands, $level, $measuredAt) => {
             var$11 = ju_List_of(jl_Integer_valueOf($q));
             var$5 = jl_StringBuilder__init_();
             var$12 = $this.$names;
-            var$12 = ((var$5.$append1(var$12.$get0($q))).$append1($rt_s(664))).$toString();
-            oajvl_CircuitLinter_report($this, $rt_s(665), var$9, var$10, var$11, var$12, $rt_s(666));
+            var$12 = ((var$5.$append1(var$12.$get0($q))).$append1($rt_s(665))).$toString();
+            oajvl_CircuitLinter_report($this, $rt_s(666), var$9, var$10, var$11, var$12, $rt_s(667));
             var$7[$q] = null;
         }
         return;
@@ -24046,12 +24050,12 @@ oajvl_CircuitLinter_unused = ($this, $used) => {
     var$7 = oajvl_CircuitLinter$Severity_WARNING;
     var$8 = ju_List_of0();
     var$9 = jl_StringBuilder__init_();
-    var$10 = (((var$9.$append2($unused.$size())).$append1($rt_s(667))).$append2(var$5)).$append1($rt_s(668));
+    var$10 = (((var$9.$append2($unused.$size())).$append1($rt_s(668))).$append2(var$5)).$append1($rt_s(669));
     var$11 = $unused.$stream();
     var$12 = $this.$names;
     ju_Objects_requireNonNull0(var$12);
-    var$9 = ((((((((((var$10.$append1((var$11.$map(oajvl_CircuitLinter$unused$lambda$_8_0__init_0(var$12))).$collect(jus_Collectors_joining($rt_s(62))))).$append1($rt_s(669))).$append24(Long_shl(Long_fromInt(1), var$5))).$append1($rt_s(670))).$append24(Long_shl(Long_fromInt(1), $k))).$append1($rt_s(671))).$append2($k)).$append1($rt_s(672))).$append24(Long_shl(Long_fromInt(1), var$5 - $k | 0))).$append1($rt_s(673))).$toString();
-    oajvl_CircuitLinter_report($this, $rt_s(674), var$7, var$8, $unused, var$9, $rt_s(675));
+    var$9 = ((((((((((var$10.$append1((var$11.$map(oajvl_CircuitLinter$unused$lambda$_8_0__init_0(var$12))).$collect(jus_Collectors_joining($rt_s(62))))).$append1($rt_s(670))).$append24(Long_shl(Long_fromInt(1), var$5))).$append1($rt_s(671))).$append24(Long_shl(Long_fromInt(1), $k))).$append1($rt_s(672))).$append2($k)).$append1($rt_s(673))).$append24(Long_shl(Long_fromInt(1), var$5 - $k | 0))).$append1($rt_s(674))).$toString();
+    oajvl_CircuitLinter_report($this, $rt_s(675), var$7, var$8, $unused, var$9, $rt_s(676));
 },
 oajvl_CircuitLinter_report = ($this, $rule, $severity, $levels, $qubits, $message, $suggestion) => {
     let $locations, var$8, var$9;
@@ -24294,7 +24298,7 @@ jn_ByteBuffer_allocate = $capacity => {
     if ($capacity < 0) {
         var$2 = new jl_IllegalArgumentException;
         var$3 = jl_StringBuilder__init_();
-        jl_StringBuilder_append1(jl_StringBuilder_append(var$3, $rt_s(676)), $capacity);
+        jl_StringBuilder_append1(jl_StringBuilder_append(var$3, $rt_s(677)), $capacity);
         jl_IllegalArgumentException__init_1(var$2, jl_StringBuilder_toString(var$3));
         $rt_throw(var$2);
     }
@@ -24378,7 +24382,7 @@ jur_SOLSet_hasConsumed = ($this, $matchResult) => {
     return 0;
 },
 jur_SOLSet_getName = $this => {
-    return $rt_s(677);
+    return $rt_s(678);
 };
 function otpp_AsyncCallbackWrapper() {
     jl_Object.call(this);
@@ -24451,13 +24455,13 @@ let oajo_PauliSum__init_ = ($this, $terms) => {
     jl_Record__init_($this);
     var$2 = ju_List_copyOf($terms);
     if (var$2.$isEmpty())
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(678)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(679)));
     $n = oajo_PauliString_numQubits(oajo_PauliSum$Term_pauli(var$2.$getFirst()));
     var$4 = var$2.$iterator();
     while (var$4.$hasNext()) {
         $term = var$4.$next();
         if (oajo_PauliString_numQubits(oajo_PauliSum$Term_pauli($term)) != $n)
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(679)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(680)));
     }
     $this.$terms0 = var$2;
 },
@@ -24476,7 +24480,7 @@ oajo_PauliSum_numQubits = $this => {
     return oajo_PauliString_numQubits(oajo_PauliSum$Term_pauli($this.$terms0.$getFirst()));
 },
 oajo_PauliSum_toString = $this => {
-    return ((((jl_StringBuilder__init_0($rt_s(680))).$append1($rt_s(681))).$append($this.$terms0)).$append1($rt_s(52))).$toString();
+    return ((((jl_StringBuilder__init_0($rt_s(681))).$append1($rt_s(682))).$append($this.$terms0)).$append1($rt_s(52))).$toString();
 },
 oajo_PauliSum_hashCode = $this => {
     return 31 + ju_Objects_hashCode($this.$terms0) | 0;
@@ -24558,14 +24562,14 @@ jm_RoundingMode_$values = () => {
     return var$1;
 },
 jm_RoundingMode__clinit_ = () => {
-    jm_RoundingMode_UP = jm_RoundingMode__init_($rt_s(682), 0, 0);
-    jm_RoundingMode_DOWN = jm_RoundingMode__init_($rt_s(683), 1, 1);
-    jm_RoundingMode_CEILING = jm_RoundingMode__init_($rt_s(684), 2, 2);
-    jm_RoundingMode_FLOOR = jm_RoundingMode__init_($rt_s(685), 3, 3);
-    jm_RoundingMode_HALF_UP = jm_RoundingMode__init_($rt_s(686), 4, 4);
-    jm_RoundingMode_HALF_DOWN = jm_RoundingMode__init_($rt_s(687), 5, 5);
-    jm_RoundingMode_HALF_EVEN = jm_RoundingMode__init_($rt_s(688), 6, 6);
-    jm_RoundingMode_UNNECESSARY = jm_RoundingMode__init_($rt_s(689), 7, 7);
+    jm_RoundingMode_UP = jm_RoundingMode__init_($rt_s(683), 0, 0);
+    jm_RoundingMode_DOWN = jm_RoundingMode__init_($rt_s(684), 1, 1);
+    jm_RoundingMode_CEILING = jm_RoundingMode__init_($rt_s(685), 2, 2);
+    jm_RoundingMode_FLOOR = jm_RoundingMode__init_($rt_s(686), 3, 3);
+    jm_RoundingMode_HALF_UP = jm_RoundingMode__init_($rt_s(687), 4, 4);
+    jm_RoundingMode_HALF_DOWN = jm_RoundingMode__init_($rt_s(688), 5, 5);
+    jm_RoundingMode_HALF_EVEN = jm_RoundingMode__init_($rt_s(689), 6, 6);
+    jm_RoundingMode_UNNECESSARY = jm_RoundingMode__init_($rt_s(690), 7, 7);
     jm_RoundingMode_$VALUES = jm_RoundingMode_$values();
 };
 function oajq_Circuit() {
@@ -24585,7 +24589,7 @@ let oajq_Circuit__init_0 = ($this, $inputSize, $numClassicalBits, $config) => {
         $this.$levels3 = ju_ArrayList__init_();
         return;
     }
-    $rt_throw(oaje_JQApiLimitException__init_($rt_s(690)));
+    $rt_throw(oaje_JQApiLimitException__init_($rt_s(691)));
 },
 oajq_Circuit__init_ = (var_0, var_1, var_2) => {
     let var_3 = new oajq_Circuit();
@@ -24625,7 +24629,7 @@ oajq_Circuit_validateClassicalLevel = ($this, $level) => {
                 $bit = ($measurement.$classicalTarget()).$intValue();
                 oajq_Circuit_validateClassicalIndex($this, $bit);
                 if (($measurement.$getIndexes()).$size() != 1)
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(691)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(692)));
                 var$8 = $writes.data;
                 if (var$8[$bit])
                     break;
@@ -24645,7 +24649,7 @@ oajq_Circuit_validateClassicalLevel = ($this, $level) => {
 oajq_Circuit_validateClassicalIndex = ($this, $bit) => {
     if ($bit >= 0 && $bit < $this.$numClassicalBits1)
         return;
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(692)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(693)));
 },
 oajq_Circuit_getInputSize = $this => {
     return $this.$inputSize;
@@ -24655,10 +24659,10 @@ oajq_Circuit_getConfig = $this => {
 },
 oajq_Circuit_validateInputSize = ($this, $inputSize) => {
     if ($inputSize <= 0)
-        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(693))).$append2($inputSize)).$toString()));
+        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(694))).$append2($inputSize)).$toString()));
     if ($inputSize <= oaj_JQAPIConfig_maxQubits($this.$config1))
         return;
-    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(694))).$append2($inputSize)).$append1($rt_s(695))).$append2(oaj_JQAPIConfig_maxQubits($this.$config1))).$append1($rt_s(559))).$toString()));
+    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(695))).$append2($inputSize)).$append1($rt_s(696))).$append2(oaj_JQAPIConfig_maxQubits($this.$config1))).$append1($rt_s(560))).$toString()));
 },
 oajq_Circuit_getLevels = $this => {
     return $this.$levels3;
@@ -24679,7 +24683,7 @@ oajq_Circuit_initializeLevels = ($this, $level) => {
     oajq_Circuit_validateClassicalLevel($this, $level);
     $errorGate = (($level.$getGates()).$stream()).$anyMatch(oajq_Circuit$initializeLevels$lambda$_14_0__init_0($this));
     if ($errorGate)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(696)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(697)));
     $indexes = (((jus_IntStream_range(0, $this.$inputSize)).$filter0(oajq_Circuit$initializeLevels$lambda$_14_1__init_0($level))).$boxed()).$collect(jus_Collectors_toList());
     $indexes.$forEach(oajq_Circuit$initializeLevels$lambda$_14_2__init_0($level));
     return $level;
@@ -24877,13 +24881,13 @@ oajvo_OpenQasmParser__init_ = ($this, $source, $config) => {
     $this.$qubitNames0 = ju_ArrayList__init_();
     $this.$scannedLine = 1;
     $this.$scannedColumn = 1;
-    $this.$source = ju_Objects_requireNonNull($source, $rt_s(697));
+    $this.$source = ju_Objects_requireNonNull($source, $rt_s(698));
     $this.$config2 = ju_Objects_requireNonNull($config, $rt_s(8));
     if (jl_String_length($source) <= 1000000) {
         oajvo_OpenQasmParser_next($this);
         return;
     }
-    $rt_throw(oaje_JQApiLimitException__init_($rt_s(698)));
+    $rt_throw(oaje_JQApiLimitException__init_($rt_s(699)));
 },
 oajvo_OpenQasmParser__init_0 = (var_0, var_1) => {
     let var_2 = new oajvo_OpenQasmParser();
@@ -24900,13 +24904,13 @@ oajvo_OpenQasmParser_parseProgram = ($source, $config) => {
 },
 oajvo_OpenQasmParser_program = $this => {
     let $at, var$2, var$3, $qubitsInBarrier, $argument;
-    oajvo_OpenQasmParser_expect($this, $rt_s(699));
     oajvo_OpenQasmParser_expect($this, $rt_s(700));
-    oajvo_OpenQasmParser_expect($this, $rt_s(584));
+    oajvo_OpenQasmParser_expect($this, $rt_s(701));
+    oajvo_OpenQasmParser_expect($this, $rt_s(585));
     a: while (true) {
         if (jl_String_isEmpty($this.$token)) {
             if (!$this.$qubits2)
-                $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(701)));
+                $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(702)));
             return oajvo_OpenQasmParser$Program__init_0(oajvs_CircuitSpec_of($this.$qubits2, $this.$levels0, $this.$bits1), $this.$levelLocations0, $this.$barriers0, $this.$qubitNames0);
         }
         b: {
@@ -24915,22 +24919,22 @@ oajvo_OpenQasmParser_program = $this => {
             var$3 = (-1);
             switch (jl_String_hashCode(var$2)) {
                 case -1010695135:
-                    if (!jl_String_equals(var$2, $rt_s(702)))
+                    if (!jl_String_equals(var$2, $rt_s(703)))
                         break b;
                     var$3 = 6;
                     break b;
                 case -333143113:
-                    if (!jl_String_equals(var$2, $rt_s(703)))
+                    if (!jl_String_equals(var$2, $rt_s(704)))
                         break b;
                     var$3 = 3;
                     break b;
                 case 3357:
-                    if (!jl_String_equals(var$2, $rt_s(704)))
+                    if (!jl_String_equals(var$2, $rt_s(705)))
                         break b;
                     var$3 = 4;
                     break b;
                 case 3062097:
-                    if (!jl_String_equals(var$2, $rt_s(705)))
+                    if (!jl_String_equals(var$2, $rt_s(706)))
                         break b;
                     var$3 = 2;
                     break b;
@@ -24940,12 +24944,12 @@ oajvo_OpenQasmParser_program = $this => {
                     var$3 = 5;
                     break b;
                 case 3479171:
-                    if (!jl_String_equals(var$2, $rt_s(706)))
+                    if (!jl_String_equals(var$2, $rt_s(707)))
                         break b;
                     var$3 = 1;
                     break b;
                 case 1942574248:
-                    if (!jl_String_equals(var$2, $rt_s(707)))
+                    if (!jl_String_equals(var$2, $rt_s(708)))
                         break b;
                     var$3 = 0;
                     break b;
@@ -24957,8 +24961,8 @@ oajvo_OpenQasmParser_program = $this => {
                 switch (var$3) {
                     case 0:
                         oajvo_OpenQasmParser_next($this);
-                        oajvo_OpenQasmParser_expect($this, $rt_s(708));
-                        oajvo_OpenQasmParser_expect($this, $rt_s(584));
+                        oajvo_OpenQasmParser_expect($this, $rt_s(709));
+                        oajvo_OpenQasmParser_expect($this, $rt_s(585));
                         if ($this.$qelib)
                             break a;
                         $this.$qelib = 1;
@@ -24973,7 +24977,7 @@ oajvo_OpenQasmParser_program = $this => {
                         break c;
                     case 5:
                     case 6:
-                        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(709)));
+                        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(710)));
                     default:
                         oajvo_OpenQasmParser_operation($this, null);
                         break c;
@@ -24988,26 +24992,26 @@ oajvo_OpenQasmParser_program = $this => {
                 $argument = var$2.$next();
                 $qubitsInBarrier.$addAll(oajvo_OpenQasmParser$Argument_indexes($argument));
             }
-            oajvo_OpenQasmParser_expect($this, $rt_s(584));
+            oajvo_OpenQasmParser_expect($this, $rt_s(585));
             $this.$barriers0.$add(oajvo_OpenQasmParser$Barrier__init_0($this.$levels0.$size(), $qubitsInBarrier, $at));
         }
         while ($this.$levelLocations0.$size() < $this.$levels0.$size()) {
             $this.$levelLocations0.$add($at);
         }
     }
-    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(710)));
+    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(711)));
 },
 oajvo_OpenQasmParser_declaration = $this => {
     let $isQuantum, $name, $size, $offset, $i;
-    $isQuantum = oajvo_OpenQasmParser_take($this, $rt_s(706));
+    $isQuantum = oajvo_OpenQasmParser_take($this, $rt_s(707));
     if (!$isQuantum)
-        oajvo_OpenQasmParser_expect($this, $rt_s(705));
+        oajvo_OpenQasmParser_expect($this, $rt_s(706));
     $name = oajvo_OpenQasmParser_identifier($this);
     if (!oajvo_OpenQasmParser_RESERVED.$contains0($name) && !$this.$quantum.$containsKey($name) && !$this.$classical.$containsKey($name)) {
         oajvo_OpenQasmParser_expect($this, $rt_s(383));
         $size = oajvo_OpenQasmParser_integer($this);
         oajvo_OpenQasmParser_expect($this, $rt_s(52));
-        oajvo_OpenQasmParser_expect($this, $rt_s(584));
+        oajvo_OpenQasmParser_expect($this, $rt_s(585));
         $offset = !$isQuantum ? $this.$bits1 : $this.$qubits2;
         if ($size >= 1 && $size <= (oaj_JQAPIConfig_maxQubits($this.$config2) - $offset | 0)) {
             (!$isQuantum ? $this.$classical : $this.$quantum).$put($name, oajvo_OpenQasmParser$Register__init_0($offset, $size));
@@ -25023,25 +25027,25 @@ oajvo_OpenQasmParser_declaration = $this => {
             }
             return;
         }
-        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(711))).$append2($size)).$toString()));
+        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(712))).$append2($size)).$toString()));
     }
-    $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(712))).$append1($name)).$toString()));
+    $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(713))).$append1($name)).$toString()));
 },
 oajvo_OpenQasmParser_conditional = $this => {
     let $name, $register, $expected;
-    oajvo_OpenQasmParser_expect($this, $rt_s(704));
-    oajvo_OpenQasmParser_expect($this, $rt_s(558));
+    oajvo_OpenQasmParser_expect($this, $rt_s(705));
+    oajvo_OpenQasmParser_expect($this, $rt_s(559));
     $name = oajvo_OpenQasmParser_identifier($this);
     $register = $this.$classical.$get($name);
     if ($register === null)
-        $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(713))).$append1($name)).$toString()));
+        $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(714))).$append1($name)).$toString()));
     if (oajvo_OpenQasmParser$Register_size($register) != 1)
-        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(714)));
-    oajvo_OpenQasmParser_expect($this, $rt_s(548));
+        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(715)));
+    oajvo_OpenQasmParser_expect($this, $rt_s(549));
     $expected = oajvo_OpenQasmParser_integer($this);
     if ($expected > 1)
-        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(715)));
-    oajvo_OpenQasmParser_expect($this, $rt_s(559));
+        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(716)));
+    oajvo_OpenQasmParser_expect($this, $rt_s(560));
     oajvo_OpenQasmParser_operation($this, oajqc_Condition__init_(oajvo_OpenQasmParser$Register_offset($register), $expected));
 },
 oajvo_OpenQasmParser_operation = ($this, $condition) => {
@@ -25062,29 +25066,29 @@ oajvo_OpenQasmParser_operation = ($this, $condition) => {
         }
         $rt_throw(oajvo_OpenQasmParser_error($this, $ex.$getMessage()));
     }
-    if (!$this.$qelib && !(ju_Set_of0($rt_s(716), $rt_s(717), $rt_s(718), $rt_s(719))).$contains0($name))
-        $rt_throw(oajvo_OpenQasmParser_error($this, ((((jl_StringBuilder__init_()).$append1($rt_s(720))).$append1($name)).$append1($rt_s(721))).$toString()));
+    if (!$this.$qelib && !(ju_Set_of0($rt_s(717), $rt_s(718), $rt_s(719), $rt_s(720))).$contains0($name))
+        $rt_throw(oajvo_OpenQasmParser_error($this, ((((jl_StringBuilder__init_()).$append1($rt_s(721))).$append1($name)).$append1($rt_s(722))).$toString()));
     if ($condition !== null) {
         var$5 = oajvo_OpenQasmGates$Mapping_kind($mapping);
         oajvs_GateKind_$callClinit();
         if (!(var$5 !== oajvs_GateKind_MEASUREMENT && oajvo_OpenQasmGates$Mapping_kind($mapping) !== oajvs_GateKind_RESET))
-            $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(722)));
+            $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(723)));
     }
     $values = ju_ArrayList__init_();
-    if (oajvo_OpenQasmParser_take($this, $rt_s(558))) {
+    if (oajvo_OpenQasmParser_take($this, $rt_s(559))) {
         b: {
-            if (!jl_String_equals($this.$token, $rt_s(559))) {
+            if (!jl_String_equals($this.$token, $rt_s(560))) {
                 while ($values.$size() != 3) {
                     $values.$add(jl_Double_valueOf(oajvo_OpenQasmParser_expression($this, 0, 0)));
-                    if (oajvo_OpenQasmParser_take($this, $rt_s(550)))
+                    if (oajvo_OpenQasmParser_take($this, $rt_s(551)))
                         continue;
                     else
                         break b;
                 }
-                $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(723)));
+                $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(724)));
             }
         }
-        oajvo_OpenQasmParser_expect($this, $rt_s(559));
+        oajvo_OpenQasmParser_expect($this, $rt_s(560));
     }
     c: {
         try {
@@ -25102,17 +25106,17 @@ oajvo_OpenQasmParser_operation = ($this, $condition) => {
     }
     $arguments = oajvo_OpenQasmParser_arguments($this, $this.$quantum);
     if ($arguments.$size() != (oajvo_OpenQasmGates$Mapping_controls($mapping) + oajvo_OpenQasmGates$Mapping_targets($mapping) | 0))
-        $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(724))).$append1($name)).$toString()));
+        $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(725))).$append1($name)).$toString()));
     $destination = null;
     var$5 = oajvo_OpenQasmGates$Mapping_kind($mapping);
     oajvs_GateKind_$callClinit();
     if (var$5 === oajvs_GateKind_MEASUREMENT) {
-        oajvo_OpenQasmParser_expect($this, $rt_s(725));
+        oajvo_OpenQasmParser_expect($this, $rt_s(726));
         $destination = oajvo_OpenQasmParser_argument($this, $this.$classical);
         if (!((oajvo_OpenQasmParser$Argument_indexes($arguments.$getFirst())).$size() == (oajvo_OpenQasmParser$Argument_indexes($destination)).$size() && oajvo_OpenQasmParser$Argument_wholeRegister($arguments.$getFirst()) == oajvo_OpenQasmParser$Argument_wholeRegister($destination)))
-            $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(726)));
+            $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(727)));
     }
-    oajvo_OpenQasmParser_expect($this, $rt_s(584));
+    oajvo_OpenQasmParser_expect($this, $rt_s(585));
     $width = 0;
     var$5 = $arguments.$iterator();
     while (true) {
@@ -25127,9 +25131,9 @@ oajvo_OpenQasmParser_operation = ($this, $condition) => {
                     $operands.$add((oajvo_OpenQasmParser$Argument_indexes($argument)).$get0(!oajvo_OpenQasmParser$Argument_wholeRegister($argument) ? 0 : $i));
                 }
                 if ((ju_HashSet__init_1($operands)).$size() != $operands.$size())
-                    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(727)));
+                    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(728)));
                 if ($this.$levels0.$size() >= 10000)
-                    $rt_throw(oaje_JQApiLimitException__init_($rt_s(546)));
+                    $rt_throw(oaje_JQApiLimitException__init_($rt_s(547)));
                 $gate = new oajvs_GateSpec;
                 var$5 = oajvo_OpenQasmGates$Mapping_kind($mapping);
                 var$14 = $operands.$subList(oajvo_OpenQasmGates$Mapping_controls($mapping), $operands.$size());
@@ -25149,16 +25153,16 @@ oajvo_OpenQasmParser_operation = ($this, $condition) => {
             $width = $size;
         }
     }
-    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(728)));
+    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(729)));
 },
 oajvo_OpenQasmParser_arguments = ($this, $registers) => {
     let $result;
     $result = ju_ArrayList__init_();
     while (true) {
         if ($result.$size() >= 30)
-            $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(729)));
+            $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(730)));
         $result.$add(oajvo_OpenQasmParser_argument($this, $registers));
-        if (oajvo_OpenQasmParser_take($this, $rt_s(550)))
+        if (oajvo_OpenQasmParser_take($this, $rt_s(551)))
             continue;
         else
             break;
@@ -25170,7 +25174,7 @@ oajvo_OpenQasmParser_argument = ($this, $registers) => {
     $name = oajvo_OpenQasmParser_identifier($this);
     $register = $registers.$get($name);
     if ($register === null)
-        $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(730))).$append1($name)).$toString()));
+        $rt_throw(oajvo_OpenQasmParser_error($this, (((jl_StringBuilder__init_()).$append1($rt_s(731))).$append1($name)).$toString()));
     if (!oajvo_OpenQasmParser_take($this, $rt_s(383))) {
         $indexes = ju_ArrayList__init_();
         $i = 0;
@@ -25184,20 +25188,20 @@ oajvo_OpenQasmParser_argument = ($this, $registers) => {
     oajvo_OpenQasmParser_expect($this, $rt_s(52));
     if ($index < oajvo_OpenQasmParser$Register_size($register))
         return oajvo_OpenQasmParser$Argument__init_(ju_List_of(jl_Integer_valueOf(oajvo_OpenQasmParser$Register_offset($register) + $index | 0)), 0);
-    $rt_throw(oajvo_OpenQasmParser_error($this, (((((jl_StringBuilder__init_()).$append1($rt_s(731))).$append1($name)).$append1($rt_s(26))).$append2($index)).$toString()));
+    $rt_throw(oajvo_OpenQasmParser_error($this, (((((jl_StringBuilder__init_()).$append1($rt_s(732))).$append1($name)).$append1($rt_s(26))).$append2($index)).$toString()));
 },
 oajvo_OpenQasmParser_expression = ($this, $minimumPrecedence, $depth) => {
     let $value, $function, $argument, var$6, $operator, $precedence, $right, $$je;
     if ($depth >= 64)
-        $rt_throw(oaje_JQApiLimitException__init_($rt_s(732)));
-    if (oajvo_OpenQasmParser_take($this, $rt_s(733)))
+        $rt_throw(oaje_JQApiLimitException__init_($rt_s(733)));
+    if (oajvo_OpenQasmParser_take($this, $rt_s(734)))
         $value =  -oajvo_OpenQasmParser_expression($this, 3, $depth + 1 | 0);
-    else if (oajvo_OpenQasmParser_take($this, $rt_s(558))) {
+    else if (oajvo_OpenQasmParser_take($this, $rt_s(559))) {
         $value = oajvo_OpenQasmParser_expression($this, 0, $depth + 1 | 0);
-        oajvo_OpenQasmParser_expect($this, $rt_s(559));
-    } else if (oajvo_OpenQasmParser_take($this, $rt_s(734)))
+        oajvo_OpenQasmParser_expect($this, $rt_s(560));
+    } else if (oajvo_OpenQasmParser_take($this, $rt_s(735)))
         $value = 3.141592653589793;
-    else if (!(ju_Set_of2($rt_s(735), $rt_s(736), $rt_s(737), $rt_s(738), $rt_s(739), $rt_s(740))).$contains0($this.$token)) {
+    else if (!(ju_Set_of2($rt_s(736), $rt_s(737), $rt_s(738), $rt_s(739), $rt_s(740), $rt_s(741))).$contains0($this.$token)) {
         a: {
             try {
                 b: {
@@ -25207,14 +25211,14 @@ oajvo_OpenQasmParser_expression = ($this, $minimumPrecedence, $depth) => {
                         if (jl_String_charAt($this.$token, 0) == 46)
                             break b;
                     }
-                    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(741)));
+                    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(742)));
                 }
                 $value = jl_Double_parseDouble($this.$token);
                 break a;
             } catch ($$e) {
                 $$je = $rt_wrapException($$e);
                 if ($$je instanceof jl_NumberFormatException) {
-                    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(742)));
+                    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(743)));
                 } else {
                     throw $$e;
                 }
@@ -25225,33 +25229,33 @@ oajvo_OpenQasmParser_expression = ($this, $minimumPrecedence, $depth) => {
         c: {
             $function = $this.$token;
             oajvo_OpenQasmParser_next($this);
-            oajvo_OpenQasmParser_expect($this, $rt_s(558));
-            $argument = oajvo_OpenQasmParser_expression($this, 0, $depth + 1 | 0);
             oajvo_OpenQasmParser_expect($this, $rt_s(559));
+            $argument = oajvo_OpenQasmParser_expression($this, 0, $depth + 1 | 0);
+            oajvo_OpenQasmParser_expect($this, $rt_s(560));
             var$6 = (-1);
             switch (jl_String_hashCode($function)) {
                 case 3458:
-                    if (!jl_String_equals($function, $rt_s(739)))
+                    if (!jl_String_equals($function, $rt_s(740)))
                         break c;
                     var$6 = 4;
                     break c;
                 case 98695:
-                    if (!jl_String_equals($function, $rt_s(736)))
+                    if (!jl_String_equals($function, $rt_s(737)))
                         break c;
                     var$6 = 1;
                     break c;
                 case 100893:
-                    if (!jl_String_equals($function, $rt_s(738)))
+                    if (!jl_String_equals($function, $rt_s(739)))
                         break c;
                     var$6 = 3;
                     break c;
                 case 113880:
-                    if (!jl_String_equals($function, $rt_s(735)))
+                    if (!jl_String_equals($function, $rt_s(736)))
                         break c;
                     var$6 = 0;
                     break c;
                 case 114593:
-                    if (!jl_String_equals($function, $rt_s(737)))
+                    if (!jl_String_equals($function, $rt_s(738)))
                         break c;
                     var$6 = 2;
                     break c;
@@ -25287,17 +25291,17 @@ oajvo_OpenQasmParser_expression = ($this, $minimumPrecedence, $depth) => {
             var$6 = (-1);
             switch (jl_String_hashCode($operator)) {
                 case 42:
-                    if (!jl_String_equals($operator, $rt_s(743)))
+                    if (!jl_String_equals($operator, $rt_s(744)))
                         break e;
                     var$6 = 2;
                     break e;
                 case 43:
-                    if (!jl_String_equals($operator, $rt_s(744)))
+                    if (!jl_String_equals($operator, $rt_s(745)))
                         break e;
                     var$6 = 0;
                     break e;
                 case 45:
-                    if (!jl_String_equals($operator, $rt_s(733)))
+                    if (!jl_String_equals($operator, $rt_s(734)))
                         break e;
                     var$6 = 1;
                     break e;
@@ -25307,7 +25311,7 @@ oajvo_OpenQasmParser_expression = ($this, $minimumPrecedence, $depth) => {
                     var$6 = 3;
                     break e;
                 case 94:
-                    if (!jl_String_equals($operator, $rt_s(535)))
+                    if (!jl_String_equals($operator, $rt_s(536)))
                         break e;
                     var$6 = 4;
                     break e;
@@ -25335,24 +25339,24 @@ oajvo_OpenQasmParser_expression = ($this, $minimumPrecedence, $depth) => {
         if ($precedence < $minimumPrecedence)
             break;
         oajvo_OpenQasmParser_next($this);
-        if (!jl_String_equals($operator, $rt_s(535)))
+        if (!jl_String_equals($operator, $rt_s(536)))
             $precedence = $precedence + 1 | 0;
         g: {
             $right = oajvo_OpenQasmParser_expression($this, $precedence, $depth + 1 | 0);
             var$6 = (-1);
             switch (jl_String_hashCode($operator)) {
                 case 42:
-                    if (!jl_String_equals($operator, $rt_s(743)))
+                    if (!jl_String_equals($operator, $rt_s(744)))
                         break g;
                     var$6 = 2;
                     break g;
                 case 43:
-                    if (!jl_String_equals($operator, $rt_s(744)))
+                    if (!jl_String_equals($operator, $rt_s(745)))
                         break g;
                     var$6 = 0;
                     break g;
                 case 45:
-                    if (!jl_String_equals($operator, $rt_s(733)))
+                    if (!jl_String_equals($operator, $rt_s(734)))
                         break g;
                     var$6 = 1;
                     break g;
@@ -25389,20 +25393,20 @@ oajvo_OpenQasmParser_expression = ($this, $minimumPrecedence, $depth) => {
     }
     if (isFinite($value) ? 1 : 0)
         return $value;
-    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(745)));
+    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(746)));
 },
 oajvo_OpenQasmParser_identifier = $this => {
     let $result;
-    if (!jl_String_matches($this.$token, $rt_s(746)))
-        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(747)));
+    if (!jl_String_matches($this.$token, $rt_s(747)))
+        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(748)));
     $result = $this.$token;
     oajvo_OpenQasmParser_next($this);
     return $result;
 },
 oajvo_OpenQasmParser_integer = $this => {
     let $result, $$je;
-    if (!jl_String_matches($this.$token, $rt_s(748)))
-        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(749)));
+    if (!jl_String_matches($this.$token, $rt_s(749)))
+        $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(750)));
     a: {
         try {
             $result = jl_Integer_parseInt0($this.$token);
@@ -25417,7 +25421,7 @@ oajvo_OpenQasmParser_integer = $this => {
         }
         return $result;
     }
-    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(750)));
+    $rt_throw(oajvo_OpenQasmParser_error($this, $rt_s(751)));
 },
 oajvo_OpenQasmParser_take = ($this, $expected) => {
     if (!jl_String_equals($this.$token, $expected))
@@ -25428,7 +25432,7 @@ oajvo_OpenQasmParser_take = ($this, $expected) => {
 oajvo_OpenQasmParser_expect = ($this, $expected) => {
     if (oajvo_OpenQasmParser_take($this, $expected))
         return;
-    $rt_throw(oajvo_OpenQasmParser_error($this, ((((((jl_StringBuilder__init_()).$append1($rt_s(751))).$append1($expected)).$append1($rt_s(752))).$append1($this.$token)).$append1($rt_s(438))).$toString()));
+    $rt_throw(oajvo_OpenQasmParser_error($this, ((((((jl_StringBuilder__init_()).$append1($rt_s(752))).$append1($expected)).$append1($rt_s(753))).$append1($this.$token)).$append1($rt_s(438))).$toString()));
 },
 oajvo_OpenQasmParser_next = $this => {
     let $matcher;
@@ -25437,7 +25441,7 @@ oajvo_OpenQasmParser_next = $this => {
             $this.$cursor = $this.$cursor + 1 | 0;
             continue;
         }
-        if (!jl_String_startsWith($this.$source, $rt_s(753), $this.$cursor))
+        if (!jl_String_startsWith($this.$source, $rt_s(754), $this.$cursor))
             break;
         while (true) {
             if ($this.$cursor >= jl_String_length($this.$source))
@@ -25457,9 +25461,9 @@ oajvo_OpenQasmParser_next = $this => {
     oajvo_OpenQasmParser_$callClinit();
     $matcher = jur_Matcher_region(jur_Pattern_matcher(oajvo_OpenQasmParser_TOKEN, $this.$source), $this.$cursor, jl_String_length($this.$source));
     if (!jur_Matcher_lookingAt0($matcher))
-        $rt_throw(oajvo_OpenQasmParser_error($this, ((((jl_StringBuilder__init_()).$append1($rt_s(754))).$append0(jl_String_charAt($this.$source, $this.$cursor))).$append1($rt_s(438))).$toString()));
+        $rt_throw(oajvo_OpenQasmParser_error($this, ((((jl_StringBuilder__init_()).$append1($rt_s(755))).$append0(jl_String_charAt($this.$source, $this.$cursor))).$append1($rt_s(438))).$toString()));
     if ((jur_Matcher_end($matcher) - $this.$cursor | 0) > 256)
-        $rt_throw(oaje_JQApiLimitException__init_($rt_s(755)));
+        $rt_throw(oaje_JQApiLimitException__init_($rt_s(756)));
     $this.$token = jur_Matcher_group0($matcher);
     $this.$cursor = jur_Matcher_end($matcher);
 },
@@ -25489,11 +25493,11 @@ oajvo_OpenQasmParser_error = ($this, $message) => {
         }
         $i = $i + 1 | 0;
     }
-    return jl_IllegalArgumentException__init_((((((((jl_StringBuilder__init_()).$append1($rt_s(756))).$append2($line)).$append1($rt_s(757))).$append2($column)).$append1($rt_s(26))).$append1($message)).$toString());
+    return jl_IllegalArgumentException__init_((((((((jl_StringBuilder__init_()).$append1($rt_s(757))).$append2($line)).$append1($rt_s(758))).$append2($column)).$append1($rt_s(26))).$append1($message)).$toString());
 },
 oajvo_OpenQasmParser__clinit_ = () => {
-    oajvo_OpenQasmParser_TOKEN = jur_Pattern_compile($rt_s(758));
-    oajvo_OpenQasmParser_RESERVED = ju_Set_of1($rt_wrapArray(jl_String, [$rt_s(706), $rt_s(705), $rt_s(707), $rt_s(704), $rt_s(703), $rt_s(309), $rt_s(702), $rt_s(718), $rt_s(719), $rt_s(734), $rt_s(735), $rt_s(736), $rt_s(737), $rt_s(738), $rt_s(739), $rt_s(740)]));
+    oajvo_OpenQasmParser_TOKEN = jur_Pattern_compile($rt_s(759));
+    oajvo_OpenQasmParser_RESERVED = ju_Set_of1($rt_wrapArray(jl_String, [$rt_s(707), $rt_s(706), $rt_s(708), $rt_s(705), $rt_s(704), $rt_s(309), $rt_s(703), $rt_s(719), $rt_s(720), $rt_s(735), $rt_s(736), $rt_s(737), $rt_s(738), $rt_s(739), $rt_s(740), $rt_s(741)]));
 };
 function jusi_FilteringIntStreamImpl() {
     jusi_WrappingIntStreamImpl.call(this);
@@ -25619,7 +25623,7 @@ jur_UMultiLineEOLSet_hasConsumed = ($this, $matchResult) => {
     return $res;
 },
 jur_UMultiLineEOLSet_getName = $this => {
-    return $rt_s(759);
+    return $rt_s(760);
 };
 function oajq_CircuitLevel$verify$lambda$_5_1() {
     jl_Object.call(this);
@@ -26051,27 +26055,27 @@ oajvo_OpenQasmGates_named = $name => {
         var$2 = (-1);
         switch (jl_String_hashCode($name)) {
             case 85:
-                if (!jl_String_equals($name, $rt_s(716)))
+                if (!jl_String_equals($name, $rt_s(717)))
                     break a;
                 var$2 = 0;
                 break a;
             case 2165:
-                if (!jl_String_equals($name, $rt_s(717)))
+                if (!jl_String_equals($name, $rt_s(718)))
                     break a;
                 var$2 = 2;
                 break a;
             case 3677:
-                if (!jl_String_equals($name, $rt_s(760)))
+                if (!jl_String_equals($name, $rt_s(761)))
                     break a;
                 var$2 = 1;
                 break a;
             case 113718:
-                if (!jl_String_equals($name, $rt_s(761)))
+                if (!jl_String_equals($name, $rt_s(762)))
                     break a;
                 var$2 = 3;
                 break a;
             case 114679:
-                if (!jl_String_equals($name, $rt_s(762)))
+                if (!jl_String_equals($name, $rt_s(763)))
                     break a;
                 var$2 = 4;
                 break a;
@@ -26084,17 +26088,17 @@ oajvo_OpenQasmGates_named = $name => {
             case 1:
                 break;
             case 2:
-                $canonical = $rt_s(763);
+                $canonical = $rt_s(764);
                 break b;
             case 3:
             case 4:
-                $canonical = $rt_s(764);
+                $canonical = $rt_s(765);
                 break b;
             default:
                 $canonical = $name;
                 break b;
         }
-        $canonical = $rt_s(765);
+        $canonical = $rt_s(766);
     }
     var$4 = ((oajvo_OpenQasmGates_MAPPINGS.$stream()).$filter(oajvo_OpenQasmGates$named$lambda$_1_0__init_0($canonical))).$findFirst();
     var$5 = oajvo_OpenQasmGates$named$lambda$_1_1__init_0($name);
@@ -26116,17 +26120,17 @@ oajvo_OpenQasmGates_parameters = ($name, $mapping, $values) => {
         var$4 = (-1);
         switch (jl_String_hashCode($name)) {
             case 3677:
-                if (!jl_String_equals($name, $rt_s(760)))
+                if (!jl_String_equals($name, $rt_s(761)))
                     break a;
                 var$4 = 0;
                 break a;
             case 113718:
-                if (!jl_String_equals($name, $rt_s(761)))
+                if (!jl_String_equals($name, $rt_s(762)))
                     break a;
                 var$4 = 1;
                 break a;
             case 114679:
-                if (!jl_String_equals($name, $rt_s(762)))
+                if (!jl_String_equals($name, $rt_s(763)))
                     break a;
                 var$4 = 2;
                 break a;
@@ -26148,22 +26152,22 @@ oajvo_OpenQasmGates_parameters = ($name, $mapping, $values) => {
         $count = 2;
     }
     if ($values.$size() != $count)
-        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($name)).$append1($rt_s(766))).$append2($count)).$append1($rt_s(767))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((((jl_StringBuilder__init_()).$append1($name)).$append1($rt_s(767))).$append2($count)).$append1($rt_s(768))).$toString()));
     c: {
         var$4 = (-1);
         switch (jl_String_hashCode($name)) {
             case 3677:
-                if (!jl_String_equals($name, $rt_s(760)))
+                if (!jl_String_equals($name, $rt_s(761)))
                     break c;
                 var$4 = 0;
                 break c;
             case 113718:
-                if (!jl_String_equals($name, $rt_s(761)))
+                if (!jl_String_equals($name, $rt_s(762)))
                     break c;
                 var$4 = 1;
                 break c;
             case 114679:
-                if (!jl_String_equals($name, $rt_s(762)))
+                if (!jl_String_equals($name, $rt_s(763)))
                     break c;
                 var$4 = 2;
                 break c;
@@ -26211,11 +26215,11 @@ oajvo_OpenQasmGates_validate = ($gate, $qubits) => {
             } else if ((oajvs_GateSpec_targets($gate)).$size() == oajvo_OpenQasmGates$Mapping_targets($mapping))
                 break a;
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(768))).$append(oajvs_GateSpec_kind($gate))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(769))).$append(oajvs_GateSpec_kind($gate))).$toString()));
     }
     if (oajvs_GateSpec_matrix($gate) === null && ((oajvs_GateSpec_params($gate)).$keySet()).$equals(ju_HashSet__init_1(oajvo_OpenQasmGates$Mapping_parameters($mapping)))) {
         if ((((oajvs_GateSpec_params($gate)).$values1()).$stream()).$anyMatch(oajvo_OpenQasmGates$validate$lambda$_4_0__init_0()))
-            $rt_throw(jl_IllegalArgumentException__init_($rt_s(769)));
+            $rt_throw(jl_IllegalArgumentException__init_($rt_s(770)));
         $seen = ju_HashSet__init_();
         var$6 = $rt_wrapArray(ju_List, [oajvs_GateSpec_controls($gate), oajvs_GateSpec_targets($gate)]);
         var$7 = (ju_Arrays_asList(var$6)).$iterator();
@@ -26224,7 +26228,7 @@ oajvo_OpenQasmGates_validate = ($gate, $qubits) => {
                 var$7 = oajvs_GateSpec_kind($gate);
                 oajvs_GateKind_$callClinit();
                 if (var$7 === oajvs_GateKind_MEASUREMENT && oajvs_GateSpec_classicalTarget($gate) === null)
-                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(770)));
+                    $rt_throw(jl_IllegalArgumentException__init_($rt_s(771)));
                 return;
             }
             $operands = var$7.$next();
@@ -26239,9 +26243,9 @@ oajvo_OpenQasmGates_validate = ($gate, $qubits) => {
                     break b;
             }
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(771))).$append2($index)).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(772))).$append2($index)).$toString()));
     }
-    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(772))).$append(oajvs_GateSpec_kind($gate))).$toString()));
+    $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(773))).$append(oajvs_GateSpec_kind($gate))).$toString()));
 },
 oajvo_OpenQasmGates_lambda$validate$0 = $value => {
     oajvo_OpenQasmGates_$callClinit();
@@ -26249,7 +26253,7 @@ oajvo_OpenQasmGates_lambda$validate$0 = $value => {
 },
 oajvo_OpenQasmGates_lambda$forKind$1 = $kind => {
     oajvo_OpenQasmGates_$callClinit();
-    return jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(773))).$append($kind)).$toString());
+    return jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(774))).$append($kind)).$toString());
 },
 oajvo_OpenQasmGates_lambda$forKind$0 = ($kind, $mapping) => {
     oajvo_OpenQasmGates_$callClinit();
@@ -26257,7 +26261,7 @@ oajvo_OpenQasmGates_lambda$forKind$0 = ($kind, $mapping) => {
 },
 oajvo_OpenQasmGates_lambda$named$1 = $name => {
     oajvo_OpenQasmGates_$callClinit();
-    return jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(774))).$append1($name)).$toString());
+    return jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(775))).$append1($name)).$toString());
 },
 oajvo_OpenQasmGates_lambda$named$0 = ($canonical, $mapping) => {
     oajvo_OpenQasmGates_$callClinit();
@@ -26269,47 +26273,47 @@ oajvo_OpenQasmGates__clinit_ = () => {
     var$2 = var$1.data;
     var$3 = new oajvo_OpenQasmGates$Mapping;
     oajvs_GateKind_$callClinit();
-    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(775), oajvs_GateKind_H, 0, 1, $rt_createArray(jl_String, 0));
+    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(776), oajvs_GateKind_H, 0, 1, $rt_createArray(jl_String, 0));
     var$2[0] = var$3;
     var$2[1] = oajvo_OpenQasmGates$Mapping__init_($rt_s(329), oajvs_GateKind_X, 0, 1, $rt_createArray(jl_String, 0));
-    var$2[2] = oajvo_OpenQasmGates$Mapping__init_($rt_s(776), oajvs_GateKind_Y, 0, 1, $rt_createArray(jl_String, 0));
-    var$2[3] = oajvo_OpenQasmGates$Mapping__init_($rt_s(777), oajvs_GateKind_Z, 0, 1, $rt_createArray(jl_String, 0));
+    var$2[2] = oajvo_OpenQasmGates$Mapping__init_($rt_s(777), oajvs_GateKind_Y, 0, 1, $rt_createArray(jl_String, 0));
+    var$2[3] = oajvo_OpenQasmGates$Mapping__init_($rt_s(778), oajvs_GateKind_Z, 0, 1, $rt_createArray(jl_String, 0));
     var$2[4] = oajvo_OpenQasmGates$Mapping__init_($rt_s(104), oajvs_GateKind_S, 0, 1, $rt_createArray(jl_String, 0));
-    var$2[5] = oajvo_OpenQasmGates$Mapping__init_($rt_s(778), oajvs_GateKind_T, 0, 1, $rt_createArray(jl_String, 0));
-    var$2[6] = oajvo_OpenQasmGates$Mapping__init_($rt_s(779), oajvs_GateKind_IDENTITY, 0, 1, $rt_createArray(jl_String, 0));
-    var$2[7] = oajvo_OpenQasmGates$Mapping__init_($rt_s(763), oajvs_GateKind_CNOT, 1, 1, $rt_createArray(jl_String, 0));
-    var$2[8] = oajvo_OpenQasmGates$Mapping__init_($rt_s(780), oajvs_GateKind_CY, 1, 1, $rt_createArray(jl_String, 0));
-    var$2[9] = oajvo_OpenQasmGates$Mapping__init_($rt_s(781), oajvs_GateKind_CZ, 1, 1, $rt_createArray(jl_String, 0));
-    var$2[10] = oajvo_OpenQasmGates$Mapping__init_($rt_s(782), oajvs_GateKind_SWAP, 0, 2, $rt_createArray(jl_String, 0));
-    var$2[11] = oajvo_OpenQasmGates$Mapping__init_($rt_s(783), oajvs_GateKind_CSWAP, 1, 2, $rt_createArray(jl_String, 0));
-    var$2[12] = oajvo_OpenQasmGates$Mapping__init_($rt_s(784), oajvs_GateKind_TOFFOLI, 2, 1, $rt_createArray(jl_String, 0));
+    var$2[5] = oajvo_OpenQasmGates$Mapping__init_($rt_s(779), oajvs_GateKind_T, 0, 1, $rt_createArray(jl_String, 0));
+    var$2[6] = oajvo_OpenQasmGates$Mapping__init_($rt_s(780), oajvs_GateKind_IDENTITY, 0, 1, $rt_createArray(jl_String, 0));
+    var$2[7] = oajvo_OpenQasmGates$Mapping__init_($rt_s(764), oajvs_GateKind_CNOT, 1, 1, $rt_createArray(jl_String, 0));
+    var$2[8] = oajvo_OpenQasmGates$Mapping__init_($rt_s(781), oajvs_GateKind_CY, 1, 1, $rt_createArray(jl_String, 0));
+    var$2[9] = oajvo_OpenQasmGates$Mapping__init_($rt_s(782), oajvs_GateKind_CZ, 1, 1, $rt_createArray(jl_String, 0));
+    var$2[10] = oajvo_OpenQasmGates$Mapping__init_($rt_s(783), oajvs_GateKind_SWAP, 0, 2, $rt_createArray(jl_String, 0));
+    var$2[11] = oajvo_OpenQasmGates$Mapping__init_($rt_s(784), oajvs_GateKind_CSWAP, 1, 2, $rt_createArray(jl_String, 0));
+    var$2[12] = oajvo_OpenQasmGates$Mapping__init_($rt_s(785), oajvs_GateKind_TOFFOLI, 2, 1, $rt_createArray(jl_String, 0));
     var$4 = new oajvo_OpenQasmGates$Mapping;
     var$5 = oajvs_GateKind_RX;
     var$6 = $rt_createArray(jl_String, 1);
     var$6.data[0] = $rt_s(476);
-    oajvo_OpenQasmGates$Mapping__init_0(var$4, $rt_s(785), var$5, 0, 1, var$6);
+    oajvo_OpenQasmGates$Mapping__init_0(var$4, $rt_s(786), var$5, 0, 1, var$6);
     var$2[13] = var$4;
     var$3 = new oajvo_OpenQasmGates$Mapping;
     var$7 = oajvs_GateKind_RY;
     var$6 = $rt_createArray(jl_String, 1);
     var$6.data[0] = $rt_s(476);
-    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(786), var$7, 0, 1, var$6);
+    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(787), var$7, 0, 1, var$6);
     var$2[14] = var$3;
     var$3 = new oajvo_OpenQasmGates$Mapping;
     var$7 = oajvs_GateKind_RZ;
     var$6 = $rt_createArray(jl_String, 1);
     var$6.data[0] = $rt_s(476);
-    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(787), var$7, 0, 1, var$6);
+    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(788), var$7, 0, 1, var$6);
     var$2[15] = var$3;
     var$3 = new oajvo_OpenQasmGates$Mapping;
     var$7 = oajvs_GateKind_PHASE;
     var$6 = $rt_createArray(jl_String, 1);
     var$6.data[0] = $rt_s(476);
-    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(764), var$7, 0, 1, var$6);
+    oajvo_OpenQasmGates$Mapping__init_0(var$3, $rt_s(765), var$7, 0, 1, var$6);
     var$2[16] = var$3;
-    var$2[17] = oajvo_OpenQasmGates$Mapping__init_($rt_s(765), oajvs_GateKind_U3, 0, 1, $rt_wrapArray(jl_String, [$rt_s(476), $rt_s(477), $rt_s(478)]));
-    var$2[18] = oajvo_OpenQasmGates$Mapping__init_($rt_s(718), oajvs_GateKind_MEASUREMENT, 0, 1, $rt_createArray(jl_String, 0));
-    var$2[19] = oajvo_OpenQasmGates$Mapping__init_($rt_s(719), oajvs_GateKind_RESET, 0, 1, $rt_createArray(jl_String, 0));
+    var$2[17] = oajvo_OpenQasmGates$Mapping__init_($rt_s(766), oajvs_GateKind_U3, 0, 1, $rt_wrapArray(jl_String, [$rt_s(476), $rt_s(477), $rt_s(478)]));
+    var$2[18] = oajvo_OpenQasmGates$Mapping__init_($rt_s(719), oajvs_GateKind_MEASUREMENT, 0, 1, $rt_createArray(jl_String, 0));
+    var$2[19] = oajvo_OpenQasmGates$Mapping__init_($rt_s(720), oajvs_GateKind_RESET, 0, 1, $rt_createArray(jl_String, 0));
     oajvo_OpenQasmGates_MAPPINGS = ju_List_of2(var$1);
 },
 oajqg_Swap = $rt_classWithoutFields(oajqg_Gate),
@@ -26738,7 +26742,7 @@ jur_Lexer_movePointer = $this => {
                                         if ($nonCap > 57)
                                             break a;
                                         if ($nameBuilder === null) {
-                                            var$8 = jur_PatternSyntaxException__init_($rt_s(788), $this.$toString(), $this.$index);
+                                            var$8 = jur_PatternSyntaxException__init_($rt_s(789), $this.$toString(), $this.$index);
                                             $rt_throw(var$8);
                                         }
                                         $nameBuilder.$append0($nonCap);
@@ -26829,7 +26833,7 @@ jur_Lexer_parseCharClassName = $this => {
         if ($this.$pattern0.data[$this.$index] != 123) {
             var$2 = jl_String__init_0($this.$pattern0, jur_Lexer_nextIndex($this), 1);
             var$3 = jl_StringBuilder__init_();
-            jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(789)), var$2);
+            jl_StringBuilder_append(jl_StringBuilder_append(var$3, $rt_s(790)), var$2);
             return jl_StringBuilder_toString(var$3);
         }
         jur_Lexer_nextIndex($this);
@@ -26850,15 +26854,15 @@ jur_Lexer_parseCharClassName = $this => {
     $res = $sb.$toString();
     if (jl_String_length($res) == 1) {
         var$2 = jl_StringBuilder__init_();
-        jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(789)), $res);
+        jl_StringBuilder_append(jl_StringBuilder_append(var$2, $rt_s(790)), $res);
         return jl_StringBuilder_toString(var$2);
     }
     b: {
         c: {
             if (jl_String_length($res) > 3) {
-                if (jl_String_startsWith0($res, $rt_s(789)))
-                    break c;
                 if (jl_String_startsWith0($res, $rt_s(790)))
+                    break c;
+                if (jl_String_startsWith0($res, $rt_s(791)))
                     break c;
             }
             break b;
@@ -27227,15 +27231,15 @@ oajqs_ExpectationSampler_estimate = ($circuit, $observable, $options) => {
 },
 oajqs_ExpectationSampler_execute = ($circuit, $observable, $options, $initialState) => {
     let $n, $shots, $measured, $budget, $visitsPerPass, var$10, $stream, $shared, $estimates, $value, $standardError, $totalShots, $k, $term, $estimate, $basis, $passes;
-    ju_Objects_requireNonNull($circuit, $rt_s(514));
+    ju_Objects_requireNonNull($circuit, $rt_s(515));
     ju_Objects_requireNonNull($observable, $rt_s(10));
-    ju_Objects_requireNonNull($options, $rt_s(515));
+    ju_Objects_requireNonNull($options, $rt_s(516));
     $n = $circuit.$getInputSize();
     if (oajo_PauliSum_numQubits($observable) != $n)
-        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(791))).$append2($n)).$append1($rt_s(34))).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_(((((jl_StringBuilder__init_()).$append1($rt_s(792))).$append2($n)).$append1($rt_s(34))).$toString()));
     $shots = oajqs_SamplingOptions_shots($options);
     if ($shots < 2)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(792)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(793)));
     if ($initialState !== null)
         oajqs_LocalSimulator__init_(new oajqs_LocalSimulator, $circuit, $initialState, oajqs_ExpectationSampler$execute$lambda$_3_0__init_0());
     $measured = ju_ArrayList__init_();
@@ -27262,7 +27266,7 @@ oajqs_ExpectationSampler_execute = ($circuit, $observable, $options, $initialSta
             }
             if ((isFinite($value) ? 1 : 0) && (isFinite($standardError) ? 1 : 0))
                 return oajqs_SampledExpectation__init_0($value, $standardError, $totalShots, $estimates);
-            $rt_throw(oaje_JQApiLimitException__init_($rt_s(793)));
+            $rt_throw(oaje_JQApiLimitException__init_($rt_s(794)));
         }
         $term = var$10.$next();
         if (oajqs_ExpectationSampler_isIdentity(oajo_PauliSum$Term_pauli($term))) {
@@ -27276,7 +27280,7 @@ oajqs_ExpectationSampler_execute = ($circuit, $observable, $options, $initialSta
         $budget = Long_sub($budget, Long_mul($visitsPerPass, $passes));
         $measured.$add($basis);
     }
-    $rt_throw(oaje_JQApiLimitException__init_($rt_s(794)));
+    $rt_throw(oaje_JQApiLimitException__init_($rt_s(795)));
 },
 oajqs_ExpectationSampler_sampleTerm = ($term, $basis, $shared, $initialState) => {
     let $options, $result, $counts, $signed, $outcome, var$10, $shots, $mean;
@@ -27454,7 +27458,7 @@ oajq_QuantumRegister__init_ = ($this, $size, $config, $random) => {
     oajq_QuantumRegister_$callClinit();
     jl_Object__init_($this);
     oajq_QuantumRegister_validateSize($size, oaj_JQAPIConfig_maxQubits($config));
-    $this.$random0 = ju_Objects_requireNonNull($random, $rt_s(795));
+    $this.$random0 = ju_Objects_requireNonNull($random, $rt_s(796));
     $this.$result = $rt_createArray(oajq_Qubit, $size);
     $this.$input0 = $rt_createArray(oajq_Qubit, $size);
     $this.$size1 = $size;
@@ -27471,14 +27475,14 @@ oajq_QuantumRegister__init_1 = ($this, $size, $config, $initialState, $random) =
     oajq_QuantumRegister_$callClinit();
     jl_Object__init_($this);
     oajq_QuantumRegister_validateSize($size, oaj_JQAPIConfig_maxQubits($config));
-    ju_Objects_requireNonNull($initialState, $rt_s(513));
-    $this.$random0 = ju_Objects_requireNonNull($random, $rt_s(795));
+    ju_Objects_requireNonNull($initialState, $rt_s(514));
+    $this.$random0 = ju_Objects_requireNonNull($random, $rt_s(796));
     if ($initialState.$getDimension() != 1 << $size)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(796)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(797)));
     $norm = 0.0;
     $i = 0;
     while ($i < $initialState.$getDimension()) {
-        $amplitude = ju_Objects_requireNonNull($initialState.$getEntry($i), $rt_s(797));
+        $amplitude = ju_Objects_requireNonNull($initialState.$getEntry($i), $rt_s(798));
         $norm = $norm + oajm_Complex_getReal($amplitude) * oajm_Complex_getReal($amplitude) + oajm_Complex_getImaginary($amplitude) * oajm_Complex_getImaginary($amplitude);
         $i = $i + 1 | 0;
     }
@@ -27490,7 +27494,7 @@ oajq_QuantumRegister__init_1 = ($this, $size, $config, $initialState, $random) =
         $this.$registerState = oajq_QuantumRegister_toInterleaved($initialState);
         return;
     }
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(798)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(799)));
 },
 oajq_QuantumRegister__init_2 = (var_0, var_1, var_2, var_3) => {
     let var_4 = new oajq_QuantumRegister();
@@ -27502,15 +27506,15 @@ oajq_QuantumRegister_nextRandom = $this => {
     $value = $this.$random0.$getAsDouble();
     if ((isFinite($value) ? 1 : 0) && !($value < 0.0) && !($value >= 1.0))
         return $value;
-    $rt_throw(jl_IllegalArgumentException__init_($rt_s(799)));
+    $rt_throw(jl_IllegalArgumentException__init_($rt_s(800)));
 },
 oajq_QuantumRegister_validateSize = ($size, $maxQubits) => {
     oajq_QuantumRegister_$callClinit();
     if ($size <= 0)
-        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(800))).$append2($size)).$toString()));
+        $rt_throw(oaje_JQApiLimitException__init_((((jl_StringBuilder__init_()).$append1($rt_s(801))).$append2($size)).$toString()));
     if ($size <= $maxQubits)
         return;
-    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(801))).$append2($size)).$append1($rt_s(695))).$append2($maxQubits)).$append1($rt_s(559))).$toString()));
+    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(802))).$append2($size)).$append1($rt_s(696))).$append2($maxQubits)).$append1($rt_s(560))).$toString()));
 },
 oajq_QuantumRegister_getRegisterState = $this => {
     return oajq_QuantumRegister_toComplexVector($this);
@@ -27532,11 +27536,11 @@ oajq_QuantumRegister_applyOperator = ($this, $operator, $targetQubits) => {
 },
 oajq_QuantumRegister_applyOperator0 = ($this, $operator, $targetQubits, $parallel) => {
     let $k, $targetMask, var$6, $localDimension, $dimension, $offsets, $t, $offset, $j, var$13, $opRe, $opIm, $opNonZero, $r, $c, $entry, $flat, var$21, var$22, var$23, $localRe, $localIm, $base, var$27, $target, $bit;
-    ju_Objects_requireNonNull($operator, $rt_s(802));
-    ju_Objects_requireNonNull($targetQubits, $rt_s(803));
+    ju_Objects_requireNonNull($operator, $rt_s(803));
+    ju_Objects_requireNonNull($targetQubits, $rt_s(804));
     $k = $targetQubits.$size();
     if ($k > $this.$size1)
-        $rt_throw(jl_IllegalArgumentException__init_($rt_s(804)));
+        $rt_throw(jl_IllegalArgumentException__init_($rt_s(805)));
     $targetMask = 0;
     var$6 = $targetQubits.$iterator();
     a: {
@@ -27599,12 +27603,12 @@ oajq_QuantumRegister_applyOperator0 = ($this, $operator, $targetQubits, $paralle
                     return;
                 }
                 var$27 = new jl_IllegalArgumentException;
-                var$6 = (((jl_StringBuilder__init_()).$append1($rt_s(805))).$append2($operator.$getRowDimension())).$append1($rt_s(329));
-                jl_IllegalArgumentException__init_1(var$27, ((((var$6.$append2($operator.$getColumnDimension())).$append1($rt_s(806))).$append2($k)).$append1($rt_s(807))).$toString());
+                var$6 = (((jl_StringBuilder__init_()).$append1($rt_s(806))).$append2($operator.$getRowDimension())).$append1($rt_s(329));
+                jl_IllegalArgumentException__init_1(var$27, ((((var$6.$append2($operator.$getColumnDimension())).$append1($rt_s(807))).$append2($k)).$append1($rt_s(808))).$toString());
                 $rt_throw(var$27);
             }
             $target = var$6.$next();
-            ju_Objects_requireNonNull($target, $rt_s(808));
+            ju_Objects_requireNonNull($target, $rt_s(809));
             if ($target.$intValue() < 0)
                 break a;
             if ($target.$intValue() >= $this.$size1)
@@ -27614,9 +27618,9 @@ oajq_QuantumRegister_applyOperator0 = ($this, $operator, $targetQubits, $paralle
                 break;
             $targetMask = $targetMask | $bit;
         }
-        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(809))).$append($target)).$toString()));
+        $rt_throw(jl_IllegalArgumentException__init_((((jl_StringBuilder__init_()).$append1($rt_s(810))).$append($target)).$toString()));
     }
-    $rt_throw(oaje_JQApiLimitException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(810))).$append2($this.$size1)).$append1($rt_s(19))).$append($target)).$toString()));
+    $rt_throw(oaje_JQApiLimitException__init_((((((jl_StringBuilder__init_()).$append1($rt_s(811))).$append2($this.$size1)).$append1($rt_s(19))).$append($target)).$toString()));
 },
 oajq_QuantumRegister_applyOperatorGroup = ($this, $base, $localDimension, $offsets, $opRe, $opIm, $opNonZero, $localRe, $localIm) => {
     let $t, var$10, var$11, $amplitudeIndex, var$13, var$14, $r, $sumRe, $sumIm, $c, $flat, var$20;
@@ -27690,7 +27694,7 @@ oajq_QuantumRegister_reset = ($this, $qubitIndex) => {
         }
         return;
     }
-    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(811))).$append2($qubitIndex)).$append1($rt_s(812))).$append2($this.$size1)).$append1($rt_s(559))).$toString()));
+    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(812))).$append2($qubitIndex)).$append1($rt_s(813))).$append2($this.$size1)).$append1($rt_s(560))).$toString()));
 },
 oajq_QuantumRegister_resetQubitAtIndexes = ($this, $indexes) => {
     ju_Objects_requireNonNull0($indexes);
@@ -27763,7 +27767,7 @@ oajq_QuantumRegister_updateRegisterStateAfterQubitCollapsed = ($this, $qubitPos,
         $i = $i + 1 | 0;
     }
     if ($branchProbability === 0.0)
-        $rt_throw(jl_IllegalStateException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(813))).$append2($qubitPos)).$append1($rt_s(814))).$toString()));
+        $rt_throw(jl_IllegalStateException__init_0(((((jl_StringBuilder__init_()).$append1($rt_s(814))).$append2($qubitPos)).$append1($rt_s(815))).$toString()));
     $norm = jl_Math_sqrt($branchProbability);
     $i = 0;
     while ($i < $dimension) {
@@ -27827,7 +27831,7 @@ oajq_QuantumRegister_toComplexVector = $this => {
 oajq_QuantumRegister_lambda$resetQubitAtIndexes$0 = ($this, $index) => {
     if ($index !== null && $index.$intValue() >= 0 && $index.$intValue() < $this.$size1)
         return;
-    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(811))).$append($index)).$append1($rt_s(812))).$append2($this.$size1)).$append1($rt_s(559))).$toString()));
+    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(812))).$append($index)).$append1($rt_s(813))).$append2($this.$size1)).$append1($rt_s(560))).$toString()));
 },
 oajq_QuantumRegister_lambda$measureQubitAtIndexes$1 = ($this, $index) => {
     let $collapsedValue, var$3, var$4, var$5;
@@ -27841,7 +27845,7 @@ oajq_QuantumRegister_lambda$measureQubitAtIndexes$1 = ($this, $index) => {
 oajq_QuantumRegister_lambda$measureQubitAtIndexes$0 = ($this, $index) => {
     if ($index !== null && $index.$intValue() >= 0 && $index.$intValue() < $this.$size1)
         return;
-    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(815))).$append($index)).$append1($rt_s(812))).$append2($this.$size1)).$append1($rt_s(559))).$toString()));
+    $rt_throw(oaje_JQApiLimitException__init_(((((((jl_StringBuilder__init_()).$append1($rt_s(816))).$append($index)).$append1($rt_s(813))).$append2($this.$size1)).$append1($rt_s(560))).$toString()));
 },
 oajq_QuantumRegister_lambda$applyOperator$0 = ($this, $fLocalDimension, $fOffsets, $fOpRe, $fOpIm, $fOpNonZero, $base) => {
     oajq_QuantumRegister_applyOperatorGroup($this, $base, $fLocalDimension, $fOffsets, $fOpRe, $fOpIm, $fOpNonZero, $rt_createDoubleArray($fLocalDimension), $rt_createDoubleArray($fLocalDimension));
@@ -28005,7 +28009,7 @@ ju_AbstractMap, 0, jl_Object, [ju_Map], 1025, 0, 0, ["$_init_0", $rt_wrapFunctio
 "$toString", $rt_wrapFunction0(ju_AbstractMap_toString)],
 jl_Cloneable, 0, jl_Object, [], 1537, 0, 0, 0,
 ju_HashMap, 0, ju_AbstractMap, [jl_Cloneable, ji_Serializable], 1, 0, 0, ["$newElementArray", $rt_wrapFunction1(ju_HashMap_newElementArray), "$_init_0", $rt_wrapFunction0(ju_HashMap__init_0), "$_init_4", $rt_wrapFunction1(ju_HashMap__init_), "$_init_27", $rt_wrapFunction2(ju_HashMap__init_2), "$containsKey", $rt_wrapFunction1(ju_HashMap_containsKey), "$get", $rt_wrapFunction1(ju_HashMap_get), "$entryByKey", $rt_wrapFunction1(ju_HashMap_entryByKey), "$findNonNullKeyEntry", $rt_wrapFunction3(ju_HashMap_findNonNullKeyEntry),
-"$findNullKeyEntry", $rt_wrapFunction0(ju_HashMap_findNullKeyEntry), "$keySet", $rt_wrapFunction0(ju_HashMap_keySet), "$put", $rt_wrapFunction2(ju_HashMap_put), "$rehash0", $rt_wrapFunction1(ju_HashMap_rehash), "$rehash", $rt_wrapFunction0(ju_HashMap_rehash0), "$removeEntry", $rt_wrapFunction1(ju_HashMap_removeEntry), "$size", $rt_wrapFunction0(ju_HashMap_size)],
+"$findNullKeyEntry", $rt_wrapFunction0(ju_HashMap_findNullKeyEntry), "$isEmpty", $rt_wrapFunction0(ju_HashMap_isEmpty), "$keySet", $rt_wrapFunction0(ju_HashMap_keySet), "$put", $rt_wrapFunction2(ju_HashMap_put), "$rehash0", $rt_wrapFunction1(ju_HashMap_rehash), "$rehash", $rt_wrapFunction0(ju_HashMap_rehash0), "$removeEntry", $rt_wrapFunction1(ju_HashMap_removeEntry), "$size", $rt_wrapFunction0(ju_HashMap_size)],
 ju_LinkedHashMap, "LinkedHashMap", 2, ju_HashMap, [ju_SequencedMap], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_LinkedHashMap__init_0), "$newElementArray", $rt_wrapFunction1(ju_LinkedHashMap_newElementArray), "$getOrDefault", $rt_wrapFunction2(ju_LinkedHashMap_getOrDefault), "$get", $rt_wrapFunction1(ju_LinkedHashMap_get), "$put", $rt_wrapFunction2(ju_LinkedHashMap_put), "$putImpl0", $rt_wrapFunction4(ju_LinkedHashMap_putImpl), "$entrySet", $rt_wrapFunction0(ju_LinkedHashMap_entrySet), "$keySet", $rt_wrapFunction0(ju_LinkedHashMap_keySet),
 "$sequencedKeySet", $rt_wrapFunction0(ju_LinkedHashMap_sequencedKeySet), "$removeLinkedEntry", $rt_wrapFunction1(ju_LinkedHashMap_removeLinkedEntry), "$removeEldestEntry", $rt_wrapFunction1(ju_LinkedHashMap_removeEldestEntry)],
 juf_Predicate, 0, jl_Object, [], 1537, 0, 0, 0,
@@ -28164,7 +28168,7 @@ ju_AbstractSet, 0, ju_AbstractCollection, [ju_Set], 1025, 0, 0, ["$forEach", $rt
 ju_TemplateCollections$AbstractImmutableSet, 0, ju_AbstractSet, [], 1024, 0, 0, ["$forEach", $rt_wrapFunction1(jl_Iterable_forEach), "$spliterator", $rt_wrapFunction0(ju_Collection_spliterator), "$stream", $rt_wrapFunction0(ju_Collection_stream), "$_init_0", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableSet__init_)],
 ju_Collections$1, 0, ju_TemplateCollections$AbstractImmutableSet, [], 0, 0, 0, ["$forEach", $rt_wrapFunction1(jl_Iterable_forEach), "$spliterator", $rt_wrapFunction0(ju_Collection_spliterator), "$stream", $rt_wrapFunction0(ju_Collection_stream), "$_init_0", $rt_wrapFunction0(ju_Collections$1__init_), "$size", $rt_wrapFunction0(ju_Collections$1_size), "$iterator", $rt_wrapFunction0(ju_Collections$1_iterator)],
 ju_TemplateCollections$AbstractImmutableMap, 0, ju_AbstractMap, [], 1024, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_TemplateCollections$AbstractImmutableMap__init_), "$put", $rt_wrapFunction2(ju_TemplateCollections$AbstractImmutableMap_put)],
-ju_Collections$2, "Collections$2", 2, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_Collections$2__init_), "$entrySet", $rt_wrapFunction0(ju_Collections$2_entrySet), "$size", $rt_wrapFunction0(ju_Collections$2_size), "$get", $rt_wrapFunction1(ju_Collections$2_get), "$containsKey", $rt_wrapFunction1(ju_Collections$2_containsKey)],
+ju_Collections$2, "Collections$2", 2, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$_init_0", $rt_wrapFunction0(ju_Collections$2__init_), "$entrySet", $rt_wrapFunction0(ju_Collections$2_entrySet), "$size", $rt_wrapFunction0(ju_Collections$2_size), "$get", $rt_wrapFunction1(ju_Collections$2_get), "$isEmpty", $rt_wrapFunction0(ju_Collections$2_isEmpty), "$containsKey", $rt_wrapFunction1(ju_Collections$2_containsKey)],
 jur_CICharSet, "CICharSet", 3, jur_LeafSet, [], 0, 0, 0, ["$_init_90", $rt_wrapFunction1(jur_CICharSet__init_0), "$accepts", $rt_wrapFunction2(jur_CICharSet_accepts), "$getName", $rt_wrapFunction0(jur_CICharSet_getName)],
 jur_SupplCharSet, "SupplCharSet", 3, jur_LeafSet, [], 0, 0, 0, ["$_init_4", $rt_wrapFunction1(jur_SupplCharSet__init_), "$accepts", $rt_wrapFunction2(jur_SupplCharSet_accepts), "$find", $rt_wrapFunction3(jur_SupplCharSet_find), "$findBack", $rt_wrapFunction4(jur_SupplCharSet_findBack), "$getName", $rt_wrapFunction0(jur_SupplCharSet_getName), "$getCodePoint", $rt_wrapFunction0(jur_SupplCharSet_getCodePoint), "$first", $rt_wrapFunction1(jur_SupplCharSet_first)],
 otrr_ReflectionInfo, 0, jl_Object, [], 1025, 0, 0, 0,
@@ -28237,7 +28241,7 @@ juf_BiConsumer, 0, jl_Object, [], 1537, 0, 0, 0,
 jus_Collectors$toCollection$lambda$_1_0, 0, jl_Object, [juf_BiConsumer], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(jus_Collectors$toCollection$lambda$_1_0__init_), "$accept2", $rt_wrapFunction2(jus_Collectors$toCollection$lambda$_1_0_accept0), "$accept3", $rt_wrapFunction2(jus_Collectors$toCollection$lambda$_1_0_accept)],
 jur_PosCompositeGroupQuantifierSet, "PosCompositeGroupQuantifierSet", 3, jur_CompositeGroupQuantifierSet, [], 0, 0, 0, ["$_init_77", function(var_1, var_2, var_3, var_4, var_5) { jur_PosCompositeGroupQuantifierSet__init_(this, var_1, var_2, var_3, var_4, var_5); }, "$matches", $rt_wrapFunction3(jur_PosCompositeGroupQuantifierSet_matches)],
 ju_AbstractMap$KeySet$1, 0, jl_Object, [ju_Iterator], 0, 0, 0, ["$_init_71", $rt_wrapFunction2(ju_AbstractMap$KeySet$1__init_), "$hasNext", $rt_wrapFunction0(ju_AbstractMap$KeySet$1_hasNext), "$next", $rt_wrapFunction0(ju_AbstractMap$KeySet$1_next)],
-ju_TemplateCollections$SingleEntryMap, 0, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$_init_21", $rt_wrapFunction2(ju_TemplateCollections$SingleEntryMap__init_), "$entrySet", $rt_wrapFunction0(ju_TemplateCollections$SingleEntryMap_entrySet)],
+ju_TemplateCollections$SingleEntryMap, 0, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$_init_21", $rt_wrapFunction2(ju_TemplateCollections$SingleEntryMap__init_), "$entrySet", $rt_wrapFunction0(ju_TemplateCollections$SingleEntryMap_entrySet), "$isEmpty", $rt_wrapFunction0(ju_TemplateCollections$SingleEntryMap_isEmpty)],
 jnci_UTF8Charset, 0, jnc_Charset, [], 1, 0, () => jnci_UTF8Charset_$callClinit(), ["$newEncoder", $rt_wrapFunction0(jnci_UTF8Charset_newEncoder)],
 jur_MultiLineEOLSet, "MultiLineEOLSet", 3, jur_AbstractSet, [], 0, 0, 0, ["$_init_4", $rt_wrapFunction1(jur_MultiLineEOLSet__init_), "$matches", $rt_wrapFunction3(jur_MultiLineEOLSet_matches), "$hasConsumed", $rt_wrapFunction1(jur_MultiLineEOLSet_hasConsumed), "$getName", $rt_wrapFunction0(jur_MultiLineEOLSet_getName)],
 ju_Queue, 0, jl_Object, [ju_Collection], 1537, 0, 0, ["$forEach", $rt_wrapFunction1(jl_Iterable_forEach), "$spliterator", $rt_wrapFunction0(ju_Collection_spliterator), "$stream", $rt_wrapFunction0(ju_Collection_stream)],
@@ -28368,7 +28372,8 @@ oajq_QubitOne, 0, oajq_Qubit, [], 1, 0, 0, ["$_init_0", $rt_wrapFunction0(oajq_Q
 oajqs_CircuitSampler, 0, jl_Object, [], 17, 0, 0, 0,
 jur_EmptySet, "EmptySet", 3, jur_LeafSet, [], 0, 0, 0, ["$_init_20", $rt_wrapFunction1(jur_EmptySet__init_0), "$accepts", $rt_wrapFunction2(jur_EmptySet_accepts), "$find", $rt_wrapFunction3(jur_EmptySet_find), "$findBack", $rt_wrapFunction4(jur_EmptySet_findBack), "$getName", $rt_wrapFunction0(jur_EmptySet_getName), "$hasConsumed", $rt_wrapFunction1(jur_EmptySet_hasConsumed)]]);
 $rt_metadata([juf_IntFunction, 0, jl_Object, [], 1537, 0, 0, 0,
-ju_TemplateCollections$NEtriesMap, "TemplateCollections$NEtriesMap", 2, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$_init_22", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap__init_), "$_init_23", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap__init_0), "$size", $rt_wrapFunction0(ju_TemplateCollections$NEtriesMap_size), "$containsKey", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap_containsKey), "$get", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap_get), "$entrySet", $rt_wrapFunction0(ju_TemplateCollections$NEtriesMap_entrySet)],
+ju_TemplateCollections$NEtriesMap, "TemplateCollections$NEtriesMap", 2, ju_TemplateCollections$AbstractImmutableMap, [], 0, 0, 0, ["$_init_22", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap__init_), "$_init_23", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap__init_0), "$size", $rt_wrapFunction0(ju_TemplateCollections$NEtriesMap_size), "$isEmpty", $rt_wrapFunction0(ju_TemplateCollections$NEtriesMap_isEmpty), "$containsKey", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap_containsKey), "$get", $rt_wrapFunction1(ju_TemplateCollections$NEtriesMap_get),
+"$entrySet", $rt_wrapFunction0(ju_TemplateCollections$NEtriesMap_entrySet)],
 ju_HashMap$HashEntry, 0, ju_MapEntry, [], 0, 0, 0, ["$_init_29", $rt_wrapFunction2(ju_HashMap$HashEntry__init_)],
 ju_LinkedHashMap$LinkedHashMapEntry, "LinkedHashMap$LinkedHashMapEntry", 2, ju_HashMap$HashEntry, [], 16, 0, 0, ["$_init_29", $rt_wrapFunction2(ju_LinkedHashMap$LinkedHashMapEntry__init_)],
 jus_Collectors$joining$lambda$_8_3, 0, jl_Object, [juf_Function], 1, 0, 0, ["$_init_57", $rt_wrapFunction2(jus_Collectors$joining$lambda$_8_3__init_), "$apply3", $rt_wrapFunction1(jus_Collectors$joining$lambda$_8_3_apply0), "$apply4", $rt_wrapFunction1(jus_Collectors$joining$lambda$_8_3_apply)],
@@ -28576,11 +28581,11 @@ $rt_stringPool(["Can\'t enter monitor from another thread synchronously", "Creat
 "UTF-16LE", "Mapping[", "name=", ", kind=", ", controls=", ", targets=", ", parameters=", "<EOL>", "UCI ", "ISO-8859-1", "AtomicFSet", "[]", "TermEstimate[", ", shots=", ", mean=", ", variance=", "posFSet", "UTF-8", "<MultiLine $>", "INFO", "WARNING", " must be an object", " must be an array", " must be a string", " must be a number", " must be finite", " must be an integer", "trailing characters", "unexpected end of input", "nesting too deep", "expected \',\' or \'}\'", "expected \',\' or \']\'", "unterminated string",
 "unescaped control character", "lone low surrogate character", "unterminated escape", "invalid escape \'\\", "\'", "lone high surrogate character", "lone low surrogate escape", "high surrogate escape not followed by a low surrogate", "lone high surrogate escape", "truncated unicode escape", "invalid unicode escape", "invalid number", "expected digit", "invalid literal", " \t\r\n", "expected \'", "Invalid JSON at position ", "Patter is null", "\\Q", "\\E", "\\\\E\\Q", "Classical operations require CircuitSpec v2",
 "Classical target outside register", "Repeated classical write within one level", "Condition outside classical register", "Same-level classical read/write dependency", "Classical register size must be in [0, 30]", "CircuitSpec[", "version=", ", numQubits=", ", numClassicalBits=", "Register[", "offset=", ", size=", "Sampling work budget must be positive", "randomFactory", "Shots must be in [1, 10000]", "indexes", "random source", "Measured qubit indexes must be distinct and in range", "Measured qubits must be nonempty and fit the register",
-"/", "theta", "phi", "lambda", " gate requires a matrix, but none was provided", "H", "X", "Y", "Z", "T", "I", "M", "RST", "CNot", "Swap", "TOFF", "P", "Classical destination requires a single-qubit measurement and index in [0, 30)", "Conditions require a unitary gate", "GateSpec[", "kind=", ", params=", ", matrix=", ", classicalTarget=", ", condition=", "The value is too big for long type: ", "The value is too big for long type", "Zero length BigInteger", "Radix out of range", "Negative bit address", "Negative exponent",
-"BigInteger divide by zero", "Measurement indexes must be in [0, 30)", "Adding gate that affects a qubit already involved in this circuit level", "UCI sequence: ", "CompositeRangeSet:  <nonsurrogate> ", " <surrogate> ", "FinalSet", "initialState", "circuit", "options", "Sampling exceeds the amplitude-visit work budget", "Sampling histogram budget exceeded", "<Empty set>", "dimension mismatch: ", " vs ", "ComplexVector{", "Missing input", "Browser resource budget exceeded", "maxQubits must be positive, was: ",
-"maxQubits must be at most 30, was: ", "maxSearchQubits must be positive, was: ", "maxSearchQubits must be at most 30, was: ", "parallelThreshold must be positive, was: ", "jqapi.parallel.enabled", "jqapi.parallel.threshold", "EOI", "Classical bit must be 0 or 1", "ClassicalRecord[", "bit=", "^", "ComplexCell[", "re=", ", im=", "spec", "OPENQASM 2.0;\ninclude \"qelib1.inc\";\n", "qreg q[", "];\n", "creg c", "[1];\n", "Overlapping gate operands within a level", "OpenQASM operation limit exceeded", "if(c", "==",
-") ", ",", " -> c", "[0]", ";\n", "OpenQASM output exceeds character limit", "Circuit exceeds configured bit budget or has no qubits", "q[", "PreviousMatch", "(", ")", "CNOT", "SWAP", "CSWAP", "TOFFOLI", "RX", "RY", "RZ", "PHASE", "MULTI_CONTROLLED", "ORACLE", "GENERIC", "MEASUREMENT", "RESET", "IDENTITY", "NonCapFSet", "Either src or dest is null", "java.version", "21", "os.name", "TeaVM", "file.separator", "\\", "path.separator", ":", ";", "line.separator", "java.io.tmpdir", "java.vm.version", "user.home",
-"/tmp", "\n", "DotAll", "LevelSpec[", "gates=", "decomposed Hangul syllable:", "Conditions require a non-nested unitary gate", "power of ten too big", "WordBoundary", "Infinity", "NaN", "Argument[", "indexes=", ", wholeRegister=", "Expected bit must be 0 or 1", "Classical bit index must be in [0, 30)", "Condition[", "bitIndex=", ", expected=", "{\"maxQubits\":8,\"maxLevels\":256,\"maxGates\":1024,\"maxMatrixCells\":4096,\"maxInputChars\":1000000,\"maxResultBytes\":8388608,\"maxTraceAmplitudes\":65536,\"maxObservableTerms\":64,\"maxWork\":20000000,\"maxElapsedMs\":5000,\"maxShots\":10000}",
+"/", "theta", "phi", "lambda", " gate requires a matrix, but none was provided", "H", "X", "Y", "Z", "T", "I", "M", "RST", "CNot", "Swap", "TOFF", "P", " needs at least one target and no controls, parameters or matrix", "Classical destination requires a single-qubit measurement and index in [0, 30)", "Conditions require a unitary gate", "GateSpec[", "kind=", ", params=", ", matrix=", ", classicalTarget=", ", condition=", "The value is too big for long type: ", "The value is too big for long type", "Zero length BigInteger",
+"Radix out of range", "Negative bit address", "Negative exponent", "BigInteger divide by zero", "Measurement indexes must be in [0, 30)", "Adding gate that affects a qubit already involved in this circuit level", "UCI sequence: ", "CompositeRangeSet:  <nonsurrogate> ", " <surrogate> ", "FinalSet", "initialState", "circuit", "options", "Sampling exceeds the amplitude-visit work budget", "Sampling histogram budget exceeded", "<Empty set>", "dimension mismatch: ", " vs ", "ComplexVector{", "Missing input", "Browser resource budget exceeded",
+"maxQubits must be positive, was: ", "maxQubits must be at most 30, was: ", "maxSearchQubits must be positive, was: ", "maxSearchQubits must be at most 30, was: ", "parallelThreshold must be positive, was: ", "jqapi.parallel.enabled", "jqapi.parallel.threshold", "EOI", "Classical bit must be 0 or 1", "ClassicalRecord[", "bit=", "^", "ComplexCell[", "re=", ", im=", "spec", "OPENQASM 2.0;\ninclude \"qelib1.inc\";\n", "qreg q[", "];\n", "creg c", "[1];\n", "Overlapping gate operands within a level", "OpenQASM operation limit exceeded",
+"if(c", "==", ") ", ",", " -> c", "[0]", ";\n", "OpenQASM output exceeds character limit", "Circuit exceeds configured bit budget or has no qubits", "q[", "PreviousMatch", "(", ")", "CNOT", "SWAP", "CSWAP", "TOFFOLI", "RX", "RY", "RZ", "PHASE", "MULTI_CONTROLLED", "ORACLE", "GENERIC", "MEASUREMENT", "RESET", "IDENTITY", "NonCapFSet", "Either src or dest is null", "java.version", "21", "os.name", "TeaVM", "file.separator", "\\", "path.separator", ":", ";", "line.separator", "java.io.tmpdir", "java.vm.version",
+"user.home", "/tmp", "\n", "DotAll", "LevelSpec[", "gates=", "decomposed Hangul syllable:", "Conditions require a non-nested unitary gate", "power of ten too big", "WordBoundary", "Infinity", "NaN", "Argument[", "indexes=", ", wholeRegister=", "Expected bit must be 0 or 1", "Classical bit index must be in [0, 30)", "Condition[", "bitIndex=", ", expected=", "{\"maxQubits\":8,\"maxLevels\":256,\"maxGates\":1024,\"maxMatrixCells\":4096,\"maxInputChars\":1000000,\"maxResultBytes\":8388608,\"maxTraceAmplitudes\":65536,\"maxObservableTerms\":64,\"maxWork\":20000000,\"maxElapsedMs\":5000,\"maxShots\":10000}",
 "{\"ok\":true,\"spec\":", "}", "INPUT_LIMIT_EXCEEDED", "{\"ok\":true,\"source\":", "{\"ok\":true,\"diagnostics\":", ",\"qubitNames\":", ",\"spec\":", "{\"rule\":\"", "\",\"severity\":\"", "\",\"levels\":", ",\"qubits\":", ",\"locations\":[", "{\"line\":", ",\"column\":", "{\"ok\":false,\"error\":{\"code\":\"INVALID_QASM\",\"detail\":", "}}", "\"", "\\u", "0000", "{\"ok\":true,\"amplitudes\":", ",\"classicalRecords\":[", "SIMULATION_FAILED", "UNSUPPORTED_SPEC_VERSION", "INVALID_CIRCUIT_SPEC", "{\"ok\":true,\"frames\":[",
 "{\"level\":", ",\"gateIndex\":", ",\"applied\":", ",\"gate\":", "\",\"targets\":", ",\"amplitudes\":", "{\"ok\":true,\"shots\":", ",\"counts\":[", ",\"classicalCounts\":[", "INVALID_SHOT_COUNT", "NON_UNITARY_CIRCUIT", "{\"ok\":true,\"value\":", ",\"terms\":[", "{\"coeff\":", ",\"pauli\":\"", "\",\"value\":", ",\"standardError\":", ",\"totalShots\":", "\",\"shots\":", ",\"mean\":", ",\"variance\":", "INVALID_OBSERVABLE", "{\"ok\":false,\"error\":{\"code\":\"", "\"}}", "Unsupported spec version: ", "Two H gates on ",
 " cancel out (H·H = I) with no operation on that qubit in between.", "If unintended, remove the H on ", " at both positions, keeping any other qubit those gates act on. The identity holds for the ideal circuit; under a noise model, removing gates can change the noisy results.", "QED001", " is measured before this quantum operation. Check whether collapsing its state here is intentional: measurement removes superposition and entanglement.", "QED002", "If you wanted coherence preserved, move the measurement later. Re-preparing a measured qubit is valid (reset makes the intent explicit); disable QED002 if intended.",

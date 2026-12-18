@@ -124,6 +124,17 @@ public class BridgeCrossCheckTest {
     }
 
     @Test
+    void measurementWithDroppedOperandsIsRejectedLikeJvm() throws IOException, InterruptedException {
+        String valid = "{\"version\":1,\"numQubits\":2,\"levels\":[{\"gates\":[{\"kind\":\"MEASUREMENT\",\"targets\":[0],\"controls\":[],\"params\":{}}]}]}";
+        String controlled = valid.replace("\"controls\":[]", "\"controls\":[1]");
+        assertTrue(JqapiBridge.run(valid).startsWith("{\"ok\":true"));
+        assertTrue(runCompiledJs(valid).startsWith("{\"ok\":true"));
+        String expected = "{\"ok\":false,\"error\":{\"code\":\"INVALID_CIRCUIT_SPEC\"}}";
+        assertEquals(expected, JqapiBridge.run(controlled));
+        assertEquals(expected, runCompiledJs(controlled));
+    }
+
+    @Test
     void invalidSpec_returnsStableErrorCode() {
         String invalid = "{\"version\":1,\"numQubits\":1,\"levels\":["
                 + "{\"gates\":[{\"kind\":\"UNKNOWN\",\"targets\":[0],\"controls\":[],\"params\":{}}]}]}";
