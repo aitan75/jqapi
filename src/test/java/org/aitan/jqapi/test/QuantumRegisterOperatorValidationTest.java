@@ -8,6 +8,7 @@ import org.aitan.jqapi.math.Complex;
 import org.aitan.jqapi.math.ComplexMatrix;
 import org.aitan.jqapi.quantum.QuantumRegister;
 import org.aitan.jqapi.utils.Constants;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,5 +50,30 @@ class QuantumRegisterOperatorValidationTest {
         }
         assertEquals(Complex.ONE, register.getRegisterState().getEntry(0));
         assertEquals(Complex.ZERO, register.getRegisterState().getEntry(1));
+    }
+
+    /** Boundary control "Operator targets": the default two-argument call, as every simulator path uses it. */
+    @Test
+    void defaultCallAppliesValidTargetsAndRejectsDuplicatesWithoutChangingState() {
+        QuantumRegister register = new QuantumRegister(2);
+        register.applyOperator(Constants.HADAMARD_MATRIX, List.of(0));
+        double[] before = snapshot(register);
+        assertEquals(Math.sqrt(0.5), before[0], 1e-15);
+        assertEquals(Math.sqrt(0.5), before[4], 1e-15);
+        assertEquals(0.0, before[2] + before[6] + before[1] + before[3] + before[5] + before[7], 0.0);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> register.applyOperator(ComplexMatrix.createIdentityMatrix(4), List.of(0, 0)));
+        assertArrayEquals(before, snapshot(register));
+    }
+
+    private static double[] snapshot(QuantumRegister register) {
+        var state = register.getRegisterState();
+        double[] values = new double[2 * state.getDimension()];
+        for (int i = 0; i < state.getDimension(); i++) {
+            values[2 * i] = state.getEntry(i).getReal();
+            values[2 * i + 1] = state.getEntry(i).getImaginary();
+        }
+        return values;
     }
 }
