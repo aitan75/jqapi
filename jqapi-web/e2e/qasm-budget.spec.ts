@@ -102,3 +102,16 @@ test('a worker deadline leaves the editor available for another import', async (
   await importQasm(page, bell);
   await expect(results(page).getByText('50.0%')).toHaveCount(2);
 });
+
+test('re-running the trajectory keeps a pending Run and publishes its counts', async ({ page }) => {
+  await page.goto('/');
+  await importQasm(page, 'OPENQASM 2.0; include "qelib1.inc"; qreg q[8]; h q; cx q[0],q[7];');
+  await page.getByLabel('Shots', { exact: true }).fill('7800');
+  const rerun = page.getByRole('button', { name: 'Re-run trajectory', exact: true });
+  await expect(rerun).toBeEnabled();
+  // Counts near the work budget take hundreds of milliseconds, so Re-run lands while Run is pending.
+  await page.getByRole('button', { name: /run simulation/i }).click();
+  await rerun.click();
+  await expect(page.getByLabel('Observed outcomes (7800 shots)')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});

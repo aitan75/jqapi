@@ -34,6 +34,8 @@ the published release notes and source archives.
   extremely large finite angles.
 - OpenQASM interop bitstring conversion is tested, and CI validates exported
   programs with an external OpenQASM parser.
+- Studio: "Re-run trajectory" no longer silently cancels a Run or a QASM import
+  that is still in progress; it reseeds only the live trajectory.
 
 ### Changed
 
