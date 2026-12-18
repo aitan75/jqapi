@@ -12,7 +12,7 @@ Implementation record for [spec 000](spec.md), following the [plan](plan.md), [t
 | Maven | 3.10.3 (plan requires 3.9+; Enforcer accepts 3.8.1+) |
 | Node / npm | Node 24.14.1, npm 11.13.0. **Deviation:** CI uses Node 22. Record Node 24 on every browser measurement and confirm browser results on Node 22 or in CI before relying on them. |
 | Python | 3.9.1. **Deviation:** the OpenQASM interop job needs Python 3.12; run that job in CI. |
-| Playwright / Chromium | `@playwright/test` 1.63.0. The matching headless shell is not installed locally (the cache holds build 1259 only). Installing it downloads a browser: ask before doing so, or rely on the PR's web workflow for E2E. |
+| Playwright / Chromium | `@playwright/test` 1.63.0 with Chrome for Testing and its headless shell 153.0.8010.12 (Playwright build 1243), installed with the maintainer's approval for the Studio measurements in 7.3. |
 | Machine | Apple M2, 8 cores, 24 GiB RAM, macOS 27.3 |
 
 Reproduction commands are those of the [validation quickstart](quickstart.md), run from the repository root of this worktree.
@@ -943,11 +943,11 @@ Existing harnesses, same sessions: H on q0 sequential 7.15 / 6.99 ms; CNOT 6.14 
 - **Construction costs about five sequential gates.** 28–33 ms against 6.4 ms per H at 20 qubits, and is not parallelized under the default configuration.
 - **Sampling at the bridge's size repeats both costs per shot.** At 8 qubits each shot allocates about 114.5 KB for a 4 KB state: construction plus eight H gates' scratch.
 - **Uncertainty.** Timing medians differ by up to 8 % between sessions; allocation is identical. The sequential H-all-X-H-all median in `ReviewCandidateBenchmark` (278–293 ms) is about twice `MemoryLimitBenchmark`'s (128–137 ms) for the same work and configuration; the cause (warmup count, GC under 1.5 GB per operation in a 1 GiB heap, or ordering in the process) is not established, so that row's time is not used for ranking. Gate-level times agree across both harnesses.
-- **Not measured: Studio.** `benchmark:studio` and `benchmark:browser` need the web dependencies installed in this worktree and the Playwright 1.63 headless Chromium, which is not in the local cache; downloading it needs the maintainer's approval. The Studio side of every comparison is therefore **skipped**, not passed.
+- **Studio (measured later).** After the browser install, `benchmark:studio` and `benchmark:browser` were run on `0cced11`, whose module is byte-identical to the baseline's (SHA-256 prefix `060b53bcdead`), as the baseline side of section 7.3; its numbers are there.
 
 ### Ranking
 
-Correctness findings rank by risk; performance findings by measured consumer cost and reach. Studio cost is unmeasured for all.
+Correctness findings rank by risk; performance findings by measured consumer cost and reach. Studio cost was unmeasured when this ranking was made; section 7.3 later measured it for F-R1 and F-R2.
 
 | Rank | Finding | Basis |
 | --- | --- | --- |
@@ -1042,7 +1042,7 @@ Results: median per round, baseline → candidate (three rounds each).
 
 **Uncertainty.** The unchanged construction row moved +4 to +13 % between revisions, which bounds the process-to-process drift on this machine; JVM time effects below that size are not claimed. The two harnesses still disagree on absolute circuit and sampling times for the same work (section 6); only within-harness pairs are compared. The bridge rows were measured in Node, not in Chromium, and attribute the bridge only.
 
-**Skipped.** The Studio journey (`benchmark:studio`, `benchmark:browser`) needs the Playwright 1.63 headless Chromium, which is not installed; downloading it awaits the maintainer's approval. The Studio comparison is recorded as skipped, not passed.
+**Studio.** Measured in Chromium in section 7.3: Studio counts jobs and direct bridge sampling improve 15–35 %, beyond the same-module control.
 
 ### 7.2 F-R1 — zero-register initialization (historical candidate 1)
 
@@ -1076,7 +1076,42 @@ Results: median per round, baseline → candidate (three rounds each).
 
 **Effect.** Construction is about 150 times faster and allocates its state size plus the input qubits instead of 9.75 times the state. Sampling at the bridge's size improves about 22 % on the JVM and 18 % in the compiled bridge, with non-overlapping rounds; per-shot allocation drops from 49.5 KB to 12–13 KB. The 20-qubit circuit improves 30 % under the default configuration; under the sequential configuration both harnesses show overlapping rounds, so no time effect is claimed there. Gate rows are unchanged, as expected.
 
-**Uncertainty.** As in 7.1; the median allocation for sampling differs by 1 KB per shot between configurations within the same revision, which is GC and TLAB noise, not a scheduling effect. **Skipped:** the Studio journey in Chromium, for the same reason as 7.1.
+**Uncertainty.** As in 7.1; the median allocation for sampling differs by 1 KB per shot between configurations within the same revision, which is GC and TLAB noise, not a scheduling effect. **Studio:** section 7.3; in Chromium the F-R1 effect alone is not separable from run-to-run variation.
+
+### 7.3 Studio journey in Chromium (both candidates)
+
+**Comparison (T014, T016–T017).** Same fields as 7.1, except:
+
+| Field | Value |
+| --- | --- |
+| Revisions (each with its committed module and a clean tree) | `0cced117e8fa8911ebc07c67b7a8c054e5d970be` (module `060b53bcdead`, identical to baseline `982aa72`); `f1d2ff75e37632c5a6699f5eb8b115803981edd7` (F-R2: production code of `4c0d973` plus its rebuilt module `9cc3cccfdedd`); `609aa8468faee32178577964926712241d9fa694` (F-R1 baseline, same module bytes as `f1d2ff7`, so the pair is also a same-module control); `b9a1b6457834599ff899644562b91cdaa118ed68` (F-R1: production code of `6101b11` plus its module `9225e56dd691`) |
+| Why documentation commits | The rebuilt module was committed with each disposition, so `4c0d973` and `6101b11` still carry the previous module. `git diff 4c0d973 f1d2ff7` and `git diff 6101b11 b9a1b64` are empty under `src/` and `jqapi-wasm/src/` |
+| Harness identity | `npm run benchmark:studio` (the actual Studio worker client served by Vite, a fresh module worker per job; includes worker start, module load, TeaVM, JSON and structured clone; excludes React rendering) and `npm run benchmark:browser` (direct module calls in a page) |
+| Runtime/tool versions | Chrome for Testing headless shell 153.0.8010.12 (Playwright 1.63.0); Node v24.14.1 |
+| Warmup/repetitions | 3/7 per job, the harness defaults |
+| Order | Three rounds; within each round the four revisions in the order above, each in a fresh browser |
+| Raw samples | `evidence/<revision>/studio-*-round{1,2,3}/studio.json` and `bridge.json`; each records the commit, `workingTree: clean` and the module SHA-256 |
+| Linked correctness check | Each sample fails the run unless the job succeeds; trace jobs check the frame count. Studio Vitest 76/76 on both module rebuilds (7.1, 7.2) |
+
+Results: median ms per round (three rounds per revision).
+
+| Workload | `0cced11` | `f1d2ff7` (F-R2) | `609aa84` (control) | `b9a1b64` (F-R1) |
+| --- | --- | --- | --- | --- |
+| Studio trace, 8 qubits, 9 gates | 45, 63, 49 | 51, 60, 54 | 58, 92, 47 | 68, 44, 52 |
+| Studio trace, 255 gates (output boundary) | 93, 124, 112 | 122, 121, 100 | 103, 96, 99 | 116, 92, 120 |
+| Studio counts, 8 qubits, 1,000 shots | 261, 276, 275 | 235, 253, 190 | 200, 189, 188 | 198, 186, 189 |
+| Studio counts, exact plus sampled | 431, 385, 406 | 275, 280, 250 | 287, 261, 253 | 252, 235, 258 |
+| Studio counts near the work budget | 1378, 1268, 1320 | 883, 918, 822 | 862, 856, 894 | 850, 765, 773 |
+| Bridge `run`, 8 qubits (browser) | 3.1, 2.8, 2.6 | 3.6, 3.0, 3.4 | 2.8, 3.0, 2.6 | 2.9, 2.9, 2.6 |
+| Bridge `sample`, 8 qubits, 1,000 shots (browser) | 139.6, 144.9, 134.4 | 97.1, 107.9, 119.9 | 94.0, 88.2, 93.7 | 82.6, 79.9, 86.1 |
+
+**Effect.**
+- *F-R2* (`0cced11` → `f1d2ff7`): the counting jobs, which rebuild and sample a register per shot, improve with non-overlapping rounds: 1,000 shots by about 15 %, exact plus sampled by about 35 %, near the work budget by about 33 %; direct bridge sampling by about 25 %. Trace jobs and bridge `run` are within variation.
+- *Same-module control* (`f1d2ff7` and `609aa84`, identical module bytes): rows differ by up to about 20 % (bridge sampling 97–120 against 88–94 ms; the 9-gate trace up to 92 ms). This bounds browser drift on this machine; smaller effects are not claimed.
+- *F-R1* (`609aa84` → `b9a1b64`): counting and sampling rows move 5–10 %, inside the control's spread, so no Studio effect is claimed for F-R1 alone. Its evidence remains the JVM and Node rows in 7.2. No row regresses beyond variation.
+- *Both* (`0cced11` → `b9a1b64`): Studio counting jobs finish about 30–40 % faster and direct bridge sampling about 40 % faster.
+
+**Uncertainty.** One machine; headless shell; timings include worker start and module load, which neither candidate touches. The browser bridge reports a sampled heap estimate only (`performance.memory`), whose differences are within its noise; no browser memory claim is made.
 
 ## 8. Dispositions (T018, T024)
 
@@ -1086,9 +1121,9 @@ Results: median per round, baseline → candidate (three rounds each).
 | --- | --- |
 | Decision | **Changed** |
 | Rationale | The finding's cost is allocation, and the reduction is deterministic and reproducible on every run (2× state size per sequential gate to under 500 B). Time is neutral to better on the JVM and markedly better in the compiled bridge. Scientific, parity, isolation and boundary checks pass; the executor path is untouched, so the default JVM configuration above 65,536 amplitudes behaves exactly as before |
-| Supporting checks/comparisons | Section 7.1 comparison and correctness list; boundary row *Operator targets* valid and negative cases on both revisions |
+| Supporting checks/comparisons | Section 7.1 comparison and correctness list; Studio in Chromium (7.3); boundary row *Operator targets* valid and negative cases on both revisions |
 | Resulting owner or revision | `QuantumRegister.applyOperator` (sequential branch) and `applyOperatorGroup`, commit `4c0d973`; rebuilt `jqapi-web/src/wasm/jqapi.js` from that revision |
-| Remaining limitation and priority | Studio journey in Chromium not measured (P2, pending browser install). Executor tasks still allocate per group (P3; measure separately if parallel allocation matters) |
+| Remaining limitation and priority | Executor tasks still allocate per group (P3; measure separately if parallel allocation matters) |
 
 **Documentation (principle VIII).** No public or protected member was added, changed or removed: the edited method is private, and its comment now states the scratch contract. README triggers: none (no installation, CLI, dependency or default-behaviour change). Updated: `CHANGELOG.md` (user-visible speed-up in Studio sampling), `docs/java-25-review.md` (outcome of historical candidate 2) and `docs/benchmarks/README.md` (the harness added in T010). Javadoc check on `4c0d973`: exit 0, 100 warnings, none in `QuantumRegister.java`, identical to the baseline count ([output](evidence/4c0d973c0ba0e9c32f7f308dcf83b13415424dba/javadoc.txt)).
 
@@ -1099,9 +1134,9 @@ Results: median per round, baseline → candidate (three rounds each).
 | --- | --- |
 | Decision | **Changed** |
 | Rationale | Reproducible reductions far beyond variation in the finding's cost (construction time and allocation), carried through to sampling on the JVM and in the bridge. The exact zero state and per-qubit inputs are unchanged; limits are enforced before the new allocation |
-| Supporting checks/comparisons | Section 7.2; `QuantumRegisterTest` initialization cases; `ConfigLimitsTest` (row *JVM qubit caps*) on both revisions |
+| Supporting checks/comparisons | Sections 7.2 and 7.3 (Studio effect within browser variation, no regression); `QuantumRegisterTest` initialization cases; `ConfigLimitsTest` (row *JVM qubit caps*) on both revisions |
 | Resulting owner or revision | `QuantumRegister.initializeQuantumRegister()`, commit `6101b11`; rebuilt `jqapi-web/src/wasm/jqapi.js` from that revision |
-| Remaining limitation and priority | Product and real-alpha constructors keep the boxed tensor path (P3; they are JVM-only and carry F-R3 and F-M1, which should be settled before optimizing them). Studio journey in Chromium not measured (P2). 30-qubit overflow, F-R8 (P3) |
+| Remaining limitation and priority | Product and real-alpha constructors keep the boxed tensor path (P3; they are JVM-only and carry F-R3 and F-M1, which should be settled before optimizing them). 30-qubit overflow, F-R8 (P3) |
 
 **Documentation (principle VIII).** No public or protected member changed. README triggers: none. Updated `CHANGELOG.md` (one entry now covers both register changes), `docs/java-25-review.md` (outcome of historical candidate 1). Javadoc check on `6101b11`: exit 0, 100 warnings, none in `QuantumRegister.java` ([output](evidence/6101b115e27a97195056f7af4480fb0fc5cfb5d2/javadoc.txt)).
 

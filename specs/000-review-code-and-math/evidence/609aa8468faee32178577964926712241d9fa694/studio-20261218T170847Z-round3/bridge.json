@@ -1,0 +1,86 @@
+{
+  "timestamp": "2026-12-18T17:08:49.430Z",
+  "commit": "609aa8468faee32178577964926712241d9fa694",
+  "workingTree": "clean",
+  "machine": {
+    "cpu": "Apple M2",
+    "logicalCpus": 8,
+    "ramBytes": 25769803776,
+    "os": "Darwin",
+    "release": "27.3.0",
+    "arch": "arm64"
+  },
+  "node": "v24.14.1",
+  "browser": "153.0.8010.12",
+  "headless": true,
+  "browserArgs": [
+    "--enable-precise-memory-info"
+  ],
+  "warmup": 3,
+  "repetitions": 7,
+  "execution": "sequential TeaVM ES2015 JavaScript; module import excluded; JSON round trip included",
+  "random": "production browser random source; bridge does not expose a seed",
+  "memoryMetric": "Boundary JS heap high-water estimate, including prior workloads/garbage; lower bound on true peak, not RSS. Array buffers and transient in-call peaks may be missing. No capacity ceiling inferred.",
+  "payload": {
+    "rawBytes": 1309771,
+    "gzipBytes": 224465,
+    "sha256": "9cc3cccfdedd36c293d23b2be94e79750bf4cc67181af5d4508227e5a7ca92df"
+  },
+  "configuredLimits": {
+    "maxQubits": 8,
+    "maxLevels": 256,
+    "maxGates": 1024,
+    "maxMatrixCells": 4096,
+    "maxInputChars": 1000000,
+    "maxResultBytes": 8388608,
+    "maxTraceAmplitudes": 65536,
+    "maxObservableTerms": 64,
+    "maxWork": 20000000,
+    "maxElapsedMs": 5000,
+    "maxShots": 10000
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "jsHeapSizeLimit": 4395630592,
+  "workloads": [
+    {
+      "name": "run-H-all-CNOT-including-JSON",
+      "qubits": 8,
+      "shots": 0,
+      "samplesMs": [
+        2.800000011920929,
+        3,
+        2.6000000089406967,
+        2.4000000059604645,
+        2.5,
+        2.6000000089406967,
+        2.7999999970197678
+      ],
+      "minMs": 2.4000000059604645,
+      "medianMs": 2.6000000089406967,
+      "maxMs": 3,
+      "observedHeapHighWaterBytes": 7434665,
+      "outputJsonBytes": 9242,
+      "stateVectorLowerBoundBytes": 4096
+    },
+    {
+      "name": "sample-H-all-CNOT-including-JSON",
+      "qubits": 8,
+      "shots": 1000,
+      "samplesMs": [
+        97.79999999701977,
+        92,
+        93.29999999701977,
+        91.80000001192093,
+        93.69999998807907,
+        94.90000000596046,
+        93.70000000298023
+      ],
+      "minMs": 91.80000001192093,
+      "medianMs": 93.69999998807907,
+      "maxMs": 97.79999999701977,
+      "observedHeapHighWaterBytes": 12589021,
+      "outputJsonBytes": 550,
+      "stateVectorLowerBoundBytes": 4096
+    }
+  ]
+}

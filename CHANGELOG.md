@@ -47,8 +47,8 @@ the published release notes and source archives.
   allocating one per amplitude group, and zero-state registers are written
   directly instead of through repeated tensor products. Far less garbage on the
   JVM, a 20-qubit register is created about 150 times faster, and Studio
-  sampling through the bridge runs about 3.7 times faster than before. Results
-  are unchanged.
+  counting jobs finish about 30 to 40 percent faster in Chromium. Results are
+  unchanged.
 
 ## 1.1.1 - 2026-09-24
 
