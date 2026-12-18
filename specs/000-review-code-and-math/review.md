@@ -599,8 +599,8 @@ Priority scale: **P1** a scientific-correctness defect on a public API; **P2** a
 | F-R3 | R2, R3 | Product-state constructors do not check array length, nulls or \|α\| ≤ 1 (NaN state for \|α\| > 1); caller's qubits are aliased | JVM | P2 | Characterization tests | Open |
 | F-G5 (= F-M9) | G5, M18 | `MultiControlled` builds a dense 2^(c+t) matrix before any limit: `OutOfMemoryError` instead of `JQApiLimitException`, shift overflow at c ≥ 31; `BrowserBudget.work` counts base rows, undercounting up to 128× | JVM, bridge | P2 | Heap use and exception type for c = 10–14; budget comparison. Touches the boundary control register (depth/gates/dense cells, work) | Open |
 | F-M1 | M30 | `ComplexVector.tensorProduct` returns `v ⊗ this` against its Javadoc; register code compensates, `JavaQuantumAPITest#testTwoQubitTensor` pins the reversed order | JVM (public API); init path reaches all | P2 | Asymmetric complex pair test | Open |
-| F-R1 | R1–R3, M30 | **Historical candidate 1.** Zero, product and real-alpha initialization build n−1 boxed outer products and several O(2^n) arrays; repeated per shot and per Grover attempt | JVM, bridge, Studio | P2 | Section 6: construction time and allocation | Open |
-| F-R2 | R6, R9 | **Historical candidate 2.** Two scratch arrays per group in `applyOperatorGroup`; both loops scan every index to find group leaders | JVM, bridge, Studio | P2 | Section 6: per-gate time and allocation, sequential and default | Open |
+| F-R1 | R1–R3, M30 | **Historical candidate 1.** Zero, product and real-alpha initialization build n−1 boxed outer products and several O(2^n) arrays; repeated per shot and per Grover attempt | JVM, bridge, Studio | P2 | Section 6: construction time and allocation | Changed (section 8) |
+| F-R2 | R6, R9 | **Historical candidate 2.** Two scratch arrays per group in `applyOperatorGroup`; both loops scan every index to find group leaders | JVM, bridge, Studio | P2 | Section 6: per-gate time and allocation, sequential and default | Changed (section 8) |
 | F-O4 | O6, O9, O12 | Sampler and expectation costs: per-shot simulator rebuild (overlaps F-R1, F-R4), sampled expectation runs shots × trajectory per term, three passes per partial measurement, boxed exact expectation, bridge evaluates terms twice | JVM, bridge, Studio | P2 | Section 6: sampling workload; Studio counts and observable journey | Open |
 | F-G3 | G8–G10 | Per-step dense controlled matrices and per-level `Identity` padding; controlled matrices applied to every group | JVM | P2 | Trotter + `controlled().appendTo` time and allocation, separate from execution | Open |
 | F-R4 | R4 | Full-vector initial state is boxed twice and revalidated on every shot | JVM | P3 | Sampling with an initial state, allocation per shot | Open |
@@ -1215,4 +1215,87 @@ Results: median ms per round (three rounds per revision).
 
 ## 9. Verification (T025–T027)
 
-_Pending._
+### 9.1 Verification matrix (T025)
+
+Revision `61e0e7df0142475798a119653cfcb48648bc5e49`, the last commit with code or test changes; later commits touch only this folder. Local run on the machine in section 1, following [build.yml](../../.github/workflows/build.yml) and [web.yml](../../.github/workflows/web.yml). Summary and raw replay: [`evidence/61e0e7d…/final-verification/`](evidence/61e0e7df0142475798a119653cfcb48648bc5e49/final-verification/summary.txt).
+
+| Command or CI job | Affected boundary | Default configuration | Expected and observed outcome | Status |
+| --- | --- | --- | --- | --- |
+| `mvn -B clean install` (CI `build`: `mvn -B verify`) | Operator targets, JVM qubit caps, Measurement and reset shape (Java side) | Library defaults; tests set their own `JQAPIConfig` where a row needs it | All tests pass and the four JaCoCo gates hold at 80 %: 547 tests, 0 failures, 0 skipped; instructions 96.4 %, branches 91.2 %, lines 96.0 %, methods 96.2 % | Passed |
+| OpenQASM interop, Java side (CI `openqasm-interop`: `mvn -B test -Dtest='OpenQasm*'`) | QASM import and export | Defaults | `OpenQasmInteropTest` 4, `OpenQasmValidationTest` 38, `OpenQasmRegressionTest` 55, `OpenQasmParserTest` 5: all pass (inside the run above) | Passed |
+| OpenQASM external parser validation (CI `openqasm-interop`: `src/test/python/openqasm_interop.py`) | QASM export | — | Needs the Python packages in `requirements-openqasm.txt`, not installed locally; downloading them was not requested | Unexecuted locally (runs in the PR's CI) |
+| CircuitSpec round-trips and renderer fixtures (inside the core run) | Interchange paths touched by F-V1 | Defaults | `CircuitSpecRoundTripV2Test` 6, `CircuitSpecJsonTest` 60, `CircuitSpecDtoTest` 5, `CircuitSpecsToCircuitTest` 2, `AsciiCircuitRendererTest` 7, `QuantumRegisterGoldenMasterTest` 24, `ScientificReferenceTest` 7: all pass, fixtures exact | Passed |
+| `mvn -f jqapi-wasm/pom.xml -B clean package` on JDK 25 (CI `web`, bridge step) | Browser qubits and classical bits, input size, depth, work, observables, Measurement and reset shape (bridge side) | `BrowserBudget` defaults | 31 tests, 0 skipped, so the Node cross-checks ran (`BridgeCrossCheckTest` 20, `BridgeBudgetQasmTest` 5, `BridgeExpectationTest` 6). The rebuilt `jqapi.js` is byte-identical to the committed module | Passed |
+| `npm run lint` (CI `web`) | — | — | Exit 0 with the 3 warnings present at the baseline (`App.tsx`: two ref reads in render, one `setState` in an effect) | Passed |
+| `npm run test` (CI `web`) | Studio deadline, Studio import representability | Studio defaults | 77 tests in 10 files pass | Passed |
+| `npm run build` (CI `web`) | — | — | Exit 0; the existing chunk-size notice only | Passed |
+| `npm run test:e2e`, Chromium 153 headless (CI `web`) | Studio deadline, Studio import representability, job publication | Studio defaults | 29 tests pass, including cancellation, deadline recovery, failed imports, localized errors, v2 save/load and the F-S2 regression | Passed |
+
+### 9.2 Scans and per-change links (T026)
+
+No dependency manifest, lockfile or workflow changed between `982aa72` and this branch (`pom.xml`, `jqapi-wasm/pom.xml`, `jqapi-web/package*.json`, `.github/`). Results that depend only on them therefore equal `main`'s. CodeQL, Gitleaks, OSV-Scanner, Socket, OWASP Dependency-Check, SonarCloud, actionlint and zizmor run only in GitHub Actions; none is installed locally.
+
+| Scan | Applies because | Local result | PR |
+| --- | --- | --- | --- |
+| CodeQL (Java) | Java production code changed (`QuantumRegister`, `GateSpec`) | Not run locally | Pending the PR's run; any new alert must be resolved or dispositioned here before merge |
+| Gitleaks | Every commit | Not run locally; the evidence was checked for local paths and personal data before each commit | Pending |
+| OSV-Scanner, Socket, OWASP Dependency-Check | Lockfile and POMs | Unchanged inputs; `main` was green after PR #166 | Pending (expected unchanged) |
+| SonarCloud | Conditional on the token | — | Advisory |
+| actionlint, zizmor | Workflow changes only | No workflow changed | Not applicable |
+
+Each delivered change, with its checks before and after:
+
+| Change | Before the change | After the change | CI jobs that cover it |
+| --- | --- | --- | --- |
+| F-R2, `4c0d973` | Characterization `0cced11` passes; baseline sessions in `evidence/0cced11…` | Section 7.1; suites green on `4c0d973` | `build`, `web` |
+| F-R1, `6101b11` | Characterization `609aa84` passes | Section 7.2; suites green on `6101b11` | `build`, `web` |
+| F-S2, `358c753` | Regression e2e fails (Run re-enabled, no counts) | Passes; e2e 29/29 | `web` |
+| F-S3, `65e38e6` | Regression Vitest fails (`expected true to be false`) | Passes; Vitest 77/77, e2e 29/29 | `web` |
+| F-V1, `1be4bf1` | Java and bridge regressions fail (no exception; `ok:true`) | Both pass; core 547, bridge 31 | `build`, `web`, `openqasm-interop` |
+
+**Failed checks:** none at the final revision. The only failures observed were the intended pre-change regressions above. **Skipped:** none; every suite reports 0 skipped. **Unexecuted locally:** the external OpenQASM parser validation and all scanners in the table, which run in the PR's CI.
+
+### 9.3 Final reconciliation (T027)
+
+- **Declarations.** `javap -public` over the final classes is identical to the T002 snapshot, apart from the `Compiled from` lines: no public type or member was added, removed or re-signed. `jqapi.d.ts` and `protocol.ts` are unchanged, so the inventory in section 4 still describes the final code; F-V1 narrows the accepted inputs of an existing constructor without changing its signature.
+- **Evidence links.** Every `evidence/…` path and every relative document link in this file resolves.
+- **Reproduction replay.** `ReviewCandidateBenchmark` rerun on the final revision with the quickstart command: zero-register construction 16,781,160 B, H on an existing register 360 B and the 20-qubit circuit 16,851,704 B, all exactly as in 7.1 and 7.2. Times sit inside the recorded round ranges (construction 0.21 ms, H 5.54 ms, sampling 11.3 ms). [Output](evidence/61e0e7df0142475798a119653cfcb48648bc5e49/final-verification/ReviewCandidateBenchmark.txt).
+- **Documentation (principle VIII).** F-R2 and F-R1 changed private code only: `CHANGELOG.md`, `docs/java-25-review.md` and `docs/benchmarks/README.md`. F-S2 and F-S3: `CHANGELOG.md`, with no Java member involved. F-V1: `GateSpec` Javadoc, `docs/api/visualization.md` and `CHANGELOG.md`. README triggers: none of installation, startup, environment, CLI, dependencies or defaults changed. Javadoc on the final production code (identical to `1be4bf1`): exit 0, 359 warnings against 361 at the baseline, none on a touched member ([output](evidence/1be4bf1edfcf4ec28e5a9a83e3ee71605419fbb3/javadoc.txt)).
+
+### 9.4 Outcome (FR-006, SC-001–SC-004)
+
+**Areas and layers (SC-001).** All 491 public members have an owner, a path, a reference and an outcome (section 4).
+
+| Area | JVM | Bridge | Studio |
+| --- | --- | --- | --- |
+| Math (`math`, `Utils`) | Reviewed; F-M1–F-M11 open, none changed | Reached only through the register and gates | No own numerical path beyond `results.ts` (S1–S4, reviewed) |
+| State preparation (register) | **Changed**: F-R1, F-R2; F-R7 (P1) open | Changed through the rebuilt module; cross-checks pass | Counting jobs 30–40 % faster (7.3) |
+| Readout and observables | Reviewed; F-O1, F-O2, F-O4, F-O8–F-O10 open | Measurement path traced (T020) | Results publication traced (T019) |
+| Gates | Reviewed; F-G2, F-G3, F-G5 open | — | — |
+| Interchange (`CircuitSpec`, JSON, QASM) | **Changed**: F-V1; F-V4 open | **Changed**: F-V1 (`INVALID_CIRCUIT_SPEC`) | — |
+| Studio editor | — | — | **Changed**: F-S2, F-S3; F-S1, F-S4–F-S6 open |
+
+**Delivered changes and measured effects (SC-002, SC-003).**
+- *F-R2*: per-gate scratch allocation goes from twice the state size to under 500 B. Sequential H is 10–15 % faster on the JVM, compiled sampling about 3× faster in Node, and Studio counting jobs 15–35 % faster in Chromium.
+- *F-R1*: zero-state construction is about 150× faster and allocates its state size only. Sampling is about 22 % faster on the JVM; its Studio effect alone is within browser variation.
+- *F-S2*: Re-run owns only the trajectory, and a Run or import survives a reseed.
+- *F-S3*: the import guard owns column representability, so no gate is silently dropped.
+- *F-V1*: `GateSpec` owns the shape of measurement and reset, so the bridge and QASM export agree.
+- *Trade-offs*: rejecting the F-S3 and F-V1 inputs narrows what loads. Only hand-written or third-party files are affected, and those were already being altered silently. F-R2 keeps per-group allocation on the executor path, because its groups run concurrently.
+
+**Rejected or deferred candidates.** The product and real-alpha constructor paths stay boxed (P3; settle F-R3 and F-M1 first). The executor-path scratch is unchanged (P3; measure parallel allocation first). Splitting F-S3 levels across columns was deferred (P3). The cleanups judged not worthwhile in section 5 were not made: the unreachable `BrowserBudget` classical bound, the repeated classical re-validation and the `INPUT_LIMIT_EXCEEDED` mapping for out-of-range indexes.
+
+**Remaining work in priority order (SC-004).**
+
+| Rank | Finding | Priority | Why next |
+| --- | --- | --- | --- |
+| 1 | F-R7 | P1 | Public constructor builds a non-normalized qubit from a complex amplitude |
+| 2 | F-V4 | P2 | Same silent drop as F-V1 for other kinds; the fix pattern and tests now exist |
+| 3 | F-G2 | P2 | Non-unitary matrices reach Studio and produce unnormalized states |
+| 4 | F-O1 | P2 | A draw just below 1 can select a zero-probability outcome or throw |
+| 5 | F-G5 | P2 | `MultiControlled` allocates before any limit (`OutOfMemoryError`) |
+| 6 | F-R3, F-M1 | P2 | Product-state input checks and `tensorProduct` order against its Javadoc; prerequisites for optimizing the remaining constructors |
+| 7 | F-O2 | P2 | Duplicate indexes measure the whole register; reachable only by direct calls (section 5 traces) |
+| 8 | F-O4, F-G3 | P2 | Measured-cost candidates left: per-shot rebuild in sampling and expectation, dense controlled matrices |
+| 9 | F-R8 | P3 | 30-qubit configured cap fails with the wrong exception |
+| 10 | Remaining P3 | P3 | F-S1, F-S4–F-S6, F-O3, F-O5–F-O10, F-R4–F-R6, F-G1, F-G4, F-M2–F-M4, F-M6–F-M8, F-M10, F-M11, F-V2 |
