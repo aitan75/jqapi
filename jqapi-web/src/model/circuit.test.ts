@@ -153,6 +153,23 @@ describe('isCircuitSpec', () => {
     ],
   };
 
+  it('rejects a level with two multi-qubit gates of one kind, which a single editor column cannot hold', () => {
+    const level = (gates: object[]) => ({ version: 1, numQubits: 6, levels: [{ gates }] });
+    const g = (kind: string, targets: number[], controls: number[] = [], extra: object = {}) => ({ kind, targets, controls, params: {}, ...extra });
+    for (const gates of [
+      [g('CNOT', [1], [0]), g('CNOT', [3], [2])],
+      [g('SWAP', [0, 2]), g('SWAP', [1, 3])],
+      [g('CSWAP', [1, 2], [0]), g('CSWAP', [4, 5], [3])],
+      [g('TOFFOLI', [2], [0, 1]), g('TOFFOLI', [5], [3, 4])],
+      [g('MULTI_CONTROLLED', [1], [0], { matrix: PAULI_X_MATRIX }), g('MULTI_CONTROLLED', [3], [2], { matrix: PAULI_X_MATRIX })],
+      [g('MULTI_CONTROLLED', [1], [0], { matrix: phaseMatrix(1) }), g('MULTI_CONTROLLED', [3], [2], { matrix: phaseMatrix(2) })],
+    ]) expect(isCircuitSpec(level(gates))).toBe(false);
+    // Different kinds share a column and still round-trip.
+    const mixed: unknown = level([g('CNOT', [1], [0]), g('CZ', [3], [2])]);
+    if (!isCircuitSpec(mixed)) throw new Error('different kinds in one level must load');
+    expect(CircuitModel.fromSpec(mixed).toSpec()).toEqual(mixed);
+  });
+
   it('accepts a structurally valid spec and editor output', () => {
     expect(isCircuitSpec(valid)).toBe(true);
     const model = new CircuitModel(2, 2);

@@ -36,6 +36,9 @@ the published release notes and source archives.
   programs with an external OpenQASM parser.
 - Studio: "Re-run trajectory" no longer silently cancels a Run or a QASM import
   that is still in progress; it reseeds only the live trajectory.
+- Studio rejects a JSON file or shared link whose level holds two multi-qubit
+  gates of the same kind (for example two parallel CNOTs) with an invalid-circuit
+  error. It used to show every gate but simulate and save only the first.
 
 ### Changed
 
