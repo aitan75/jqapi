@@ -1,0 +1,986 @@
+# Review — code quality and the mathematical core
+
+Implementation record for [spec 000](spec.md), following the [plan](plan.md), [tasks](tasks.md) and the [review data model](data-model.md). Raw evidence is stored under [`evidence/`](evidence/), filed by full commit SHA.
+
+## 1. Baseline and reproduction (T001)
+
+| Item | Value |
+| --- | --- |
+| Baseline revision | `982aa7271a81c519611cc47f6fe6339dc1e8514c` (`main` after #164–#166), clean tree, no local source patch |
+| Review branch | `feature/000-review-code-and-math` |
+| JDK | Oracle JDK 25.0.3 (build 25.0.3+9-LTS-195), matches CI `java-version: '25'` |
+| Maven | 3.10.3 (plan requires 3.9+; Enforcer accepts 3.8.1+) |
+| Node / npm | Node 24.14.1, npm 11.13.0. **Deviation:** CI uses Node 22. Record Node 24 on every browser measurement and confirm browser results on Node 22 or in CI before relying on them. |
+| Python | 3.9.1. **Deviation:** the OpenQASM interop job needs Python 3.12; run that job in CI. |
+| Playwright / Chromium | `@playwright/test` 1.63.0. The matching headless shell is not installed locally (the cache holds build 1259 only). Installing it downloads a browser: ask before doing so, or rely on the PR's web workflow for E2E. |
+| Machine | Apple M2, 8 cores, 24 GiB RAM, macOS 27.3 |
+
+Reproduction commands are those of the [validation quickstart](quickstart.md), run from the repository root of this worktree.
+
+## 2. Public declarations (T002)
+
+Snapshot: [`evidence/982aa72…/core-public.txt`](evidence/982aa7271a81c519611cc47f6fe6339dc1e8514c/core-public.txt), produced by `mvn -B clean test-compile` and `javap -public` over every class under `target/classes/org/aitan/jqapi`, sorted by path.
+
+| Source | Lists to reconcile |
+| --- | --- |
+| Core JAR | 85 public types and 390 public members with a parameter list (constructors and methods). Note: `javap -public` also prints headers of the 9 non-public classes passed by file (e.g. `OpenQasmGates`, `UnitaryOperation$Step`); their members are not public API and are excluded from the count across `math`, `quantum` (including `gates`, `simulator`, `classical`), `observable`, `utils`, root, `exceptions` and `visualization` |
+| Bridge exports (`jqapi-web/src/wasm/jqapi.d.ts`) | `run`, `sample`, `trace`, `expectation`, `sampleExpectation`, `capabilities`, `importQasm`, `exportQasm`, `lint`, `lintQasm`, `main` |
+| Worker operations (`jqapi-web/src/wasm/protocol.ts`) | `trace`, `counts` (sample plus optional exact and sampled expectation), `importQasm`, `exportQasm`, `lint`, `lintQasm` |
+
+## 3. Correctness baseline (T004)
+
+Run at the baseline with `mvn -B test -Dtest='Issue108InnerProductTest#innerProductDistinguishesHermitianFromBilinear,ScientificReferenceTest#analyticComplexBellStateAndNonAdjacentQubitOrder'`: 2 tests, 0 failures.
+
+| Correctness reference | Public invocation | Input or fixture | Expected result | Comparison rule and tolerance | Applicable test | Observed |
+| --- | --- | --- | --- | --- | --- | --- |
+| Bilinear vs Hermitian product | `ComplexVector.dotProduct`, `ComplexVector.innerProduct` | v = (1, i)/√2 built in the test | `v·v = 0`; `⟨v,v⟩ = 1` | `|v·v| ≤ 1e-12`; `Re⟨v,v⟩` within 1e-12 of 1 | `Issue108InnerProductTest#innerProductDistinguishesHermitianFromBilinear` | Pass: bilinear zero, Hermitian one |
+| Complex Bell state, non-adjacent order | `LocalSimulator` over `Circuit` with H(0), CNOT(0→2), P(π/2) on q2 | three qubits from \|000⟩ | 1/√2 at index 0, i/√2 at index 5 (q0 MSB), 0 elsewhere | Exact phase (no global-phase freedom), per-amplitude and squared-norm error ≤ 1e-12 (`EPSILON`) | `ScientificReferenceTest#analyticComplexBellStateAndNonAdjacentQubitOrder` | Pass: relative phase i at index 5 |
+
+## 4. Inventory (T005–T009)
+
+Inventory of every public member at baseline `982aa72`, per [data-model.md](data-model.md) `Inventory entry`. Each entry records the review area, member signatures with declaring type, owner, internal paths and dispatch conditions, callers and runtime (JVM, bridge, Studio), the correctness reference (public invocation, input or fixture, expected result or rejection, comparison rule and tolerance, applicable test) and the outcome. Areas T005–T008 were inspected read-only by four parallel reviewers; every cited test name was grep-verified, and the highest-priority claims (F-R7, F-O1, F-O2, F-M3 upstream check) were re-checked against the source before recording.
+
+### Reconciliation against the declaration snapshot
+
+Counted from `evidence/982aa7271a81c519611cc47f6fe6339dc1e8514c/core-public.txt`, members (constructors, methods, fields and enum constants) inside type blocks whose header starts with `public`. The 9 non-public headers that `javap -public` also prints are excluded.
+
+| Scope | Public members | Entries | Exclusions |
+| --- | ---: | --- | --- |
+| `math` + `utils.Utils` (4.1) | 49 | M1–M35 (46) | 3 `toString` |
+| State preparation and execution (4.2) | 80 | R1–R12 (74) | 6 readout members, inventoried in 4.3 |
+| Readout and observables (4.3) | 92 + the 6 above | O1–O12 (98) | none |
+| Gates, circuits, algorithms (4.4) | 129 | G1–G13 (129) | none |
+| `visualization` (4.5) | 132 | V1–V4 | linter, renderer, parse metadata (see 4.5) |
+| `exceptions` (4.5) | 3 | none | error types |
+| `utils.JsonParser` (4.5) | 6 | U1 | none |
+| **Total** | **491** | | |
+
+49 + 80 + 92 + 129 + 132 + 3 + 6 = 491. Every member maps to exactly one entry or one explained exclusion. Source-to-snapshot checks in each area found no public declaration missing from the snapshot and no snapshot line without a declaration (the only compiler-generated member is `SequentialOperatorExecutor()`, entry R9).
+
+Studio-only numerical code (`jqapi-web/src/model/results.ts`) has no Java signature; it is inventoried as S1–S4 in 4.3.
+
+### 4.1 Complex math and `utils.Utils` (T005)
+
+Entry IDs: M.
+
+##### B. Inventory
+
+Paths are short: C = math/Complex.java, CM = math/ComplexMatrix.java, CV = math/ComplexVector.java, U = utils/Utils.java, QR = quantum/QuantumRegister.java, JB = jqapi-wasm/.../JqapiBridge.java.
+
+Runtime labels:
+- **SvB** = reaches Studio through the bridge.
+- **JVM** = no caller on the bridge path, so JVM-only.
+
+| ID | Members | Owner | Internal paths / dispatch | Callers / runtime | Correctness reference | Outcome |
+|---|---|---|---|---|---|---|
+| M1 | Complex(double,double), getReal(), getImaginary() | C:29-42 | Field store and read, no validation; NaN/Inf stored as given | Everywhere; JB:292-293 serialises amplitudes. SvB | `new Complex(1,-2)` reads back exactly. ScientificReferenceTest#analyticComplexBellStateAndNonAdjacentQubitOrder, 1e-12 | Retained: plain value object |
+| M2 | ZERO, ONE, I | C:16-20 | Static singletons; `ComplexMatrix`/`ComplexVector` boxing returns them for exact 0 and 1 (CM:251, CV:216) | Constants, QR:241, applyOperator QR:333. SvB | I·I = −1 exact. Issue108InnerProductTest#innerProductDistinguishesHermitianFromBilinear | Retained |
+| M3 | add(Complex) | C:48 | Component-wise | innerProduct CV:118, then Expectation.java:141, then JB:379. SvB | (1+2i)+(3−i)=4+i exact. Coverage gap: only indirect tests | Retained |
+| M4 | add(double) | C:56 | Adds to real part only | factorize CV:160. JVM | (1+2i)+3 = 4+2i. Coverage gap: no direct test | Retained |
+| M5 | subtract(Complex) | C:64 | Component-wise | Only sqrt1z C:120. JVM | (1+2i)−(3−i) = −2+3i. Coverage gap: no test | Retained |
+| M6 | multiply(Complex) | C:72-75 | Textbook 4-multiply formula; overflow/NaN propagate | Constants.java:161-164 (U3), innerProduct. SvB | U3NumericalStabilityTest#finiteExtremeAnglesProduceFiniteUnitaryMatrices (U†U = I with complex phases) | Retained: cross terms exercised |
+| M7 | multiply(double) | C:81 | Scales both parts | Constants.java:58,64,113,118. SvB | (1+2i)·(−0.5) = −0.5−i. Coverage gap: only through Constants self-comparisons | Retained |
+| M8 | expI(double) | C:89 | (cos, sin) | Constants.java:143-160 (parametric gates). SvB | QuantumParametricGateTest#expI_returnsUnitCirclePoints | Retained |
+| M9 | abs() | C:94-96 | `Math.hypot`, no intermediate overflow; (MAX,MAX) gives +Inf because the true modulus exceeds MAX | QR:622-623, QubitSuperposition.java:28-40, CV:160. JVM | ComplexBranchTests#complexAbs ((3,4)→5). Gap: (1e300,1e300) → 1.41421e300, rel 1e-15 | Retained |
+| M10 | sqrt() | C:103-114 | Zero branch; `real>=0` branch; negative branch uses `copySign(imag)` (C99-style cut, −0.0 → lower half) | sqrt1z, factorize CV:164-165. JVM | ComplexBranchTests#complexSqrtNegative only asserts non-null. Gap: √(−1)=i, √(2i)=1+i, √(−4−0i)=−2i, √MAX≈1.34e154 | Finding F-M4 |
+| M11 | sqrt1z() | C:119-121 | √(1−z²) through M5/M6/M10 | Qubit.java:32, from public QubitSuperposition(Complex) at QubitSuperposition.java:17. JVM | Coverage gap: no test | Finding F-M5 (caller misuse) |
+| M12 | Complex.equals(Object), hashCode() | C:128-145 | Primitive `==` (−0.0 == 0.0, NaN ≠ NaN); hash maps −0.0 to 0.0 | Operator sparsity QR:333, QR:241. SvB | ComplexBranchTests#complexEqualsHashCode; QubitCoverageTest#qubitEqualsHashCode | Retained: contract consistent |
+| M13 | conjugate() | C:148 | Negates imaginary part | CV:118, Expectation.java:52, UnitaryOperation.java:334,352. SvB | Issue108InnerProductTest#innerProductDistinguishesHermitianFromBilinear | Retained |
+| M14 | createIdentityMatrix(int) | CM:36-44 | Boxed `Complex[][]`, then private constructor | Identity/Measurement/Reset gates. SvB | LinearAlgebraTest#testIdentityMatrix | Finding F-M3 (size 0 → AIOOBE) |
+| M15 | createMatrixWithData(Complex[][]) | CM:50, constructor CM:19-30 | Copies into flat interleaved storage; cols taken from `values[0].length`; no shape, null or finite check | CircuitSpecs.java:152 (user JSON), Constants, UnitaryOperation, Trotter. SvB | Copy check (probe: mutating the source has no effect). Gap: jagged input rejection | Finding F-M3 |
+| M16 | createGateMatrix(Gate) | CM:58 | Forwards to `g.getMatrix()` | No production caller. JVM | LinearAlgebraTest#testKroneckerProduct | Retained |
+| M17 | kroneckerProduct(List) | CM:69-81, kron CM:121-138 | Standard row index i·bRows+p, folded left to right; a size-1 list returns the same (immutable) instance; boxed through getData | No production caller (tests only). JVM | LinearAlgebraTest#testKroneckerProduct (I⊗X on \|00⟩ → \|01⟩, catches operand swap). Complex phase not covered | Retained; allocation flagged |
+| M18 | multiControlledMatrix(ComplexMatrix,int) | CM:93-119 | Dense d×d boxed identity with U in the bottom-right block (controls are the MSB) | MultiControlled.java:19, from CircuitSpecs.java:116. SvB (budget ≤ 8 qubits) | QuantumMultiControlledGateTest#c2x_equals_toffoli, #factory_rejectsInvalidInput; ScientificReferenceTest#controlledBasePhaseBecomesRelativeAndMustNotBeDiscarded. Gap: C-S entry (3,3) = i exact | Finding F-M9 |
+| M19 | ComplexMatrix.getEntry(int,int), getRowDimension(), getColumnDimension() | CM:145-158 | Flat index r·cols+c, no bounds check, boxing | applyOperator QR:303,332; CircuitSpecs.java:240-246. SvB | Gap: getEntry(0,2) on a 2×2 should throw | Finding F-M10 |
+| M20 | ComplexMatrix.getData() | CM:161-170 | Fresh boxed copy | Oracle.java:13 (via CircuitSpecs.java:117), kron. SvB | Probe: mutating the copy leaves the matrix unchanged. No dedicated test (gap) | Retained |
+| M21 | operate(ComplexVector) | CM:178-192 | Checks dimension; boxed sum, about 3 objects per entry | No production caller. JVM | LinearAlgebraTest#testKroneckerProduct (real only). Gap: Pauli-Y·(1,0) = (0,i) (probe OK); 2×2 on dim 3 → IAE | Retained; allocation flagged |
+| M22 | ComplexMatrix.equals(Object), hashCode() | CM:199-226 | Element-wise `==` on flat data; −0.0 normalised in hash | No production caller. JVM | LinearAlgebraTest#testIdentityMatrix; QuantumMultiControlledGateTest#c1x_equals_controlledNot | Retained |
+| M23 | ComplexVector(int) | CV:21-23 | Zero-filled `double[2n]` | operate, tensorProduct CV:131 (zero-state init), factorize. SvB | QuantumRegisterTest#testApplyOperatorDirect | Retained |
+| M24 | ComplexVector(Complex[]) | CV:30-36 | Copies (no aliasing); null entry → NPE | QR:672 (getRegisterState, JB:204,377), Qubit.java:22-33. SvB | QuantumRegisterTest#testGetRegisterStateReturnsDefensiveCopy | Retained |
+| M25 | ComplexVector.getEntry(int), setEntry(int,Complex), getDimension() | CV:42-58 | Interleaved access; getEntry boxes (canonicalises ±0 to ZERO); setEntry writes in place | JB:290-292, Expectation.java:118-119, QR:184. SvB | ScientificReferenceTest#analyticComplexBellStateAndNonAdjacentQubitOrder | Finding F-M11 (sign of zero) |
+| M26 | ComplexVector.getData() | CV:61-68 | Fresh boxed copy | QR:642 (register init), factorize. SvB | QuantumRegisterTest#testGetRegisterStateReturnsDefensiveCopy (indirect) | Retained |
+| M27 | outerProduct(ComplexVector) | CV:75-86 | this[i]·v[j], **not conjugated** (documented as vᵀ) | Only tensorProduct CV:128. SvB | Gap: (1,i)(1,i)ᵀ = [[1,i],[i,−1]] (probe OK); the \|a⟩⟨b\| form would give [[1,−i],[i,1]] | Retained: bilinear, as documented |
+| M28 | dotProduct(ComplexVector) | CV:95-102 | Bilinear; **no dimension check** | No production caller. JVM | Issue108InnerProductTest#innerProductDistinguishesHermitianFromBilinear (v·v = 0, 1e-12) | Finding F-M2 |
+| M29 | innerProduct(ComplexVector) | CV:112-121 | Conjugates the first argument; checks dimension; NaN propagates | Expectation.java:32,141, from JB:379. SvB | #innerProductDistinguishesHermitianFromBilinear (⟨v,v⟩ = 1, 1e-12), #validationErrors, #conjugateSymmetryOverlapFidelity | Retained |
+| M30 | tensorProduct(ComplexVector) | CV:127-138 | Builds the outer product, then flattens **column-first**: `output.setEntry(c * rows + r, …)` returns **v ⊗ this** | QR:524,535,546 (all product/zero-state init). SvB | JavaQuantumAPITest#testTwoQubitTensor pins the reversed order. Probe: (1,0).tensorProduct((0,1)) = (0,0,1,0) | Finding F-M1 |
+| M31 | factorize(ComplexVector) | CV:147-169 | size = ⌈ln n / ln 2⌉; sums \|a\|² per bit through string-based bitAtIndex; √ of marginals (drops phase) | Only QR:237 (getQubitRegisterState). JVM | LinearAlgebraTest#testKroneckerProduct. Gap: n = 2^29 → size 29; n = 0 → IAE | Finding F-M6 |
+| M32 | ComplexVector.equals(Object), hashCode() | CV:176-203 | As M22 | No production caller. JVM | JavaQuantumAPITest#testTwoQubitTensor | Retained |
+| M33 | Utils.round(double,int) | U:23-28 | BigDecimal(Double.toString) with HALF_UP; a zero result keeps the input's sign | Qubit.java:70-77 (equals), QubitSuperposition.java:28-40. JVM | Probe: round(−1e-5,2) = −0.0. Gap: round(2.675,2) = 2.68 (decimal-string semantics); NaN → NFE | Finding F-M8 |
+| M34 | Utils.toBinary(int,int) | U:30-41 | MSB-first string; `1 << i` wraps when i ≥ 32 | Only bitAtIndex. JVM | Gap: toBinary(1,33) should not equal "1…01" | Finding F-M7 |
+| M35 | Utils.bitAtIndex(int,int,int) | U:43-51 | Validates index, then substring of toBinary | factorize CV:159. JVM | UtilsTest#bitAtIndexInRangeReturnsExpectedBit; BitExtractionEquivalenceTest#shiftMask_matchesUtilsBitAtIndex_acrossAllInRangeInputs | Finding F-M7 |
+
+##### D. Non-mathematical exclusions
+
+- `Complex.toString()` (C:154)
+- `ComplexMatrix.toString()` (CM:229-245)
+- `ComplexVector.toString()` (CV:206-208)
+
+All three only format for diagnostics. No production or bridge consumer parses them: JB:288-296 serialises amplitudes through getReal/getImaginary, not toString.
+
+Studio note for the Studio inventory: jqapi-web/src/model/results.ts:9-13 computes magnitude and phase independently with `Math.hypot`/`Math.atan2`. None of the members above is used for that display.
+
+### 4.2 State preparation and gate execution (T006)
+
+Entry IDs: R.
+
+##### B. Inventory
+
+**R1: zero register**
+- **Members:** `QuantumRegister(int)`, `(int,JQAPIConfig)`, `(int,JQAPIConfig,DoubleSupplier)`, deprecated `forSimulation(int,JQAPIConfig)`.
+- **Owner:** QR.
+- **Internal paths:**
+  - Delegation runs 45 → 69 → 157, and 114 → 69. Validation is `validateSize` (205-212) plus a null check on `random` (159).
+  - `initializeQuantumRegister()` (520-528) creates a new `QubitZero` per qubit and builds the state with `acc = q.tensorProduct(acc)`. `CV.tensorProduct` (127-138) builds an outer product (CV:75-86, a `new Complex` per entry) and flattens it column first. That yields acc⊗q, so qubit 0 ends up as the most significant bit.
+  - `toInterleaved` (641-649) then boxes everything through `getData()` and copies.
+  - `getInput()` returns n `QubitZero`.
+- **Callers/runtime:**
+  - LS:72 and LS:51.
+  - CS:59 once per shot.
+  - ALG:81 once per attempt (up to 10); `randomBit` at ALG:29.
+  - Bridge (sequential config, 8 qubits): JB:202/247/375, sampling at JB:324 and expectation at JB:414. Studio reaches it through the bridge.
+- **Correctness reference:** `new QuantumRegister(n, cfg)`. Expected: amplitude 0 = 1+0i, every other amplitude exactly 0, `getInput()` all |0⟩, sizes 0 and >max rejected with `JQApiLimitException`. Comparison is exact equality. Tests: `QuantumRegisterOperatorValidationTest#invalidTargetsAreRejectedBeforeChangingState` (checks the 2-qubit zero state exactly), `ConfigLimitsTest#sizeZeroRejectedOneAccepted`, `#aboveDefaultMaxRejected`, `#deprecatedForSimulationStillWorks`. **Gap:** no exact full-vector check for a large n.
+- **Outcome:** Finding F-R1.
+
+**R2: explicit product qubits**
+- **Members:** `QuantumRegister(int,Qubit[])`, `(int,JQAPIConfig,Qubit[])`, deprecated `forSimulation(int,JQAPIConfig,Qubit[])`.
+- **Owner:** QR.
+- **Internal paths:** 53 → 78-86 → 530-539. Same tensor-and-flatten path as R1. The caller's Qubit references are stored (532, 536). Only the size is validated: there is no check on array length, null elements, norm or finiteness.
+- **Callers/runtime:** JVM only. `LS(Circuit,Qubit...)` at LS:77-86 checks the array length at LS:79.
+- **Correctness reference:** an asymmetric complex product, q0 = (1,i)/√2 and q1 = (0.6,0.8). Expected amplitude[b0b1] = q0[b0]·q1[b1], so index 1 = 0.6·(1/√2), index 2 = i·0.6/√2. Rule: max complex error ≤ 1e-12. `getInput()` returns the same objects.
+  - Existing tests: `QftTest#forwardThenInverse_recoversComplexProductState` is self-referential, so an operand reversal cancels out. `ConfigLimitsTest#configConstructorWithQubitsArray` checks size only. `JavaQuantumAPITest#testTwoQubitTensor` checks the helper only.
+  - **Gap:** no direct check against an analytic asymmetric complex product.
+- **Outcome:** Finding F-R3. Shares the F-R1 path.
+
+**R3: real-alpha overloads**
+- **Members:** `QuantumRegister(int,double...)`, `(int,JQAPIConfig,double...)`, deprecated `forSimulation(int,JQAPIConfig,double...)`.
+- **Owner:** QR.
+- **Internal paths:** 61 → 93-101 → 541-550. A new `QubitSuperposition(alpha)` is built twice for qubit 0 (542-543). Then `Qubit(double)` sets β = √(1−α²) (QB:26-29). The tensor path is the same as R1.
+- **Callers/runtime:** JVM only, through `LS(Circuit,double...)` at LS:90-99, which checks the count at LS:92.
+- **Correctness reference:** α = (0.5, 0.8). Expected amplitudes are products of (α, √(1−α²)). `getInput()` returns `QubitSuperposition` objects. Tolerance 1e-12.
+  - Existing tests: `JavaQuantumAPITest#testSwapGate` and `#testToffoliGate` compare marginals after rounding to 4 decimals. `ConfigLimitsTest#configConstructorWithAlphas` checks size only.
+  - **Gap:** no direct amplitude check, and no rejection test for |α|>1 or a wrong count.
+- **Outcome:** Finding F-R3.
+
+**R4: copied normalized full vector**
+- **Members:** `QuantumRegister(int,JQAPIConfig,ComplexVector,DoubleSupplier)`.
+- **Owner:** QR.
+- **Internal paths:** 175-195. Validates size, nulls (177-178, 184), dimension = 2^n (179) and a finite norm within 1e-9 (182-189). Then copies directly with `toInterleaved` (194). Sets `input = null`, so `getInput()` throws `IllegalStateException` (509-511).
+- **Callers/runtime:** JVM only.
+  - `LS(Circuit,ComplexVector,DoubleSupplier)` at LS:60-65.
+  - CS:60 once per shot.
+  - ExpectationSampler:73, for validation only.
+  - The bridge never passes an initial state.
+- **Correctness reference:** state (1, i)/√2 with S then H gives all counts in bin 1. The source vector is not changed afterwards. `getInput` throws. Wrong dimension, NaN, ∞ and non-normalized inputs throw `IllegalArgumentException`. Tests: `CircuitSamplerTest#everyShotStartsFromSpecifiedComplexStateAndDoesNotMutateIt`, `#invalidStateAndRandomValuesAreRejected`, `#entangledInitialStateSupportsMarginalSampling`, `Issue110IndependentShotsTest#selectedClassicalOrderAndInitialStateHaveIndependentMeaning`.
+- **Outcome:** Retained for correctness. Finding F-R4 (cost).
+
+**R5: state access**
+- **Members:** `getSize`, `getRegisterState`, `getQubitRegisterState`, deprecated `setRegisterState(ComplexVector)`, `getInput`.
+- **Owner:** QR.
+- **Internal paths:**
+  - `getRegisterState` returns a fresh boxed copy (220-222 → 658-673).
+  - `getQubitRegisterState`: `CV.factorize`, then a separability check at 1e-9 (616-638), then classification by exact equality with ONE/ZERO (241). Phases are lost, as documented at 229-231.
+  - `setRegisterState` checks the dimension only (249-254).
+  - `getInput` returns the internal array (508-513).
+- **Callers/runtime:** JVM and bridge. `getRegisterState` is called at JB:204/278/377.
+- **Correctness reference:**
+  - `QuantumRegisterTest#testGetRegisterStateReturnsDefensiveCopy`.
+  - `QuantumMeasurementTest#testEntangledStateFactorizationRejected` (Bell state throws `IllegalStateException`) and `#testSeparableStateFactorizationStillWorks`.
+  - `JavaQuantumAPITest#testSwapGate`.
+  - **Gap:** `setRegisterState` has no test.
+- **Outcome:** Retained, except `setRegisterState`, which is Finding F-R5.
+
+**R6: gate execution**
+- **Members:** `applyOperator(ComplexMatrix,List<Integer>)`, `applyOperator(ComplexMatrix,List<Integer>,boolean)`.
+- **Owner:** QR.
+- **Internal paths:**
+  - The two-argument overload goes parallel when `parallelEnabled && dim ≥ parallelThreshold` (266-268). The default threshold is 65,536 (CFG:44).
+  - The three-argument overload validates, in order: nulls (284-285), arity k ≤ n (287), range with `JQApiLimitException` (293-295), duplicates via a bit mask (296-300), and a square 2^k matrix (302-307).
+  - It then builds `offsets` (313-322) and flattens the operator (327-338).
+  - With `parallel=true` it calls `config.operatorExecutor().applyGroups` (349-350). Otherwise it runs an inline loop (352-356).
+  - Each group goes through `applyOperatorGroup` (407-430).
+- **Callers/runtime:**
+  - LS:157 (once per index of a single-qubit gate), LS:159.
+  - `reset` at QR:486.
+  - CS once per shot through LS.
+  - Algorithm.search only for its initial H layer, through LS.
+  - Bridge through LS with the sequential config, so always the inline loop.
+  - The executor path is JVM only.
+- **Correctness reference:**
+  - Default two-argument H on q0 of a 2-qubit zero register gives indices 0 and 2 = 1/√2, within 1e-9: `QuantumRegisterTest#testApplyOperatorDirect`.
+  - Wrong dimension: `#testApplyOperatorInvalidDimension`.
+  - Invalid targets, including [0,0], and rectangular matrices are rejected with the state unchanged, on the explicit three-argument overload with a sequential config: `QuantumRegisterOperatorValidationTest` (both methods).
+  - Sequential and parallel results match exactly: `QuantumRegisterParallelTest#parallel_matchesSequential_hadamard`, `_cnotNonAdjacent`, `_rotationZ`, `#autoPath_largeRegister_hadamardIsCorrect`, `#register_customExecutor_producesCorrectResults`.
+  - Phase and qubit order: `ScientificReferenceTest#analyticComplexBellStateAndNonAdjacentQubitOrder`, `#controlledBasePhaseBecomesRelativeAndMustNotBeDiscarded`, `#independentControlledOperatorMatchesEveryColumnWithExactPhase`, all at 1e-12.
+  - **Gaps:** the default two-argument overload has no duplicate-target `[0,0]` test that also checks the state is preserved. There is no test of concurrent invocations on disjoint registers.
+- **Outcome:** Findings F-R2 and F-R6.
+
+**R7: Grover primitives**
+- **Members:** `applyPhaseOracle(boolean[])`, `applyGroverDiffusion()`.
+- **Owner:** QR.
+- **Internal paths:** both work in place on the primitive array with no allocation. The oracle is at 367-380 and checks the marker length. Diffusion is at 386-400 and uses the complex mean.
+- **Callers/runtime:** ALG:85-86, JVM only. Search itself belongs to T008.
+- **Correctness reference:** `QuantumRegisterTest#testGroverStateVectorOperations`, `ConfigLimitsTest#largeSearchAvoidsDenseOperatorMatrices`, `QuantumAlgorithmTest#testGroverSearchAlgorithm`.
+- **Outcome:** Retained. The path is already primitive, O(2^n) and allocation-free.
+
+**R8: configuration**
+- **Members:** all 20 JQAPIConfig members: 9 constants, `of`, `getDefault`, `sequential`, 4 accessors, `operatorExecutor`, `parallelExecutor`, `withParallel`, `withExecutor`.
+- **Owner:** CFG.
+- **Internal paths:** properties are frozen when the class initializes (50-53, 63-67). Validation is at 82-96. `sequential` uses `SequentialOperatorExecutor` with parallel disabled (150-153). `of` uses `ParallelOperatorExecutor(null)` (75-78).
+- **Callers/runtime:** JVM. The bridge uses `sequential(8)` (BrowserBudget.java:22).
+- **Correctness reference:** `ConfigLimitsTest` (for example `#getDefaultFrozenAgainstRuntimePropertyChanges`, `#limitsAboveHardCapRejected`), `JQAPIConfigCoverageTest` (6 methods), `QuantumRegisterParallelTest#config_parallelDefaults`, `#config_rejectsNonPositiveThreshold`, `#register_parallelDisabled_ignoresExecutor`.
+- **Outcome:** Retained.
+
+**R9: executors**
+- **Members:** `OperatorExecutor.applyGroups`, `ParallelOperatorExecutor(ForkJoinPool)`, `.pool()`, `.applyGroups`, `SequentialOperatorExecutor()`, `.applyGroups`.
+- **Owners:** POE, SOE.
+- **Internal paths:** POE:31-40 runs a parallel `IntStream` over all `dimension` indices and filters by mask. It uses the common pool, or submits and joins on the supplied pool. SOE:15-19 is a plain loop.
+- **Callers/runtime:** QR:349. The bridge's sequential config never reaches this.
+- **Correctness reference:** `OperatorExecutorTest#sequentialAndParallel_visitTheSameLeaderIndexes`, `QuantumRegisterParallelTest#register_customExecutorIsUsed_shutdownPoolRejects`.
+- **Outcome:** Retained. The full-index scan is noted under F-R2.
+
+**R10: simulator constructors**
+- **Members:** `LocalSimulator(Circuit)`, `(Circuit,DoubleSupplier)`, `(Circuit,ComplexVector,DoubleSupplier)`, `(Circuit,Qubit...)`, `(Circuit,double...)`.
+- **Owner:** LS.
+- **Internal paths:** LS:47-99 delegates to R1/R1/R4/R2/R3. The array overloads check the length first (79, 92).
+- **Callers/runtime:** CS, ALG, ExpectationSampler, bridge.
+- **Correctness reference:** the R1–R4 references, plus `ConfigLimitsTest#simulatorHonoursCircuitConfig` and `ScientificReferenceTest`.
+- **Outcome:** Retained. Construction cost is covered by F-R1 and F-R4.
+
+**R11: execution**
+- **Members:** `execute()`, `execute(OperationListener)`, `getQuantumRegister()`, `OperationListener.onOperation`, `QuantumSimulator.execute`, `QuantumSimulator.getQuantumRegister`.
+- **Owner:** LS.
+- **Internal paths:** LS:118-162. Identity gates are skipped (134). Conditional gates are checked (142-143). Measurement and reset go to T007. A single-qubit gate on several indices calls `applyOperator` once per index with a new `singletonList` (157).
+- **Callers/runtime:** all of the above. The bridge trace uses the listener at JB:247.
+- **Correctness reference:** `LocalSimulatorListenerTest#reportsOperationsInOrderSkippingIdentityPadding`, `#metConditionIsReportedAsApplied`, `#listenerExecutionMatchesPlainExecution`.
+- **Outcome:** Retained.
+
+**R12: qubit types**
+- **Members:** Qubit (6), QubitOne (3), QubitZero (3), QubitSuperposition (5).
+- **Owners:** QB, QS.
+- **Internal paths:**
+  - `Qubit(Complex a)` sets b = `a.sqrt1z()` = √(1−a²) (QB:31-34; Complex.java:119-121).
+  - `QS(ComplexVector)` checks dimension and norm rounded to 2 decimals (QS:36-44), and stores the vector by reference (23).
+  - `QS.zeroProbability` and `oneProbability` round to 4 decimals (28, 33).
+  - `equals` rounds to 4 decimals (QB:70-79). `hashCode` is constant 7 (QB:54-57).
+- **Callers/runtime:** R2, R3, `getQubitRegisterState`. `equals` is used by CS:71 and ALG:91 for basis results.
+- **Correctness reference:** `QubitCoverageTest#qubitBaseProbabilities`, `#qubitEqualsHashCode`, `#qubitGetValue`, `QubitBranchTests#superposition` (real `Complex(0.7071,0)` only), `JavaQuantumAPITest#testQubitProbabilities`. **Gap:** no non-real `Complex` input, and no rejection test for |α|>1.
+- **Outcome:** Finding F-R7.
+
+##### D. Exclusions
+
+These six members are outside my scope and belong to the T007 inventory (measurement, reset, classical records):
+- `QuantumRegister.measure()`, `measureQubitAtIndexes(List)`, `reset(int)`, `resetQubitAtIndexes(List)`, `getResult()`.
+- `LocalSimulator.extractClassicalRecords()`.
+
+`reset` still reaches R6 (QR:486), as cross-referenced above.
+
+The following are not counted:
+- `JQAPIConfig$Default`: package-private, no members.
+- The other 8 non-public javap headers: outside these types.
+- Qubit's protected constructors: not public API.
+- CircuitSampler, ExpectationSampler, Circuit, `Algorithm.search` and gate classes: inventoried by T007/T008. They are cited here only as callers.
+
+### 4.3 Readout, observables and Studio results (T007)
+
+Entry IDs: O, S.
+
+##### B. Inventory
+
+| ID | Members | Owner | Internal paths / dispatch | Callers | Correctness reference | Outcome |
+|---|---|---|---|---|---|---|
+| O1 | `QuantumRegister.measure()`, `getResult()` | `quantum/QuantumRegister.java:434-446,516-518,552-563` | One random draw and a cumulative subtraction scan (556-561). The state collapses to a basis vector and one Qubit is allocated per qubit in MSB order (442-445). Also reached from `measureQubitAtIndexes` when `indexes.size() >= size` (458,466) and from the final readout of every sampler shot (`CircuitSampler.java:68-73`). | JVM; bridge `sample` → Studio counts (`jqapi-web/src/wasm/engine.worker.ts:12`) | Fixture `src/test/resources/scientific/biased-measurement.{qasm,probabilities}`: 10,000 shots, seed 112, absolute per-bin error ≤ 0.03, impossible bins = 0, counts sum to shots. Tests: `ScientificReferenceTest#biasedMeasurementMatchesIndependentQuantumAndClassicalDistributions`, `CircuitSamplerTest#basisCountsUseMsbAndDefaultSecureSource`. Gap: no draw near 1. | Finding F-O1, F-O7 |
+| O2 | `measureQubitAtIndexes(List)` | `QuantumRegister.java:451-469,565-609` | Indexes are range-checked (`JQApiLimitException`). For each index: one draw, a zero-probability pass, a branch-probability pass and a renormalisation pass dividing by √p, which keeps phase. A zero-probability branch throws `IllegalStateException`. `LocalSimulator.step` owns the classical write from `getResult()[first]` (`simulator/LocalSimulator.java:144-148`). | JVM; `Measurement` gates via bridge run/trace/sample | `ScientificReferenceTest#measurementCollapseAndStoredBitsFollowBornBranchesBeforeReset` (draws 0.25 and 0.75, exact state 1e-12); `QuantumMeasurementTest#testPartialMeasurementPreservesPhase`, `#testPartialMeasurementRenormalizationNonUniform`, `#zeroRandomDrawNeverSelectsImpossiblePartialMeasurementBranch`. Gap: duplicate indexes. | Finding F-O1, F-O2 |
+| O3 | `reset(int)`, `resetQubitAtIndexes(List)` | `QuantumRegister.java:479-503` | All indexes are validated before any mutation (497-501). Then collapse, renormalise and apply X with the default two-argument `applyOperator` (486). `result` is left untouched. Dispatched by `LocalSimulator.java:151-153`. | JVM, bridge, Studio | `QuantumResetGateTest#reset_entangledQubit_zeroesMarginal_keepsNorm`, `#reset_superposition_isDeterministicallyKet0`, `QuantumMeasurementTest#resetWithZeroRandomDrawResetsExcitedQubit`, `CircuitSamplerTest#resetOfEntangledQubitPreservesPartnersDistributionAcrossShots` | Retained as reviewed: MSB shift and validation are sound. It shares the F-O1 edge through `calculateCollapsedIndex(q)`. |
+| O4 | ClassicalRecord (5), Condition (6), ConditionPredicate (2), `LocalSimulator.extractClassicalRecords` | `quantum/classical/*`; `LocalSimulator.java:39,142-148,165-169`; `quantum/Circuit.java:57-79` | The bit address is the array index in `LocalSimulator.classicalBits`, which `LocalSimulator` owns. Conditions are evaluated inline (142-143), not through `ConditionPredicate`. `Circuit.validateClassicalOperations` owns range checks, the one-qubit rule for stored measurements and same-level read/write rejection. | JVM; bridge run (209), trace (280), sample classical counts (`CircuitSampler.java:62-66`) | `Issue110ClassicalDependenciesTest#unwrittenBitsAreZeroAndLaterWritesReplaceEarlierValues`, `Issue110ConditionalCircuitTest#predicateUsesSnapshotAndRejectsInvalidInputs`, `BellTeleportationClassicalTest#arbitraryComplexInputTeleportsForAllFourMeasurementBranches`, `BridgeCrossCheckTest#classicalCorrectionsAndRecordsMatchCompiledBackend` | Finding F-O3, F-O6 |
+| O5 | SamplingOptions (10) | `simulator/SamplingOptions.java` | Immutable, with cloned arrays. Indexes are bounded at 30 when built and by circuit size at execution (64-67,101-109). `withSeed` creates a fresh `java.util.Random` per call (71-73). The default factory is SecureRandom (27). | JVM, bridge sample and sampleExpectation | `CircuitSamplerTest#optionsAndResultsDefensivelyCopyIndexesAndCounts`, `#invalidPublicInputsAreRejected`, `#randomFactoryCreatesAFreshStreamForEachExecution` | Retained; minor F-O6 |
+| O6 | `CircuitSampler.sample` ×2 | `simulator/CircuitSampler.java:23-88` | Work preflight is shots·2ⁿ·passes (47-50), plus a histogram budget (52-53). One stream per call (51). Each shot gets a fresh `LocalSimulator`: zero state or full vector (58-60). The full-vector path re-validates the norm and copies on every shot (`QuantumRegister.java:175-195`). Classical outcomes and selected qubits are packed first-selected-as-MSB (65,71-73). | JVM, ExpectationSampler, bridge `sample` (`jqapi-wasm/src/main/java/org/aitan/jqapi/wasm/JqapiBridge.java:324`) → Studio | `Issue110IndependentShotsTest#shotsStartWithZeroRecordsAndAggregateStoredOutcomesBeforeFinalReadout`, `#selectedClassicalOrderAndInitialStateHaveIndependentMeaning`, `CircuitSamplerTest#everyShotStartsFromSpecifiedComplexStateAndDoesNotMutateIt`, `#workBudgetRejectsBeforeRandomFactoryOrRegisterAllocationAndHandlesLargeProducts`, `#bellSeedReproducesCountsAcrossCallsAndIgnoresOtherSimulations`; the biased fixture; `BridgeCrossCheckTest#sample_returnsOneCountForEveryShotAndRejectsInvalidShotCounts` | Retained for correctness; performance flagged as F-O4 |
+| O7 | SamplingResult (6) | `simulator/SamplingResult.java` | Copies on construction and on every read. `marginal` extracts bits MSB-first (61) and keeps shots and classical counts. | JVM, bridge | `CircuitSamplerTest#selectedQubitsAndMarginalsRespectRequestedPhysicalOrder`, `#entangledInitialStateSupportsMarginalSampling` | Retained |
+| O8 | `Expectation.overlap`, `fidelity` | `observable/Expectation.java:29-53` | Delegates to `ComplexVector.innerProduct` (math inventory), which conjugates the first argument. A non-finite result is rejected. Fidelity also checks both norms within 1e-9 (140-145). | JVM only | v = (1, i)/√2 gives overlap 1 within 1e-12. Tests: `Issue108InnerProductTest#overlapConjugatesTheFirstArgument`, `#fidelityOfZeroAndPlusIsOneHalf`, `#fidelityOrthogonalAndPhaseInvariant`, `#overlapRejectsNonFiniteAmplitudes` | Retained |
+| O9 | `Expectation.of` ×3, `requireWithinBudget`, `DEFAULT_MAX_WORK` | `Expectation.java:60-138` | Budget check from the observable alone (terms<<n), then dimension check, then a normalisation pass, then one mask pass per term with an iⁿʸ phase switch (132-137). `of(state, PauliString)` wraps a one-term sum. | JVM; bridge `expectation` (373-385) → Studio observable panel | `Issue108ExactExpectationTest#pauliSumsMatchDenseReferenceOnComplexStates`, `#qubitZeroIsTheMostSignificantBit`, `#enforcesTheAmplitudeVisitBudget` (1e-12); `BridgeCrossCheckTest#compiledJs_matchesJvm_forObservableExpectations`; e2e `observable.spec.ts` "computes exact and sampled Bell correlations inside Run" | Retained; performance flagged as F-O4 |
+| O10 | Pauli (6), PauliString (11), PauliSum.Term (6), PauliSum (8) | `observable/Pauli*.java` | Qubit q maps to bit n−1−q (`PauliString.java:38,73`). Coefficients must be finite; all terms must have the same size; the term list is copied (`PauliSum.java:22-33`). | JVM, bridge | `Issue108PauliRepresentationTest#labelCharZeroIsQubitZeroAndTheMostSignificantBit`, `#sparseFormEqualsLabelForm`, `#rejectsInvalidTermsAndSums`, `#sumIsImmutableAndComparable` | Retained |
+| O11 | PauliSumJson (4) | `observable/PauliSumJson.java` | Length, term, depth and maxQubits limits; exact field sets; the label length must equal numQubits (82). | JVM; bridge `parseObservable` (`JqapiBridge.java:438-451`) | `Issue108PauliSumJsonTest#roundTripsWithDeterministicOutput`, `#enforcesResourceLimits`, `#rejectsMalformedOrInvalidObservables` | Retained |
+| O12 | `ExpectationSampler.estimate` ×2, SampledExpectation (8), TermEstimate (9) | `simulator/ExpectationSampler.java`, `SampledExpectation.java` | A throwaway register is built only to validate the initial state (73). The aggregate budget is checked before any shot (78-91). One stream is shared in term order (93-94). Basis change is S† then H (141-154). Each shot's value is the parity of its measured bits (122-126). Var = (1−m²)/(N−1) (129); SE is combined with hypot (107). Identity terms are exact (101-102). | JVM; bridge `sampleExpectation` (414) → Studio | `Issue108SampledExpectationTest#convergesToTheExactValueOnAComplexState` (10,000 shots, seed 2026, \|v−exact\| ≤ 4·SE), `#standardErrorFollowsTheDocumentedEstimator` (1e-15), `#equalSeedsReproduceAndTermsShareOneStream`, `#workBudgetCoversAllTermsBeforeAnyShot`; `BridgeExpectationTest#sampledExpectationIsDeterministicOnEigenstates` | Retained; performance flagged as F-O4 |
+| S1 | `probabilities`, `amplitudeMagnitude`, `phaseRadians`, `formatAmplitude`, `basisLabel` | `jqapi-web/src/model/results.ts:4-35` | Probability is re²+im². Phase is a raw `atan2` with no global-phase normalisation; it is null when \|c\| < 1e-12. Labels are big-endian, matching Java MSB. Count bars come from Java counts, so impossible bins come straight from Java (`ResultsPanel.tsx:75-82`). | `App.tsx:97` → `ResultsPanel.tsx:47-66`, `StateHeatmap.tsx:6-13` | Vitest `results.test.ts`: "computes probabilities as re^2 + im^2", "labels basis states big-endian", "derives magnitude, phase, and the one-qubit Bloch vector"; e2e `bell.spec.ts` "shows amplitude magnitude and phase on hover, with a reduced Bloch sphere" | Retained |
+| S2 | `reducedBloch`, `blochVector`, `outcomeProbability` | `results.ts:23-26,38-56` | Independent partial trace with no Java counterpart. x = 2Re ρ01 and y = −2Im ρ01 (45-46) were checked correct; the mask uses q0 as MSB (40). | `BlochSphere.tsx:14`, `Timeline.tsx:18-19`, `TeleportationGuide.tsx:7` | `live-state.test.ts`: "recovers the axis state theta=%s phi=%s" (±x, ±y, ±z to 12 digits), "reduces a Bell pair to the maximally mixed state", "uses q0 as MSB and validates dimensions". Gap: no check on a complex, entangled, non-adjacent state against Java `Expectation.of` with single-qubit X/Y/Z (exact identity, 1e-12). | Retained with coverage gap |
+| S3 | `blochFromAngles`, `fidelityPure` | `results.ts:58-64` | (1 + r·s)/2, clamped. Valid because the input state is pure. | `TeleportationGuide.tsx:6-14` | `live-state.test.ts` "teleports theta=%s phi=%s through all four branches" (> 1−1e-9 over 64 seeds); e2e `teleportation.spec.ts` "refreshes angles automatically and recovers the input on all four branches" | Retained |
+| S4 | Timeline measurement display and seeding | `jqapi-web/src/components/Timeline.tsx:16-19`; `App.tsx:196,237` | The outcome is taken from the classical record, or from post-frame z when there is no classical target. The probability is computed from the previous frame. Trace is seeded with `java.util.Random(seed)` (`JqapiBridge.java:247`). Counts are unseeded SecureRandom (`JqapiBridge.java:318`), so they are not repeatable by design. | Studio | `live-state.test.ts` teleportation test (pre-measurement p = 0.5, post p = 1, `trace(spec,123)` equality); `BridgeCrossCheckTest#seededTracesMatchCompiledBackend`; e2e `teleportation.spec.ts` "live teleportation follows one trajectory through discrete measurement frames" | Retained; minor F-S1 |
+
+**Who owns what:**
+- **Collapse:** `QuantumRegister` (`QuantumRegister.java:434-609`).
+- **Classical bit addressing:** `LocalSimulator` (`LocalSimulator.java:142-148`). Output ordering belongs to `CircuitSampler` and `SamplingResult`.
+- **Error reporting:** core exceptions (`JQApiLimitException`, `IllegalArgumentException`, `IllegalStateException`). The bridge maps them to codes in `JqapiBridge.java:462-468`; `run` and `sample` do the same mapping inline at 217-225 and 344-352.
+
+##### D. Exclusions
+
+- **To the state-preparation and gate inventory:** `QuantumRegister` constructors and `forSimulation`, `getSize`, `getRegisterState`, `getQubitRegisterState`, `setRegisterState`, `applyOperator` ×2, `applyPhaseOracle`, `applyGroverDiffusion` and `getInput`. `getInput`'s failure for full-vector registers is covered under O6 by `CircuitSamplerTest#everyShotStartsFromSpecifiedComplexStateAndDoesNotMutateIt`.
+- **To the gate-execution inventory:** `LocalSimulator` constructors ×5, `execute()`, `execute(OperationListener)`, `getQuantumRegister`, `OperationListener#onOperation`, `QuantumSimulator` ×2, `ConditionalGate` and `Qubit.zeroProbability/oneProbability`. Their measurement, reset and conditional branches (`LocalSimulator.java:141-154`) were reviewed here as internal paths of O2–O4.
+- **Not core public members:** the `JqapiBridge` exports. They are traced as consumers only.
+- **Record-generated `toString/hashCode/equals`:** counted in their entries. They have only standard record semantics and need no numerical reference.
+
+### 4.4 Gates, circuits and algorithms (T008)
+
+Entry IDs: G.
+
+##### B. Inventory table
+
+**G1: Gate base accessors**
+- **Members:** `Gate.getMatrix()`, `getIndexes()`, `getType()`, `getNumberQubits()`, `getSize()`. Every wrapper inherits these.
+- **Owner:** `quantum/gates/Gate.java:14-63`
+- **Internal paths:**
+  - The protected constructor checks only that indexes are distinct (`:59-61`). It wraps the caller's varargs array with `Arrays.asList` (`:28`) without copying it.
+  - `getIndexes()` returns that live view (`:39-41`).
+  - Arity is not checked against the index count.
+  - `size` is `Math.pow(2, n)` (`:30`).
+- **Callers/runtime:** all gate consumers. `LocalSimulator.step` dispatches on `getNumberQubits()==1` (`LocalSimulator.java:155-160`).
+- **Correctness reference:**
+  - Invocation: `new Swap(0,0)` must throw IAE.
+  - Getters must return the constructor values.
+  - Tests: `GateCoverageTest#gateVerifyDuplicateIndexes`, `#gateGetters`.
+  - Gap: no test covers mutating indexes after validation.
+- **Outcome:** Finding F-G1.
+
+**G2: Fixed one-qubit gates**
+- **Members:** constructors of `Hadamard`, `PauliX`, `PauliY`, `PauliZ`, `PauliS` and `PauliT` (each `Integer...`), plus `Identity(Integer...)`. Constants `HADAMARD_MATRIX`, `PAULI_{X,Y,Z,S,T}_MATRIX`, `HALF_COMPLEX`, `HALF_NEGATIVE_COMPLEX`.
+- **Owner:** gate files, `:11-13`; `Constants.java:16-18,96-118`
+- **Internal paths:**
+  - All share the immutable static matrices (`ComplexMatrix.java:15` holds a `private final double[]`, so sharing is safe).
+  - A gate with several indexes is applied once per index (`LocalSimulator.java:155-157`).
+  - `Identity` allocates a new 2×2 matrix on every construction (`Identity.java:13`) and is skipped by its type string (`LocalSimulator.java:134`).
+- **Callers/runtime:**
+  - `Qft` uses H.
+  - `TrotterEvolution` uses H (`:197`).
+  - `Algorithm` uses H (`:68`).
+  - Bridge and Studio reach these through `CircuitSpecs.java:96-102`, called from `JqapiBridge.java:201,246,317,369,410`.
+- **Correctness reference:**
+  - Example: `Y|0>=i|1>`, compared per amplitude at 1e-9.
+  - Tests: `QuantumRegisterGoldenMasterTest#testPauliYOnOneQubitRegister`, `#testPauliTOnTargetQubitOfTwoQubitRegister`. Fixture `scientific/` with `ScientificReferenceTest#analyticComplexBellStateAndNonAdjacentQubitOrder` at 1e-12.
+  - Gap: Y, S and T have only hand-written analytic expectations; no independent fixture covers them.
+- **Outcome:** Retained. The matrices are standard and the analytic checks cover their phases.
+
+**G3: Fixed multi-qubit gates**
+- **Members:** `ControlledNot`, `ControlledY`, `ControlledZ` and `Swap` (each `(Integer,Integer)`); `ControlledSwap` and `Toffoli` (each `(Integer,Integer,Integer)`); the 6 matching `Constants.*_MATRIX`.
+- **Owner:** `Constants.java:46-94`; gate files `:11-14`
+- **Internal paths:** the first index is the control and the MSB of the local block. The dense 4×4 or 8×8 matrix is applied through `applyOperator(matrix, indexes)` (`LocalSimulator.java:159`).
+- **Callers/runtime:**
+  - Trotter uses CNOT (`:208,212`).
+  - Qft uses Swap (`:136`).
+  - Bridge and Studio reach these through `CircuitSpecs.java:110-115`.
+- **Correctness reference:**
+  - Fixture `scientific/controlled-operator.*` (cy, cz, cx), compared column by column with exact phase at 1e-12: `ScientificReferenceTest#independentControlledOperatorMatchesEveryColumnWithExactPhase`.
+  - Fixture `asymmetric-unitary.*` (cx, cy, swap), up to one global phase: `ScientificReferenceTest#independentAsymmetricStateMatchesUpToOneGlobalPhase`.
+  - `QuantumRegisterGoldenMasterTest#testControlledSwapOnThreeQubitRegister` and `JavaQuantumAPITest#testToffoliWithNonAdjacentControls`.
+  - Gap: CSWAP and Toffoli have no independent fixture.
+- **Outcome:** Retained. CY's relative phase is pinned by the independent fixture.
+
+**G4: Parametric one-qubit gates**
+- **Members:** `Rx`, `Ry`, `Rz` and `Phase` (each `(double, Integer...)`); `U3(double,double,double,Integer...)`; `Constants.rotationXMatrix`, `rotationYMatrix`, `rotationZMatrix`, `phaseMatrix` (each `double`); `u3Matrix(double,double,double)`.
+- **Owner:** `Constants.java:121-168`
+- **Internal paths:**
+  - A new matrix is built for every constructor call.
+  - `Rz = diag(e^{-iθ/2}, e^{iθ/2})` (`:141-145`).
+  - `P = diag(1, e^{iθ})` (`:148-152`).
+  - U3 computes `m11` from the product `e^{iφ}·e^{iλ}` (`:164`).
+- **Callers/runtime:**
+  - Qft uses `phaseMatrix` (`Qft.java:124`).
+  - Trotter uses Rz and Phase (`:199,210,220`).
+  - `ParametricCircuit` reaches these through its spec.
+  - Bridge and Studio reach these through `CircuitSpecs.java:105-109`.
+- **Correctness reference:**
+  - Tests at 1e-9: `QuantumParametricGateTest#rotationX_matchesFormula`, `#u3_knownEquivalences`, `#unitarity_UtimesUDagger_isIdentity`, `#rz_isPhaseUpToGlobalPhase`.
+  - `U3NumericalStabilityTest#finiteExtremeAnglesProduceFiniteUnitaryMatrices`.
+  - The asymmetric fixture covers ry, rx and rz.
+  - Gap: no test pins controlled Rz against controlled P. They differ by a relative phase once controlled.
+- **Outcome:** Retained. The matrix construction is cheap (2×2), so I flag no optimization.
+
+**G5: Gates built from a supplied matrix**
+- **Members:** `GenericGate(ComplexMatrix,int,Integer...)`, `Oracle(ComplexMatrix,Integer...)`, `MultiControlled(ComplexMatrix,int,Integer...)`
+- **Owner:** `GenericGate.java:12-13`, `Oracle.java:12-13`, `MultiControlled.java:17-32`
+- **Internal paths:**
+  - None of them checks that the matrix is unitary.
+  - `GenericGate`'s `size` is not checked against the matrix dimension.
+  - `Oracle` infers its arity as `log(getData().length)/log 2`. `getData()` copies the whole matrix just to read its row count, and a dimension that is not a power of two is silently truncated.
+  - `MultiControlled` builds a dense `2^(c+t)` matrix (`ComplexMatrix.java:93-119`) with no cap on `c`.
+- **Callers/runtime:**
+  - `UnitaryOperation.appendTo` (`:271-273`), `Qft` (`:124`) and `Trotter` (`:188`).
+  - Bridge and Studio: `CircuitSpecs.java:116-118,138-152`. Studio's GENERIC/ORACLE input checks only that the matrix is 2×2 with finite entries (`App.tsx:26-32`).
+- **Correctness reference:**
+  - `QuantumMultiControlledGateTest#c2x_nonAdjacent_controls0and2_target1`, `#gate_rejectsWrongIndexCount`, `#factory_rejectsInvalidInput`.
+  - `ScientificReferenceTest#controlledBasePhaseBecomesRelativeAndMustNotBeDiscarded`: with P(π) as the base, expect amplitudes ±1/√2 at indices 1 and 5, at 1e-12.
+  - `JavaQuantumAPITest#testOracle`.
+  - Gap: no test rejects a non-unitary or wrongly sized matrix on the circuit path.
+- **Outcome:** Findings F-G2 and F-G5.
+
+**G6: Non-unitary and classical wrappers**
+- **Members:** `Measurement(Integer...)`, `Measurement.into(int,int)`, `classicalTarget()`, `Reset(Integer...)`, `ConditionalGate(Gate,Condition)`, `gate()`, `condition()`
+- **Owner:** `Measurement.java:10-28`, `Reset.java:15-17`, `ConditionalGate.java:12-24`
+- **Internal paths:**
+  - The identity matrix is a placeholder and execution dispatches by type string (`LocalSimulator.java:142-153`).
+  - `into` hard-codes the bound 30 (`:21`) instead of using the config.
+  - `ConditionalGate` rejects nested conditions, measurement and reset (`:15-18`).
+  - `UnitaryOperation` rejects all three (`:305`).
+- **Callers/runtime:** bridge and Studio, through `CircuitSpecs.java:103-104,120`.
+- **Correctness reference:**
+  - `ScientificReferenceTest#measurementCollapseAndStoredBitsFollowBornBranchesBeforeReset`.
+  - `Issue110ClassicalDependenciesTest#sameLevelReadWriteAndRepeatedWritesAreRejectedInEitherOrder`.
+  - `QuantumResetGateTest#resetGate_exposesType`.
+- **Outcome:** Construction retained. Execution semantics are Deferred to T007.
+
+**G7: Type labels**
+- **Members:** the 26 `Constants` String fields (`ZERO_QUANTUM` … `MULTI_CONTROLLED`)
+- **Owner:** `Constants.java:19-44`
+- **Internal paths:** these labels drive dispatch in `LocalSimulator.java:134,144,151` and `UnitaryOperation.java:70,302-305`, and the `CircuitSpecs` mapping from type to kind.
+- **Callers/runtime:** simulator, serializers, `Qubit.toString`.
+- **Correctness reference:** `GateTypeTest#gateTypeLabelsAreUnique`, `#everyGateTypeComesFromItsConstant`.
+- **Outcome:** Retained. The labels are unique and tested.
+
+**G8: Circuit and CircuitLevel**
+- **Members:**
+  - `Circuit(int)`, `(int,JQAPIConfig)`, `(int,int)`, `(int,int,JQAPIConfig)`, `getNumClassicalBits`, `validateClassicalOperations`, `getInputSize`, `getConfig`, `setInputSize(int)`, `getLevels`, `addLevel(CircuitLevel...)`
+  - `CircuitLevel()`, `addGate(Gate)`, `getGates`, `setGates(List)`
+- **Owner:** `Circuit.java:27-137`, `CircuitLevel.java:18-61`
+- **Internal paths:**
+  - `addLevel` validates the indexes, then pads every idle qubit with a new `Identity` (`:126-137`), which mutates the caller's level.
+  - `getLevels`, `getGates` and `setGates` expose mutable lists that bypass validation (`Circuit.java:113-115`, `CircuitLevel.java:40-47`).
+  - `setInputSize` can shrink the circuit below indexes already in use (`:98-101`).
+- **Callers/runtime:** all builders, `CircuitSpecs`, the bridge.
+- **Correctness reference:**
+  - `ConfigLimitsTest$CircuitTests#aboveDefaultMaxRejected`, `#setInputSizeValidates`.
+  - `Issue110ClassicalDependenciesTest#invalidReferencesAndBudgetAreRejectedEvenAfterMutableEdits`.
+  - Gap: I found no `assertThrows` around `addGate` or `addLevel`, so the overlap check and the out-of-range check are untested.
+- **Outcome:** Findings F-G1 and F-G3.
+
+**G9: UnitaryOperation**
+- **Members:** `MAX_DENSE_QUBITS`, `DEFAULT_MAX_STEPS`, `of(int,Gate...)`, `fromCircuit(Circuit)`, `permutation(int...)`, `getQubitCount`, `getStepCount`, `then`, `adjoint`, `power(int)`, `power(int,long)`, `controlled`, `controlledPower(int)`, `on(int,int...)`, `appendTo(Circuit,int...)`, `appendTo(Circuit)`
+- **Owner:** `UnitaryOperation.java:30-407`
+- **Internal paths:**
+  - Steps are local, with support of at most 8 qubits (`:33,382-387`). The step budget is 2^20, checked before any work (`:390-398`).
+  - `of` checks unitarity in O(d³) at 1e-9 (`:324-345`).
+  - `controlled` adds an exact control on the new local qubit 0, so a global phase becomes a relative phase (`:204-216`).
+  - `adjoint` builds a new conjugate transpose for every step, including repeated ones (`:157-164`).
+  - `appendTo` creates one level per step and a dense `MultiControlled` for each controlled step (`:264-276`).
+- **Callers/runtime:** `TrotterEvolution` only (`:53,154-155`). It runs on the JVM only; no bridge or Studio caller exists.
+- **Correctness reference:** tests at 1e-9:
+  - `UnitaryOperationTest#composition_matchesAnalyticProduct_andAdjointInverts`
+  - `#remapping_placesLocalQubitsOnNonAdjacentReversedIndexes`
+  - `#controlledPower_matchesReference_andKeepsGlobalPhaseAsRelativePhase`
+  - `#controlled_leavesInactiveBranchUnchanged_andAppliesUOnActiveBranch`
+  - `#rejectsNonUnitaryInputs`
+  - `#limitsAreCheckedBeforeWork`
+  - `#factoriesEnforceStepBudgetAndSnapshotValidatedIndexes`
+- **Outcome:** The mathematics is retained. Cost is flagged in F-G3.
+
+**G10: Qft**
+- **Members:** `forward(int)`, `inverse(int)`, `appendForward(Circuit,int...)`, `appendInverse(Circuit,int...)`
+- **Owner:** `Qft.java:31-141`
+- **Internal paths:**
+  - The angle is π/2^d (`:119-121`), applied as a controlled P with positive sign; the bit-reversal swaps come last (`:58-69`).
+  - The inverse runs in the mirrored order with negated angles (`:78-89`).
+  - Every gate gets its own level, giving O(n²) levels (`:127-131`).
+  - Targets are validated before the circuit changes.
+  - `forward` and `inverse` use the default config.
+- **Callers/runtime:** JVM only. `fromCircuit` reuses it in tests.
+- **Correctness reference:**
+  - `QftTest#forwardQft_matchesAnalyticDft_forOneToFourQubits`: expected value `e^{+2πi·x·y/N}/√N` for every basis input with n from 1 to 4, at 1e-9.
+  - `#qft_usesDeclaredOrderForNonAdjacentTargets_andLeavesOtherQubitsUntouched`, `#rejectsInvalidTargetsBeforeChangingCircuit`, `#honorsCircuitQubitLimit`.
+- **Outcome:** Retained. The sign and swap convention are pinned analytically.
+
+**G11: TrotterEvolution**
+- **Members:** `pauliExponential(PauliString,double)`, `firstOrder(PauliSum,double,int)`, `firstOrder(…,long)`, `secondOrder(PauliSum,double,int)`, `secondOrder(…,long)`
+- **Owner:** `TrotterEvolution.java:48-225`
+- **Internal paths:**
+  - Basis change: H for X; for Y, `P(-π/2)` then H, i.e. V = H·S†, which I checked gives V†ZV = Y.
+  - Then a CNOT parity ladder and `Rz(2a)`, which equals `exp(-iaZ)`, then uncomputation (`:181-225`).
+  - An identity word becomes a scalar `GenericGate` on qubit 0, which keeps the phase (`:185-191`).
+  - The second-order step uses the forward plus reversed lists at `c·t/(2·steps)` (`:148-153`).
+  - The gate count is preflighted (`:133-143`), then one slice is built and passed to `.power(steps)` (`:154-155`).
+  - Only matrices up to 2×2 or 4×4 are built.
+- **Callers/runtime:** JVM only.
+- **Correctness reference:** tests at 1e-11:
+  - `TrotterEvolutionTest#pauliExponentials_matchEveryBasisColumn_forAllWordsUpToThreeQubits`
+  - `#singleTerm_matchesClosedForm_forSeveralStepCounts`
+  - `#noncommutingHamiltonians_convergeAtExpectedOrder`
+  - `#controlledPowers_preserveIdentityPhase_andBothControlBranches`
+  - `#budgets_areCheckedBeforeBuildingTheCircuit`
+- **Outcome:** Retained.
+
+**G12: ParametricCircuit**
+- **Members:** `ParametricGate(String,int[],String...)`, `kind()`, `indexes()`, `params()`; `ParametricCircuit(int,JQAPIConfig,List)`, `bind(Map)`, `bindToSpec(Map)`
+- **Owner:** `ParametricCircuit.java:36-134`
+- **Internal paths:**
+  - Arrays are copied defensively (`:53-54,76-77`).
+  - Binding requires exactly the declared keys with finite values (`:112-120`).
+  - `bind` goes through `CircuitSpecs.toCircuit`, so each bind rebuilds the spec and then the gates (`:100-102`).
+- **Callers/runtime:** JVM only. The spec output can feed the bridge.
+- **Correctness reference:** at 1e-12:
+  - `ParametricCircuitTest#allGateBindingsMatchExplicitMatricesTopologyAndState`
+  - `#missingExtraAndWrongKeysAreRejectedByBothBindingPaths`
+  - `#nullAndNonFiniteValuesAreRejectedByBothBindingPaths`
+  - `#inputAndAccessorArraysAndGateListCannotMutateTemplate`
+- **Outcome:** Retained. The spec round-trip on every bind is an optimization flag: its cost is unknown. To measure it, time `bind` in a loop against `bind` followed by execution.
+
+**G13: Algorithm**
+- **Members:** `Algorithm()`, `randomBit()`, `search(List,Function)`, `search(List,Function,JQAPIConfig)`
+- **Owner:** `Algorithm.java:22-120`
+- **Internal paths:**
+  - Qubit count is `32 - nlz(size-1)`, checked against `maxSearchQubits` (`:60-63`).
+  - The marked set is computed classically (`:101-113`).
+  - Iterations are `round(π/(4θ) - 0.5)` (`:115-119`).
+  - Each iteration calls the matrix-free `applyPhaseOracle` and `applyGroverDiffusion`, owned by T006.
+  - Up to 10 attempts are made, with an unseeded `SecureRandom` (`QuantumRegister.java:33,69-71`).
+- **Callers/runtime:** JVM only. Cost is O(N^1.5) amplitude work per attempt.
+- **Correctness reference:**
+  - `ConfigLimitsTest$SearchTests#listExceedingSearchQubitsRejected`, `#largeSearchAvoidsDenseOperatorMatrices`.
+  - `AlgorithmCoverageTests$SearchEdgeCases#searchSmallValidList`.
+  - `QuantumAlgorithmTest#testGroverSearchAlgorithm`.
+  - `QuantumAlgorithmTest#testRandomBit`: 10,000 draws, ±2.5 percentage points.
+- **Outcome:** Finding F-G4.
+
+##### D. Exclusions
+- **`UnitaryOperation$Step`** (6 javap lines) and **`TrotterEvolution$1`** (0 lines): both are non-public types, `UnitaryOperation.java:40` and a synthetic switch map.
+- **`PauliString`, `PauliSum`, `Pauli`, `PauliSumJson`** (`observable/`): these are T007's observable types. Trotter only reads `xMask`, `zMask`, `get`, `terms` and `coeff`.
+- **`QuantumRegister.applyOperator`, `applyPhaseOracle`, `applyGroverDiffusion` and the `LocalSimulator` dispatch:** these belong to T006 (state preparation and operator application). I cite them only as execution paths.
+- **`ComplexMatrix.multiControlledMatrix`, `createIdentityMatrix`, `getData`:** these belong to the complex-math inventory and are cross-referenced from G5 and F-G5.
+- **`CircuitSpecs`, `GateKind`, `GateSpec`, `OpenQasmGates`:** these are serialization types. I cite them only to show how the bridge reaches the gates.
+- **`JQAPIConfig`:** limits only; it is covered by `ConfigLimitsTest`.
+
+### 4.5 Interchange, JSON and error types (T009)
+
+Entry IDs: V, U.
+
+#### Interchange and mapping into simulation
+
+| Entry | Members | Owner | Internal paths and dispatch conditions | Callers/runtime | Correctness reference | Outcome and reason |
+| --- | --- | --- | --- | --- | --- | --- |
+| V1 | `CircuitSpecs.toCircuit(CircuitSpec)`, `toCircuit(CircuitSpec, JQAPIConfig)`, `toSpec(Circuit)` | `visualization/CircuitSpecs.java` | One `switch` over `GateKind` (28 cases) builds the gate objects; identity is auto-padded unless conditioned; dense `matrix` cells become a `ComplexMatrix`; config overload carries limits | JVM; bridge `run`/`sample`/`trace`/`expectation` via `JqapiBridge`; Studio via worker | Invocation: `toCircuit` then simulate; input: Bell and parametric specs; expected: same state as the API-built circuit, same angle; rule: amplitude equality at 1e-12; tests `CircuitSpecsToCircuitTest#toCircuit_bell_matchesApiBuilt`, `#toCircuit_parametric_preservesAngle`, `CircuitSpecsToSpecTest` (10 cases), `CircuitSpecRoundTripV2Test#fullValueEqualityAndExecutionSurviveEveryRoundTrip` | Retained as reviewed: mapping is table-driven and covered by golden round-trips; no numerical work beyond copying cells |
+| V2 | `CircuitSpec` (constructors, `of`, `migrateV1`, accessors), `LevelSpec`, `GateSpec` (constructors, `of`, `withClassical`, accessors), `ComplexCell`, `GateKind` | `visualization/spec/` | Records with constructor validation (indexes, arity, version); `migrateV1` lifts v1 to v2 without changing meaning | JVM, bridge, Studio (mirrored types in `jqapi-web/src/wasm/types.ts`) | `CircuitSpecRoundTripV2Test#legacySpecsAndMigrationKeepMeaning`, `#rejectsInvalidVersionsReferencesValuesAndPrototypeFields`; rule: value equality and rejection | Retained as reviewed: data carriers; numerical content is copied, not computed |
+| V3 | `CircuitSpecJson.toJson`, `fromJson(String)`, `fromJson(String, JQAPIConfig)` | `visualization/spec/CircuitSpecJson.java` | Incremental writer and bounded parser; doubles for parameters and matrix cells | JVM, bridge (every JSON export), Studio save/load and share links | `CircuitSpecJsonTest` (39 cases incl. number grammar and surrogates); rule: exact round-trip of doubles and rejection of invalid grammar | Retained as reviewed: allocation was already reduced in the Java 25 review; no numerical transformation |
+| V4 | `OpenQasmParser.parse(String)`, `parse(String, JQAPIConfig)`, `parseProgram(String, JQAPIConfig)`, `OpenQasmSerializer.serialize(CircuitSpec)`, `serialize(CircuitSpec, JQAPIConfig)` | `visualization/openqasm/` | Parser evaluates angle expressions (`pi`, `sin`, `cos`, `tan`, `exp`, `ln`, `sqrt`; `OpenQasmParser.java:254-265`); `OpenQasmGates` maps `u2`, `sdg`, `tdg` to fixed angles (`OpenQasmGates.java:60-62`); serializer reverses the mapping | JVM; bridge `importQasm`, `exportQasm`, `lintQasm`; Studio QASM editor | `OpenQasmInteropTest#importsIndependentStateReferencesAndExportsEquivalentCircuits` (pinned external references, Python 3.12 job), `OpenQasmParserTest#roundTripPreservesSimpleCircuit`, `U3NumericalStabilityTest#boundAndSerializedU3MatchesDecomposition`; rule: state equality at 1e-12 against independent references | Retained as reviewed: angle evaluation is the only numerical logic and is covered by independent references |
+
+#### Shared JSON reader
+
+| Entry | Members | Owner | Internal paths and dispatch conditions | Callers/runtime | Correctness reference | Outcome and reason |
+| --- | --- | --- | --- | --- | --- | --- |
+| U1 | `JsonParser.parse(String,int)`, `asObject`, `asArray`, `asString`, `asDouble`, `asInt` | `utils/JsonParser.java` | Recursive descent with a nesting limit (`maxDepth`, lines 115, 147); `asDouble` rejects non-finite values (72); `asInt` rejects non-integral or out-of-range values (81-87) | `CircuitSpecJson`, `PauliSumJson`; so every bridge JSON input and Studio load | `CircuitSpecJsonTest` (39 cases incl. `fromJson_invalidNumberGrammar_rejected`), `Issue108PauliSumJsonTest#enforcesResourceLimits`, `#rejectsMalformedOrInvalidObservables`; rule: exact values and typed rejection | Retained as reviewed. Upstream of F-M3: `CircuitSpecJson.mapMatrix` (lines 320-337) already requires a square 2^k matrix with complete rows, so jagged input never reaches `ComplexMatrix` from JSON |
+
+#### Non-mathematical exclusions
+
+| Members | Reason |
+| --- | --- |
+| `CircuitLinter.lint(...)` (3 overloads), `format`, `CircuitLinter$Diagnostic` and `$Severity` with their accessors | Static diagnostics over circuit structure; no amplitude or matrix arithmetic. Behaviour covered by `CircuitLinterTest` (10 cases). |
+| `AsciiCircuitRenderer` (2 constructors, `draw` ×2, `print` ×2) | Text rendering; covered by exact golden output in `AsciiCircuitRendererTest`. |
+| `OpenQasmParser$Location`, `$Barrier`, `$Program` accessors and record methods; `OpenQasmParser` lint metadata records | Source positions and parse metadata, not numerical results. |
+| `JQApiException`, `JQApiLimitException`, `UnsupportedSpecVersionException` constructors | Error types; their use is checked at each enforcing boundary (plan, boundary control register). |
+| Record-generated `toString`, `hashCode`, `equals`, enum `values`/`valueOf` across all packages | Generated by the language; no review content. |
+
+#### Bridge exports and worker operations
+
+| Export / worker op | Core entries reached | Notes |
+| --- | --- | --- |
+| `run` | V1 → T006 register preparation and gate execution | Budget checks before allocation (`BrowserBudget.check`) |
+| `sample`, worker `counts` | V1 → T007 sampling | Work budget scales with shots |
+| `trace`, worker `trace` | V1 → `LocalSimulator.execute(OperationListener)` (T007) | Trace-amplitude limit 65,536 |
+| `expectation`, `sampleExpectation`, worker `counts` with observable | T007 exact and sampled expectation | Observable term limit 64 |
+| `importQasm`, `exportQasm`, `lintQasm`, `lint` | V4, linter (excluded) | Input-size limit before parsing |
+| `capabilities`, `main` | none | Policy constants and TeaVM entry point; not mathematical |
+
+
+## 5. Findings
+
+Each finding follows `Finding` in the data model: ID, entry or Studio journey, source location, callers, observed behavior, concrete impact, evidence, priority and rationale, disposition. One finding may list every affected caller.
+
+Priority scale: **P1** a scientific-correctness defect on a public API; **P2** a correctness or boundary risk with reach, or a performance candidate with broad reach whose cost is still unmeasured; **P3** narrow reach or maintainability. Measured cost is unknown for every finding until section 6. Dispositions are assigned in section 8; until then each finding is `Open`.
+
+| ID | Entry | Summary | Layer reach | Priority | Evidence needed | Disposition |
+| --- | --- | --- | --- | --- | --- | --- |
+| F-R7 (= F-M5) | R12, M11 | `Qubit(Complex a)` sets β = √(1−a²) instead of √(1−\|a\|²); `new QubitSuperposition(new Complex(0, 0.6))` has squared norm 1.72; the product-state register path accepts it without a norm check. Confirmed in `Qubit.java:31-34` | JVM | P1 | Failing analytic test: norm 1 within 1e-12 | Open |
+| F-G2 | G5 | `GenericGate`/`Oracle` and `CircuitSpecs` accept non-unitary matrices; JSON checks shape and finiteness only, so Studio can run `[[1,1],[0,0]]` and get an unnormalized state | JVM, bridge, Studio | P2 | Bridge and JVM run recording the probability total | Open |
+| F-O1 | O1–O3 | A draw above the total probability selects the last basis state even when its probability is zero; on the single-qubit path it throws `IllegalStateException` (bridge `SIMULATION_FAILED`). Reachable with a full-vector state normalized only within the accepted 1e-9. Confirmed in `QuantumRegister.java:552-579` | JVM, bridge, Studio | P2 | Deterministic failing test with a draw of `Math.nextDown(1.0)`; rerun the seeded biased fixture | Open |
+| F-O2 | O2 | `measureQubitAtIndexes([0,0])` on 2 qubits measures the whole register (`indexes.size() >= size`). Confirmed in `QuantumRegister.java:458` | JVM (gates reject duplicates) | P2 | Test expecting rejection or qubit 1 left in superposition | Open |
+| F-R3 | R2, R3 | Product-state constructors do not check array length, nulls or \|α\| ≤ 1 (NaN state for \|α\| > 1); caller's qubits are aliased | JVM | P2 | Characterization tests | Open |
+| F-G5 (= F-M9) | G5, M18 | `MultiControlled` builds a dense 2^(c+t) matrix before any limit: `OutOfMemoryError` instead of `JQApiLimitException`, shift overflow at c ≥ 31; `BrowserBudget.work` counts base rows, undercounting up to 128× | JVM, bridge | P2 | Heap use and exception type for c = 10–14; budget comparison. Touches the boundary control register (depth/gates/dense cells, work) | Open |
+| F-M1 | M30 | `ComplexVector.tensorProduct` returns `v ⊗ this` against its Javadoc; register code compensates, `JavaQuantumAPITest#testTwoQubitTensor` pins the reversed order | JVM (public API); init path reaches all | P2 | Asymmetric complex pair test | Open |
+| F-R1 | R1–R3, M30 | **Historical candidate 1.** Zero, product and real-alpha initialization build n−1 boxed outer products and several O(2^n) arrays; repeated per shot and per Grover attempt | JVM, bridge, Studio | P2 | Section 6: construction time and allocation | Open |
+| F-R2 | R6, R9 | **Historical candidate 2.** Two scratch arrays per group in `applyOperatorGroup`; both loops scan every index to find group leaders | JVM, bridge, Studio | P2 | Section 6: per-gate time and allocation, sequential and default | Open |
+| F-O4 | O6, O9, O12 | Sampler and expectation costs: per-shot simulator rebuild (overlaps F-R1, F-R4), sampled expectation runs shots × trajectory per term, three passes per partial measurement, boxed exact expectation, bridge evaluates terms twice | JVM, bridge, Studio | P2 | Section 6: sampling workload; Studio counts and observable journey | Open |
+| F-G3 | G8–G10 | Per-step dense controlled matrices and per-level `Identity` padding; controlled matrices applied to every group | JVM | P2 | Trotter + `controlled().appendTo` time and allocation, separate from execution | Open |
+| F-R4 | R4 | Full-vector initial state is boxed twice and revalidated on every shot | JVM | P3 | Sampling with an initial state, allocation per shot | Open |
+| F-R6 | R6 | Per-call setup (offsets, flattened operator, boxed reads, singleton lists) | JVM, bridge | P3 | Same gate harness at n = 4–8 | Open |
+| F-R5 | R5 | Deprecated `setRegisterState` checks dimension only (no finite or norm check), unlike R4; untested | JVM | P3 | Characterization test | Open |
+| F-G1 | G1, G8 | Validated gate indexes and circuit lists stay mutable after validation | JVM | P3 | Characterization test | Open |
+| F-G4 | G13 | With exactly half the items marked, every Grover iteration succeeds with probability 1/2; `searchSmallValidList` fails about once per 1,000 runs (2^-10) | JVM, CI | P3 | Analytic success probability; repeat count | Open |
+| F-O3 | O4 | `ConditionPredicate` duplicates the runtime condition check in `LocalSimulator` | JVM | P3 | Existing Issue110 tests | Open |
+| F-O5 | bridge | `run` and `sample` repeat the exception-to-code mapping instead of `errorFor` | bridge | P3 | `BridgeCrossCheckTest` codes | Open |
+| F-O6 | O4, O5 | Literal 30 repeated instead of `JQAPIConfig.ABSOLUTE_MAX_QUBITS`; misleading classical-bit message; selection cannot be cleared | JVM, bridge | P3 | Existing tests | Open |
+| F-O7 | O1 | `getResult()` returns the live internal array | JVM | P3 | Characterization test | Open |
+| F-S1 | S4 | Timeline shows only the first target's outcome for multi-target measurements | Studio | P3 | Vitest or e2e on a 2-target measurement | Open |
+| F-M2 | M28 | `dotProduct` has no dimension check (silent truncation or AIOOBE) | JVM, no production caller | P3 | Rejection test | Open |
+| F-M3 | M14, M15 | `ComplexMatrix` construction does not validate shape; reduced from medium after confirming the JSON reader validates shape (U1) | JVM | P3 | Rejection test for direct Java calls | Open |
+| F-M4 | M10 | `Complex.sqrt` overflows for extreme finite inputs | JVM | P3 | √(MAX) relative 1e-15 | Open |
+| F-M6 | M31 | `factorize` uses floating log2 and string bit extraction | JVM | P3 | Exact bit-count test; allocation profile | Open |
+| F-M7 | M34, M35 | `toBinary` mask wraps beyond 32 bits; string-based bit extraction | JVM | P3 | Existing equivalence test | Open |
+| F-M8 | M33 | `Utils.round` throws on NaN/∞ and allocates a `BigDecimal` per call | JVM | P3 | Decide non-finite behaviour; test | Open |
+| F-M10 | M19 | `ComplexMatrix.getEntry` has no bounds check; out-of-range column aliases the next row | JVM | P3 | Rejection test | Open |
+| F-M11 | M25 | Boxing reads back −0.0 as +0.0, which changes `sqrt` branch selection | JVM | P3 | Document or round-trip test | Open |
+
+### Finding details
+
+The detail cards below are the reviewers' records, kept verbatim apart from heading levels; where the index above revises a priority (F-M3, F-O1, F-O2) the index governs.
+
+#### From Complex math and `utils.Utils` (T005)
+
+##### C. Candidate findings
+
+Measured cost is **unknown** for every finding: no benchmark was run.
+
+**F-M1 (M30). tensorProduct reverses operand order. Priority: medium.**
+- **Location:** CV:132-136.
+- **Callers:** QR:524, 535, 546 (zero-state init reaches Studio through the bridge via LocalSimulator.java:51/72).
+- **Observed:** `output.setEntry(c * rows + r, outer.getEntry(r, c))`, so `a.tensorProduct(b) = b ⊗ a`. The Javadoc (CV:125) says "tensor product of this vector with vector". `kroneckerProduct` uses the natural order (CM:132).
+- **Impact:**
+  - QR compensates by calling `q_i.tensorProduct(acc)`, so the register keeps q0 as MSB and simulation is correct.
+  - A direct JVM caller silently gets reversed qubit order, which is a correctness risk.
+  - JavaQuantumAPITest#testTwoQubitTensor locks the reversed behaviour in.
+  - Each call allocates a dense boxed outer product (`Complex[rows][cols]`, a flat `double[]`, plus boxing in getEntry) before copying. That runs n−1 times per register init, the allocation candidate from research §2.
+- **Evidence needed:** an asymmetric complex pair test, e.g. (1,0)⊗(1/√2, i/√2) → index 1 = i/√2 (1e-12). Then measure register-init allocation per research §2.
+- **Rationale for medium:** the public method misleads callers and sits on every register-init path.
+
+**F-M2 (M28). dotProduct does not check dimensions. Priority: low.**
+- **Location:** CV:95-101.
+- **Callers:** none in production (tests only).
+- **Observed:** a shorter `this` silently truncates (probe: [1]·[1,1] = 1). A longer `this` throws AIOOBE rather than IAE. `innerProduct` does check (CV:113-114).
+- **Impact:** a silently wrong result for direct JVM callers.
+- **Evidence needed:** a test that dimension mismatch throws IAE.
+- **Rationale for low:** JVM-only, and there is no production caller.
+
+**F-M3 (M14/M15). The private ComplexMatrix constructor does not validate shape. Priority: medium.**
+- **Location:** CM:19-30.
+- **Callers:** CircuitSpecs.java:138-152 (user JSON through the bridge), Constants, UnitaryOperation, TrotterEvolution, gates.
+- **Observed:** `this.cols = values[0].length`.
+  - Jagged rows longer than row 0 are silently truncated (probe: {{1},{1,i}} → 2×1, the i is dropped).
+  - Shorter rows, an empty array, or createIdentityMatrix(0) throw AIOOBE.
+  - Null entries throw NPE. There is no finite-value check.
+  - The Javadoc says "wrapping" (CM:48), but the method copies.
+- **Impact:** data can be lost silently, and malformed input fails with untyped exceptions at an input boundary that Studio reaches.
+- **Evidence needed:** whether the CircuitSpec JSON reader already rejects jagged, empty or non-finite matrices. That is outside this scope, so this is **Deferred** until checked.
+- **Rationale for medium:** it sits on the bridge input boundary. Drop to low if the upstream reader validates.
+
+**F-M4 (M10). sqrt overflows for extreme finite inputs. Priority: low.**
+- **Location:** C:107.
+- **Callers:** sqrt1z, factorize (inputs in [0,1]).
+- **Observed:** `(Math.abs(real) + abs()) / 2.0` overflows. Probe: √(MAX + 0i) = (Infinity, 0), where about 1.34e154 is expected. The Javadoc (C:6-9) restricts the method to finite inputs, and this input is finite.
+- **Impact:** wrong results only for extreme direct calls.
+- **Evidence needed:** analytic test √(MAX) relative 1e-15. Halving each term first is the usual fix.
+- **Rationale for low:** current callers stay in [0,1].
+
+**F-M5 (M11, cross-reference to the quantum inventory). Qubit(Complex) uses sqrt1z for normalisation, which is only right for real a. Priority: medium.**
+- **Location:** Qubit.java:31-33.
+- **Callers:** public QubitSuperposition(Complex) (QubitSuperposition.java:17), which can feed QuantumRegister(size, Qubit[]). That path has no norm check, unlike the full-vector constructor at QR:184-188.
+- **Observed:** `b = a.sqrt1z()` computes √(1−a²) rather than √(1−|a|²). Probe: a = 0.5+0.5i gives |a|²+|b|² = 1.618.
+- **Impact:** a public constructor silently produces an unnormalised state.
+- **Evidence needed:** test QubitSuperposition(new Complex(0, 1/√2)) → norm 1 within 1e-12 (expected to fail now). Then confirm the register path accepts the unnormalised qubit.
+- **Rationale for medium:** wrong physics from a public API, though JVM-only.
+
+**F-M6 (M31). factorize: log2 rounding, empty input, and string-based cost. Priority: low.**
+- **Location:** CV:149, 159.
+- **Callers:** QR:237 (getQubitRegisterState), JVM-only.
+- **Observed:**
+  - `(int) Math.ceil(Math.log(n)/Math.log(2))` gives 30 for n = 2^29 (probe: 29.000000000000004), which adds a phantom qubit and shifts the bit mapping.
+  - n = 0 throws NegativeArraySizeException.
+  - Non-power-of-two input is accepted.
+  - Every amplitude and qubit allocates a String (O(2^n·n²) character work), plus boxing in getEntry/add/setEntry, plus a full getData copy.
+- **Impact:** a wrong qubit count is only reachable if maxQubits is raised to 29 or more, which is memory-impractical. Allocation is heavy on a JVM accessor.
+- **Evidence needed:** test with exact `Integer.numberOfTrailingZeros`, plus an allocation profile of getQubitRegisterState at 20 qubits.
+- **Rationale for low:** not on the simulation or bridge path.
+
+**F-M7 (M34/M35). Utils.toBinary mask wraps and bit extraction goes through strings. Priority: low.**
+- **Location:** U:36, U:48-50.
+- **Callers:** only factorize.
+- **Observed:** for length > 32, `1 << i` wraps (probe: toBinary(1,33) = "1000…0001"). A negative length gives "". bitAtIndex builds a String just to read one bit. BitExtractionEquivalenceTest already shows a shift-mask equivalent.
+- **Impact:** wrong bits only beyond 32, which is unreachable (cap 30). The main cost is allocation, through F-M6.
+- **Evidence needed:** the existing equivalence test is enough for a replacement.
+- **Rationale for low:** single internal caller.
+
+**F-M8 (M33). Utils.round rejects NaN/Inf and allocates a BigDecimal per call. Priority: low.**
+- **Location:** U:24.
+- **Callers:** Qubit.equals (eight calls per comparison), QubitSuperposition probabilities.
+- **Observed:** `new BigDecimal(Double.toString(value))` throws NumberFormatException for NaN or ±Inf (probe).
+- **Impact:** Qubit.equals or the probability getters throw on non-finite amplitudes. There is also per-call allocation.
+- **Evidence needed:** decide the intended non-finite behaviour, and add a test with a NaN amplitude.
+- **Rationale for low:** JVM-only convenience path.
+
+**F-M9 (M18). multiControlledMatrix has an unchecked shift and no upper bound. Priority: low.**
+- **Location:** CM:105-111.
+- **Callers:** MultiControlled, reached from CircuitSpecs, so it reaches Studio through the bridge.
+- **Observed:**
+  - `int d = (1 << numControls) * uDim` wraps for numControls ≥ 31 (probe: AIOOBE instead of IAE).
+  - A null `u` throws NPE.
+  - It builds a dense boxed d×d matrix, which is then flattened.
+- **Impact:** an untyped failure, and O(d²) allocation for large control counts. The bridge budget of ≤ 8 qubits bounds d to 256.
+- **Evidence needed:** a test that numControls = 31 throws IAE, plus a test with a complex U (S gate).
+- **Rationale for low:** input is bounded upstream on the bridge.
+
+**F-M10 (M19). ComplexMatrix.getEntry has no bounds check and aliases rows. Priority: low.**
+- **Location:** CM:146-147.
+- **Callers:** applyOperator, CircuitSpecs, UnitaryOperation (all in range).
+- **Observed:** with `flat = row * cols + column`, getEntry(0,2) on a 2×2 returns entry (1,0) (probe: returned i).
+- **Impact:** a direct caller with an out-of-range column silently reads the wrong element.
+- **Evidence needed:** a test that an out-of-range column throws.
+- **Rationale for low:** no production caller passes out-of-range indexes.
+
+**F-M11 (M25, M20, M26). Boxing drops the sign of zero. Priority: low.**
+- **Location:** CV:216-223 and CM:251-258 (the same logic in QR:665-668).
+- **Observed:** `re == 0.0 && im == 0.0` returns Complex.ZERO, so stored (−0.0, 0) reads back as +0.0 (probe). sqrt's branch depends on the sign of the imaginary zero: √(−4−0i) = −2i but √(−4+0i) = 2i.
+- **Impact:** the stored and read-back values differ, which is not documented. No production consumer is affected.
+- **Evidence needed:** document the behaviour, or add a test that setEntry/getEntry round-trips the sign.
+- **Rationale for low:** no production consumer depends on the sign of zero.
+
+**Allocation flags (no finding opened, no production hot path):** operate (CM:187), kron (CM:76-80), innerProduct and dotProduct (boxing per element, CV:99/118). Of these, only innerProduct reaches Studio through the bridge, once per norm check in Expectation.java:141.
+
+#### From State preparation and gate execution (T006)
+
+##### C. Candidate findings
+
+All measured costs below are **unknown**. Every finding still needs a baseline measurement.
+
+**F-R1 (R1, R2, R3; historical candidate 1): zero, product and real-alpha initialization builds intermediate tensor vectors**
+- **Location:** QR:520-528 for zero, and QR:530-550 for product and real-alpha.
+- **Callers:** every zero-state simulator construction: CS per shot, `Algorithm.search` per attempt, all bridge runs.
+- **Observed:**
+  ```java
+  registerStateToUpdate = new QubitZero().getValue().tensorProduct(registerStateToUpdate);
+  ```
+  Each step allocates an outer product of boxed `Complex[rows][cols]`, filled with `new Complex` via multiply (CV:78-82). It is copied into a matrix array (ComplexMatrix:19-25), then into an output vector (CV:131). Finally `toInterleaved` builds a boxed `Complex[2^n]` and the final array (QR:641-649).
+- **Impact:** a primitive state of 2^(n+1) doubles is reached through about 2^(n+1) transient `Complex` objects and several O(2^n) arrays. Peak heap at large n is a multiple of the final state, an estimate from reading the code, not a measurement. The cost repeats on every shot.
+- **Evidence needed:**
+  - Allocated bytes per operation and time for `new QuantumRegister(n, JQAPIConfig.sequential(n))` at n = 8, 16, 20, 24, measured in isolation.
+  - `CircuitSampler.sample` on a small circuit with many shots.
+  - The bridge `sample` export at 8 qubits.
+- **Guardrails:** a direct initializer must keep `getInput()` semantics, and the product and alpha paths need separate characterization. The R2 analytic test should be added first.
+- **Suggested priority:** P2. It sits on the hot per-shot path, but at the bridge's 8 qubits the size is small.
+
+**F-R2 (R6/R9; historical candidate 2): scratch arrays allocated per group**
+- **Location:** QR:409-410, `double[] localRe = new double[localDimension]; double[] localIm = new double[localDimension];`.
+- **Reach:** every group of every `applyOperator` call, on the inline loop (354) and through executor callbacks (349-350). That covers LocalSimulator.step, CircuitSampler shots (× shots), the bridge, `reset`'s X gate and the initial H layer of `Algorithm.search`.
+- **Bypasses:** `applyPhaseOracle`, `applyGroverDiffusion`, measurement.
+- **Impact:** 2^(n−k) pairs of small arrays per gate. Because the array length is not a compile-time constant, escape analysis may not remove them.
+- **Related:** both loops scan all `dimension` indices only to find the 2^(n−k) group leaders (QR:352-356, POE:31-35, SOE:15-19).
+- **Evidence needed:**
+  - Gate-only harness on an existing register: H on q0 and non-adjacent CNOT(0, n−1), at n = 16 and 20.
+  - Run with the sequential path, the default auto-threshold path, and an explicit pool.
+  - Report allocated bytes per gate and time, then repeat with a LocalSimulator workload.
+- **Guardrails:** a candidate may hoist the scratch arrays only on the sequential path. Executor tasks need their own buffers. Keep bit-for-bit equality, as checked by `QuantumRegisterParallelTest`.
+- **Suggested priority:** P2, pending measurement.
+
+**F-R3 (R2, R3): no validation of product-state input**
+- **Location:** QR:78-86, 93-101, 530-550; QB:27.
+- **Observed:** for the `Qubit[]` overload there is no check of `qubits.length` against size. A shorter array throws `ArrayIndexOutOfBoundsException` and extra entries are silently ignored. A null array or null element throws `NullPointerException`. The register keeps the caller's mutable Qubit objects (532), and `getInput` exposes the internal array (512). For the alpha overloads, |α|>1 gives β = NaN (`Math.sqrt(1-Math.pow(alpha, 2))`), so the register silently holds NaN.
+- **Impact:** direct Java callers get a NaN or wrong-size state, or a non-domain exception. LocalSimulator only guards the length.
+- **Evidence needed:** characterization tests only; no performance workload.
+- **Suggested priority:** P2. This is a correctness risk at a public boundary.
+
+**F-R4 (R4): full-vector path boxes and revalidates on every shot**
+- **Location:** QR:183-186 (`initialState.getEntry(i)` boxes), QR:642 (`getData()` boxes again), CS:58-60.
+- **Observed:** CircuitSampler rebuilds the simulator each shot, so norm validation and two boxing passes repeat `shots` times for an input that never changes.
+- **Evidence needed:** `CircuitSampler.sample(circuit, options, state)` at n = 10–16 with 1,000 or more shots, measuring allocated bytes and time per shot.
+- **Guardrails:** the input must still be copied independently for each shot, and rejection behavior must not change.
+- **Suggested priority:** P3, JVM only.
+
+**F-R5 (R5): deprecated `setRegisterState` bypasses the R4 safeguards**
+- **Location:** QR:249-254.
+- **Observed:** checks the dimension only. There is no null, finite or norm check, so a non-normalized or NaN state is accepted. There is no test.
+- **Impact:** inconsistent with R4 (1e-9 norm check) on a public setter that is deprecated but still callable.
+- **Evidence needed:** a characterization test.
+- **Suggested priority:** P3.
+
+**F-R6 (R6): per-call setup cost**
+- **Location:**
+  - `offsets`, `opRe`, `opIm`, `opNonZero` (QR:313, 327-329).
+  - Boxed `getEntry` per matrix entry (QR:332).
+  - On the parallel path, a lambda plus a stream and a `ForkJoinTask` (QR:349, POE:31-37).
+  - A new `singletonList` per index (LS:157).
+- **Impact:** about O(4^k) per call, likely negligible beside O(2^n) work, but it repeats per gate per shot at small n (bridge).
+- **Evidence needed:** separate it from F-R2 in the same gate harness at n = 4–8.
+- **Suggested priority:** P3, likely Retained after measurement.
+
+**F-R7 (R12): `QubitSuperposition(Complex)` produces non-normalized states for non-real input**
+- **Location:** QB:31-34. `b = a.sqrt1z()` computes √(1−a²), not √(1−|a|²).
+- **Observed:** for a = 0.6i, |a|²+|b|² = 0.36 + 1.36 = 1.72. There is no validation, and R2 propagates the state into the register without a norm check, which biases sampling.
+- **Related:** the `QS(ComplexVector)` norm tolerance is about 5e-3 (QS:40), against 1e-9 in R4. `equals` is based on rounding and `hashCode` is constant (QB:54-79).
+- **Evidence needed:** analytic test, `new QubitSuperposition(new Complex(0, 0.6))` should have norm 1 within 1e-12. It fails today, by reading the code.
+- **Suggested priority:** P1. This is a scientific-correctness defect on a public constructor.
+
+#### From Readout, observables and Studio results (T007)
+
+##### C. Candidate findings (measured cost unknown for all)
+
+**F-O1 (O1, O2, O3): a random draw just below 1 can pick an impossible outcome or crash.**
+- **Where:** `QuantumRegister.java:556-562`, `:578`, `:594-596`.
+- **Callers:** every measurement and reset path, the samplers, bridge run/trace/sample.
+- **Behaviour:** the full-register scan keeps going "while (random >= 0 && j < lastIndex)", so a draw above the total probability lands on the last index even when that bin has zero probability. In the single-qubit path, `random < zeroProbability ? 0 : 1` picks the empty branch, which then throws "collapsed to a zero-probability branch".
+- **Reproducer:** a 1-qubit full-vector state with amplitude √(1−5e-10) passes validation (tolerance 1e-9, `QuantumRegister.java:187`). Add `withRandomSource(() -> () -> Math.nextDown(1.0))`. `CircuitSampler.sample` then counts every shot in impossible bin 1. On 2 qubits, a partial measurement throws `IllegalStateException`, which the bridge reports as `SIMULATION_FAILED`.
+- **Impact:** breaks the contract that impossible bins have zero counts. With real random sources the per-shot rate is about the norm deficit (≤ 1e-9).
+- **Evidence and workload:** a failing regression test for both paths; then rerun the biased fixture with seed 112 to confirm the seeded counts do not change.
+- **Priority:** low–medium. It is reproducible deterministically, but rare in practice.
+
+**F-O2 (O2): duplicate indexes measure the whole register.**
+- **Where:** `QuantumRegister.java:458`.
+- **Callers:** direct JVM calls only. The gate path is protected because `Gate` rejects duplicate indexes (`quantum/gates/Gate.java:23-24,60`).
+- **Behaviour:** `measureQubitAtIndexes(List.of(0,0))` on a 2-qubit register meets `indexes.size() >= size` and calls `measure()`, collapsing qubit 1 as well.
+- **Impact:** a silently wrong post-measurement state.
+- **Evidence:** a test on (|00⟩+|01⟩)/√2 expecting rejection, or qubit 1 left in superposition.
+- **Priority:** low–medium (correctness issue, JVM-only reach).
+
+**F-O3 (O4): two implementations of condition evaluation.**
+- **Where:** `classical/ConditionPredicate.java:12-16` duplicates `LocalSimulator.java:142-143`.
+- **Callers:** `ConditionPredicate` is used only by `Issue110ConditionalCircuitTest.java:52`.
+- **Impact:** the public predicate and the runtime can drift apart.
+- **Evidence:** characterise with the existing Issue110 tests.
+- **Priority:** low (maintainability).
+
+**F-O4 (O6, O9, O12, O2): performance candidates. Flagged only; not decided.**
+- **(a) Per-shot work in the sampler:** each shot builds a new simulator, rebuilds the zero state through a chain of tensor products (`QuantumRegister.java:520-528`) or re-validates and copies the full vector (`QuantumRegister.java:175-195`), and allocates n Qubit objects then compares them with `equals` (`QuantumRegister.java:442-445`, `CircuitSampler.java:69-72`).
+- **(b) Sampled expectation:** each term runs shots × a full trajectory (`ExpectationSampler.java:99-104`), and a throwaway register is built just to validate the initial state (`ExpectationSampler.java:73`).
+- **(c) Partial measurement:** three O(2ⁿ) passes per measured qubit (`QuantumRegister.java:565-609`).
+- **(d) Exact expectation:** two boxed `Complex` objects per amplitude per term (`Expectation.java:118-119`, via `math/ComplexVector.java:42-43`), plus the bridge evaluates every term twice (`JqapiBridge.java:378-386`).
+- **What would measure them:** allocation profiling (JFR or `-prof gc`) on the bounded independent-shots workload (`docs/benchmarks/README.md`) at 10,000 shots for n = 2, 12 and 20; scaling with the number of terms; the Studio counts-plus-observable run in `jqapi-web/benchmarks/studio.mjs`.
+- **Priority:** (a) has the widest reach (JVM sampling, Studio counts, sampled expectation); the rest are unknown until measured. This overlaps the register-initialisation candidate in `research.md` §2.
+
+**F-O5 (bridge): duplicated error mapping.** `run` and `sample` repeat the exception-to-code mapping inline (`JqapiBridge.java:217-225`, `344-352`) instead of using `errorFor` (`JqapiBridge.java:462-468`). Evidence: `BridgeCrossCheckTest#sample_preservesInvalidSpecAndResourceLimitCodes`. Priority: low.
+
+**F-O6 (O4, O5): hard-coded limit and a misleading message.**
+- The value 30 is repeated at `classical/Condition.java:6`, `gates/Measurement.java:21`, `SamplingOptions.java:53,60` and `SamplingResult.java:47` instead of using `JQAPIConfig.ABSOLUTE_MAX_QUBITS` (`JQAPIConfig.java:47`).
+- An invalid classical-bit selection reports "Measured qubits must be nonempty…" (`SamplingOptions.java:117`).
+- `withClassicalBits()` cannot clear an existing selection, because an empty array is rejected.
+- Priority: low.
+
+**F-O7 (O1): `getResult()` hands out the internal array.**
+- `QuantumRegister.java:516-518` returns the live mutable array. Its entries are null until a measurement, and stale after a reset or later gates.
+- `LocalSimulator.java:147` and `CircuitSampler.java:69` depend on its contents.
+- By contrast, `SamplingResult` copies its arrays.
+- Priority: low.
+
+**F-S1 (S4): multi-qubit measurements show one outcome.** For a legacy measurement on several qubits, the Timeline reports the outcome and probability of `targets[0]` only (`Timeline.tsx:17-19`), although line 30 lists all targets. Evidence: a Vitest or e2e test on a 2-target measurement. Priority: low (display only).
+
+#### From Gates, circuits and algorithms (T008)
+
+##### C. Candidate findings
+
+**F-G1 (G1, G8): validated gate and circuit state stays mutable**
+- **Location:** `Gate.java:28,39-41`; `Circuit.java:98-101,113-115`; `CircuitLevel.java:40-47`.
+- **Callers:** all Java builders.
+- **Observed:** `this.indexes = Arrays.asList(idxs)` aliases the caller's array. `getIndexes().set(...)` is allowed: `UnitaryOperationTest.java:223` does it, and `UnitaryOperation.java:290` notes "Gate.getIndexes() is a mutable list".
+- **Impact:** edits after validation break the rule that no qubit is used twice in a level, and they also reach the renderers. Register target checks (`QuantumRegister.java:288-298`) still stop corruption, but only mid-run, after earlier gates have already changed the state.
+- **Evidence needed:** a characterization test that mutates indexes after `addLevel`, then executes and exports. No performance workload applies.
+- **Priority:** P3. This is a maintainability issue with no numerical error.
+
+**F-G2 (G5): matrix-supplied gates are not checked for unitarity or arity**
+- **Location:** `GenericGate.java:12-13`, `Oracle.java:12-13`, `CircuitSpecs.java:138-152`.
+- **Callers:** the bridge `run` path (`JqapiBridge.java:201` and others) and Studio's GENERIC/ORACLE (`App.tsx:46`).
+- **Observed:** the docs promise a unitary ("Every gate wraps a unitary", `docs/api/gates.md:3`). Only `UnitaryOperation.of` enforces it (`:311`). A wrongly sized matrix surfaces only at execution (`QuantumRegister.java:303-304`).
+- **Impact:** a Studio user can enter `[[1,1],[0,0]]` and get an unnormalized state. How measurement behaves on such a state is T007's to characterize.
+- **Evidence needed:** a bridge call and a JVM `LocalSimulator` run with that matrix, recording the probability total. Correctness only.
+- **Priority:** P2. Users can reach it directly from the browser.
+
+**F-G3 (G8, G9, G10): appending and padding allocate per step**
+- **Location:** `UnitaryOperation.java:264-276`; `MultiControlled.java:19`; `Circuit.java:134-135`; `Identity.java:13`; `LocalSimulator.java:159`.
+- **Callers:** Trotter consumers, phase estimation (`docs/manual/examples.md:494`, `UnitaryOperationTest#phaseEstimation_acceptsEntangledComplexEigenstate`), Qft.
+- **Observed:**
+  - Every controlled step rebuilds its dense `2^(c+t)` matrix, even when `power` repeated the same `u` (`:189-191`).
+  - Every idle qubit on every level gets a new `Identity` with its own new matrix.
+  - The dense controlled matrix is then applied to every group of amplitudes, rather than only to the branch where the control is active.
+  - Up to 2^20 steps are allowed, with supports up to 256×256.
+- **Impact:** potentially large allocation and wasted work for long evolutions on wide circuits. **Measured cost: unknown.**
+- **Workload to measure:** on the JVM, default and sequential configs. Time and allocation for `TrotterEvolution.firstOrder` (transverse Ising, n = 12–20, steps = 100–1000) followed by `.controlled().appendTo`, measured separately from `LocalSimulator.execute`; and the same for `controlledPower(2^j)` with j ≤ 10.
+- **Priority:** P2, pending measurement.
+
+**F-G4 (G13): Grover search can fail when exactly half the states are marked**
+- **Location:** `Algorithm.java:73,78-98,115-119`.
+- **Callers:** public `search`.
+- **Observed:** when the marked fraction is exactly 1/2, θ = π/4, so `sin²((2r+1)π/4) = 1/2` for every iteration count. Ten attempts then fail with probability 2^-10 ≈ 9.8e-4, and the method throws "did not converge", even though the marked indexes are already known (`:69`).
+- **Impact:** `AlgorithmCoverageTests$SearchEdgeCases#searchSmallValidList` (`:80-85`: two elements, one match, unseeded randomness) should fail about once in 1,000 CI runs. The behaviour matches the documented `@throws` (`:51`), but callers will find it surprising.
+- **Evidence needed:** the analytic success probability per marked fraction, plus a repeat-run count of that test. Not a performance issue.
+- **Priority:** P3.
+
+**F-G5 (G5): `MultiControlled` has no size limit**
+- **Location:** `ComplexMatrix.java:105-106`; `MultiControlled.java:17-22`.
+- **Callers:** Java API, `CircuitSpecs.java:116`.
+- **Observed:** `int d = (1 << numControls) * uDim; new Complex[d][d]` runs before any `JQAPIConfig` limit. On the JVM, 23 controls under the default `maxQubits` of 24 needs 2^48 entries. The result is an `OutOfMemoryError` instead of `JQApiLimitException`, and `1 << c` overflows when c ≥ 31.
+- **Bridge:** bounded by `MAX_QUBITS=8`, but `BrowserBudget.work` counts the base `u` rows rather than the `2^(c+t)` dense rows (`BrowserBudget.java:49`), so it undercounts this work by up to 128×.
+- **Evidence needed:** construct `MultiControlled(PAULI_X, c, …)` for c = 10–14 and record heap use and the exception type. **Measured cost: unknown.**
+- **Priority:** P2. This is a resource-safety gap at a public boundary.
+
+## 6. Baseline measurements and ranking (T010)
+
+**Measured revision.** `0769e87741acfe831836b567345e21d6a1ce75a2`: baseline `982aa72` plus the test-only harness `ReviewCandidateBenchmark`. `git diff 982aa72 0769e87 -- src/main jqapi-wasm/src/main` is empty, so the measured production code is the baseline. Working tree `clean` (spec folder excluded, per the quickstart).
+
+**Harnesses.** The existing `MemoryLimitBenchmark --baseline` and `QuantumRegisterHotLoopBenchmark --baseline`, plus [`ReviewCandidateBenchmark`](../../src/test/java/org/aitan/jqapi/benchmark/ReviewCandidateBenchmark.java), added because the existing harnesses omit the constructor in isolation, an allocation metric and the default (parallel above 65,536 amplitudes) configuration. It reports the median bytes allocated by all Java threads per operation (`ThreadMXBean.getTotalThreadAllocatedBytes`), 20 warmups, 30 repetitions. Its output repeats the shared CSV header from `BenchmarkSupport.environment` before its own header; the second header describes the rows.
+
+**Environment.** JDK 25.0.3, `-Xms256m -Xmx1g`, Apple M2 8 cores 24 GiB, macOS 27.3, two sessions in fresh processes, run back to back on an idle machine.
+
+**Raw output.** [`session-20261218T141148Z`](evidence/0769e87741acfe831836b567345e21d6a1ce75a2/session-20261218T141148Z/) and [`session-20261218T141224Z`](evidence/0769e87741acfe831836b567345e21d6a1ce75a2/session-20261218T141224Z/), one file per harness with metadata and every sample.
+
+### Results (medians, session 1 / session 2)
+
+| Workload (20 qubits unless noted) | Config | Median ms | Allocated per operation | State vector |
+| --- | --- | --- | --- | --- |
+| Zero-register construction | sequential | 30.7 / 33.1 | 163,587,200 B (9.75× state) | 16,777,216 B |
+| Zero-register construction | default | 29.7 / 27.5 | 163,583,040 B | 16,777,216 B |
+| H on q0, existing register | sequential | 6.39 / 6.64 | 33,554,728 B (2.0× state) | 16,777,216 B |
+| H on q0, existing register | default | 2.08 / 2.12 | 33,557,256 B | 16,777,216 B |
+| CNOT(0, 19), existing register | sequential | 6.05 / 5.62 | 25,166,200 B (1.5× state) | 16,777,216 B |
+| CNOT(0, 19), existing register | default | 1.87 / 2.05 | 25,168,728 B | 16,777,216 B |
+| H-all, X, H-all including construction | sequential | 292.8 / 278.2 | 1,539,386,832 B | 16,777,216 B |
+| H-all, X, H-all including construction | default | 138.7 / 145.8 | 1,539,483,672 B | 16,777,216 B |
+| Sample H-all, 1,000 shots, 8 qubits, seed 112 | sequential | 18.5 / 20.3 | 114,528,376 B (114.5 KB per shot) | 4,096 B |
+| Sample H-all, 1,000 shots, 8 qubits, seed 112 | default | 18.6 / 18.9 | 114,528,376 B | 4,096 B |
+
+Existing harnesses, same sessions: H on q0 sequential 7.15 / 6.99 ms; CNOT 6.14 / 5.77 ms; `MemoryLimitBenchmark` H-all-X-H-all 137.3 / 128.4 ms; Grover 12 qubits 1.08 / 1.04 ms; sampling 1,000 shots at 8 qubits 13.1 / 12.3 ms. Heap-pool peak sums are in the raw files; they are not a live peak and are not used below.
+
+**Interpretation.**
+
+- **Allocation is exact and explained.** H allocates 2^19 groups × two `double[2]` scratch arrays × 32 B = 33,554,432 B; CNOT allocates 2^18 × two `double[4]` × 48 B = 25,165,824 B. The circuit's 1.54 GB is 41 gates (40 H, 1 X) × 33.55 MB = 1.376 GB plus one construction (163.6 MB): per-group scratch is **89 %** of the circuit's allocation and construction 11 %. Escape analysis does not remove the scratch arrays on JDK 25.
+- **Construction costs about five sequential gates.** 28–33 ms against 6.4 ms per H at 20 qubits, and is not parallelized under the default configuration.
+- **Sampling at the bridge's size repeats both costs per shot.** At 8 qubits each shot allocates about 114.5 KB for a 4 KB state: construction plus eight H gates' scratch.
+- **Uncertainty.** Timing medians differ by up to 8 % between sessions; allocation is identical. The sequential H-all-X-H-all median in `ReviewCandidateBenchmark` (278–293 ms) is about twice `MemoryLimitBenchmark`'s (128–137 ms) for the same work and configuration; the cause (warmup count, GC under 1.5 GB per operation in a 1 GiB heap, or ordering in the process) is not established, so that row's time is not used for ranking. Gate-level times agree across both harnesses.
+- **Not measured: Studio.** `benchmark:studio` and `benchmark:browser` need the web dependencies installed in this worktree and the Playwright 1.63 headless Chromium, which is not in the local cache; downloading it needs the maintainer's approval. The Studio side of every comparison is therefore **skipped**, not passed.
+
+### Ranking
+
+Correctness findings rank by risk; performance findings by measured consumer cost and reach. Studio cost is unmeasured for all.
+
+| Rank | Finding | Basis |
+| --- | --- | --- |
+| 1 | F-R7 | P1 scientific-correctness defect on a public constructor; no measurement needed |
+| 2 | F-R2 (historical candidate 2) | Measured: 2× state-size allocation per one-qubit gate, 89 % of circuit allocation; every runtime. Time effect of removing it is unknown until a candidate is compared |
+| 3 | F-R1 (historical candidate 1) | Measured: 9.75× state-size allocation and about five gates' time per construction; repeated per shot and per Grover attempt; every runtime |
+| 4 | F-O4(a) | Measured through the sampling workload: 114.5 KB per shot at 8 qubits, the sum of F-R1 and F-R2 per shot; Studio counts reach it through the bridge |
+| 5 | F-G2, F-O1, F-G5, F-O2, F-R3, F-M1 | P2 correctness or boundary risks; characterization tests, not timing |
+| 6 | Remaining P3 findings | Narrow reach or maintainability |
+
+### Deferred new findings
+
+| Finding | Why deferred | Missing evidence |
+| --- | --- | --- |
+| F-G3 | JVM only, no bridge or Studio caller | Trotter `firstOrder` + `controlled().appendTo` workload at 12–20 qubits, time and allocation separate from execution |
+| F-O4(b–d) | Secondary to F-O4(a), which shares F-R1 and F-R2 | Sampled-expectation scaling with terms; exact-expectation boxing at 20 qubits; Studio observable journey |
+| F-R4 | JVM only (the bridge never passes an initial state) | Sampling with an initial state, allocation per shot |
+| F-R6 | Expected O(4^k) beside O(2^n) work | Same gate harness at 4–8 qubits |
+| F-M6, F-M7, F-M8 | Allocation on JVM accessors off the simulation path | Allocation profile of `getQubitRegisterState` at 20 qubits |
+| F-G5 | A resource-safety defect, fixed by a limit rather than optimized | Heap and exception type at 10–14 controls (characterization, section 8) |
+
+### Entry outcomes
+
+Every inventory entry in section 4 carries its outcome and reason: retained as reviewed, a linked finding, or deferred with the missing evidence above.
+
+
+## 7. Comparisons (T014–T017)
+
+_Pending._
+
+## 8. Dispositions (T018, T024)
+
+_Pending._
+
+## 9. Verification (T025–T027)
+
+_Pending._
