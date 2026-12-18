@@ -92,6 +92,80 @@ alternative. **MUST NOT** marks a prohibition.
   or module and the check that demonstrates completion. Agents MUST NOT turn historical plans,
   template examples, speculative improvements or unresolved assumptions into requirements.
 
+### VI. Practice test-driven development throughout delivery
+
+- **Spec and plan.** For each new or changed behavior, the spec MUST give an observable
+  acceptance example. The plan MUST identify the consumer entry point, the expected result
+  and the smallest suite that can distinguish success from failure. Numerical changes MUST
+  identify an analytic value, independent fixture or existing invariant before implementation.
+- **Tasks.** Each behavior change MUST have a test task that precedes and gates its production
+  code task, followed by refactoring and verification. This constitution explicitly requires
+  these tasks wherever Spec Kit templates label test tasks optional.
+- **Red, green, refactor.** Before changing production behavior, contributors MUST run a
+  focused test and observe it fail for the intended reason. An existing failing regression
+  test qualifies. Make the smallest change that passes, rerun the test, then refactor with
+  it green and run the affected suites. For example, a test for rejecting an invalid import
+  must exercise rejection and preservation of the current circuit.
+- **Existing behavior.** For a behavior-preserving refactor or optimization, contributors MUST
+  first run the tests that characterize the affected behavior, adding coverage for any gap.
+  Run them again after the change. Performance claims also require the benchmark evidence in
+  principle III. Documentation-only changes MUST verify the affected examples, links or
+  instructions as applicable.
+- **Review.** The PR MUST link each changed behavior to its test and summarize the observed
+  failure and passing result, or the characterization baseline for preserved behavior.
+  Reviewers MUST check this evidence and the applicable CI results before accepting the change.
+
+### VII. Design for security and verify safe defaults
+
+- **Spec and design.** For each changed trust boundary, the spec MUST state what input or
+  resource needs protection and what a caller observes on rejection. At the Constitution
+  Check, the plan MUST identify the entry point, who controls the input, the enforcing
+  component, its default policy and a negative test. For a change that touches no security
+  boundary or control, a brief explanation in the plan is sufficient.
+- **Implementation.** Protections MUST be active on a fresh install and on direct API calls
+  with omitted configuration. Reuse the owning layer's validation, budgets and safe fallback
+  or rejection behavior from principle IV. For example, a direct browser bridge call with
+  an oversized circuit MUST fail within its browser budget even when Studio is bypassed.
+  New privileges or broader limits MUST require explicit configuration and a documented need.
+- **Testing.** Tasks touching a security control MUST include tests under default settings
+  for valid use and for the relevant malformed, unsupported or over-budget case. Exercise
+  the enforcing boundary directly. Verify the expected failure and any protected state.
+  A security fix follows the test-first cycle in principle VI.
+- **Review and CI.** The reviewer MUST check the changed code against the stated control
+  and examine applicable scan results in the repository checks below. For dependency or
+  workflow changes, also inspect lockfiles, integrity checks, permissions and secret use
+  as applicable. A finding introduced by the change MUST be corrected or have an explicit,
+  evidence-backed disposition in the PR before acceptance. Contributors MUST NOT disable a
+  check or broaden an allowlist merely to obtain a passing result.
+
+### VIII. Mandatory and Synchronized Documentation (jqapi Project)
+
+Every change to code, configuration, architecture, APIs, public contracts, or operational
+workflows MUST include corresponding updates to relevant documentation, including Javadoc
+where applicable, before the feature closes or the PR merges.
+
+- **README.** Update `README.md` whenever a change affects installation, startup, environment
+  variables, CLI commands, dependencies, user-facing features, or default behavior.
+- **Javadoc.** Add or update Javadoc for every new or modified public or protected class,
+  interface, record, enum, constructor, and method. Document relevant parameters, return
+  values, and exceptions. For removed members, update the remaining Javadoc that describes
+  or references them. Verify that Javadoc remains accurate and builds without warnings.
+- **Related documentation.** Update the affected documentation in `docs/`, `CHANGELOG.md`,
+  `CONTRIBUTING.md`, Spec Kit specs or plans, architecture decision records, OpenAPI or other
+  schemas, and sample configurations as applicable.
+- **Compatibility and migration.** When behavior changes, document what remains compatible,
+  any breaking changes, and the migration steps for existing jqapi users. Document
+  deprecations with `@deprecated` and guidance on the replacement.
+- **Accuracy.** Verify that documentation matches the resulting implementation. Check
+  `@param`, `@return`, and `@throws` tags, remove references to obsolete flags or endpoints,
+  and verify affected commands and examples.
+- **Exceptions.** Strictly internal changes with no external or API impact, such as trivial
+  formatting or isolated test adjustments, may omit README or Javadoc updates. Record why
+  the documentation updates are unnecessary in the commit, PR, or spec.
+- **Definition of done.** A jqapi task or spec is complete only after reviewers verify that
+  the README, Javadoc, and related documentation are synchronized or that the documented
+  exception applies.
+
 ## Repository checks
 
 | Scope | Existing command or workflow and expected result |
@@ -122,4 +196,4 @@ changes or removals, MINOR for new principles or materially expanded guidance, a
 clarifications that preserve obligations. Keep the original ratification date and update the
 amendment date when the text changes.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-17
+**Version**: 1.2.0 | **Ratified**: 2026-12-17 | **Last Amended**: 2026-12-18
