@@ -346,12 +346,17 @@ public class QuantumRegister {
             // Delegate to the config's executor: keeps ForkJoinPool / parallel
             // streams out of this class so the TeaVM build (issue #5 phase 2b)
             // can dead-code-eliminate the parallel path.
+            // Groups may run concurrently, so each one gets its own scratch.
             config.operatorExecutor().applyGroups(dimension, targetMask, base ->
-                    applyOperatorGroup(base, fLocalDimension, fOffsets, fOpRe, fOpIm, fOpNonZero));
+                    applyOperatorGroup(base, fLocalDimension, fOffsets, fOpRe, fOpIm, fOpNonZero,
+                            new double[fLocalDimension], new double[fLocalDimension]));
         } else {
+            // One scratch pair per call: groups run one after another on this thread.
+            double[] localRe = new double[localDimension];
+            double[] localIm = new double[localDimension];
             for (int base = 0; base < dimension; base++) {
                 if ((base & targetMask) == 0) {
-                    applyOperatorGroup(base, localDimension, offsets, opRe, opIm, opNonZero);
+                    applyOperatorGroup(base, localDimension, offsets, opRe, opIm, opNonZero, localRe, localIm);
                 }
             }
         }
@@ -401,13 +406,12 @@ public class QuantumRegister {
 
     /**
      * Applies the operator to the single amplitude group whose leader index is
-     * {@code base} (all target bits zero). Allocates its own scratch buffers, so
-     * it is safe to call concurrently for disjoint {@code base} values.
+     * {@code base} (all target bits zero). The scratch buffers are overwritten
+     * before they are read, so concurrent calls for disjoint {@code base} values
+     * are safe as long as each caller passes its own buffers.
      */
     private void applyOperatorGroup(int base, int localDimension, int[] offsets,
-            double[] opRe, double[] opIm, boolean[] opNonZero) {
-        double[] localRe = new double[localDimension];
-        double[] localIm = new double[localDimension];
+            double[] opRe, double[] opIm, boolean[] opNonZero, double[] localRe, double[] localIm) {
         for (int t = 0; t < localDimension; t++) {
             int amplitudeIndex = base | offsets[t];
             localRe[t] = this.registerState[2 * amplitudeIndex];
