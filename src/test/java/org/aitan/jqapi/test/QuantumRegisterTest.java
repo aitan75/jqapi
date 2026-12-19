@@ -4,6 +4,10 @@ import java.util.Collections;
 import java.util.Arrays;
 import org.aitan.jqapi.math.ComplexMatrix;
 import org.aitan.jqapi.math.ComplexVector;
+import org.aitan.jqapi.JQAPIConfig;
+import org.aitan.jqapi.quantum.Qubit;
+import org.aitan.jqapi.quantum.QubitSuperposition;
+import org.aitan.jqapi.quantum.QubitZero;
 import org.aitan.jqapi.quantum.QuantumRegister;
 import org.aitan.jqapi.quantum.gates.Hadamard;
 import org.aitan.jqapi.math.Complex;
@@ -79,5 +83,50 @@ public class QuantumRegisterTest {
         assertEquals(0.0, state.getEntry(1).getReal(), EPS);
         assertEquals(1.0, state.getEntry(2).getReal(), EPS);
         assertEquals(0.0, state.getEntry(3).getReal(), EPS);
+    }
+
+    @Test
+    void zeroRegisterIsExactlyBasisZeroWithZeroInputs() {
+        for (int n : new int[]{1, 3, 10}) {
+            QuantumRegister register = new QuantumRegister(n, JQAPIConfig.sequential(n));
+            ComplexVector state = register.getRegisterState();
+            assertEquals(1 << n, state.getDimension());
+            assertEquals(new Complex(1, 0), state.getEntry(0));
+            for (int i = 1; i < state.getDimension(); i++) {
+                assertEquals(Complex.ZERO, state.getEntry(i), "amplitude " + i);
+            }
+            Qubit[] input = register.getInput();
+            assertEquals(n, input.length);
+            for (Qubit qubit : input) {
+                assertInstanceOf(QubitZero.class, qubit);
+            }
+        }
+    }
+
+    @Test
+    void asymmetricComplexProductPutsQubitZeroInTheMostSignificantBit() {
+        double h = Math.sqrt(0.5);
+        Qubit q0 = new QubitSuperposition(new ComplexVector(new Complex[]{new Complex(h, 0), new Complex(0, h)}));
+        Qubit q1 = new QubitSuperposition(new ComplexVector(new Complex[]{new Complex(0.6, 0), new Complex(0.8, 0)}));
+        QuantumRegister register = new QuantumRegister(2, JQAPIConfig.sequential(2), new Qubit[]{q0, q1});
+        Complex[] expected = {new Complex(0.6 * h, 0), new Complex(0.8 * h, 0),
+            new Complex(0, 0.6 * h), new Complex(0, 0.8 * h)};
+        ComplexVector state = register.getRegisterState();
+        for (int i = 0; i < 4; i++) {
+            assertEquals(expected[i].getReal(), state.getEntry(i).getReal(), 1e-12, "re " + i);
+            assertEquals(expected[i].getImaginary(), state.getEntry(i).getImaginary(), 1e-12, "im " + i);
+        }
+        assertSame(q0, register.getInput()[0]);
+        assertSame(q1, register.getInput()[1]);
+    }
+
+    @Test
+    void fullVectorIsCopiedAndHasNoPerQubitInput() {
+        double h = Math.sqrt(0.5);
+        ComplexVector source = new ComplexVector(new Complex[]{new Complex(h, 0), new Complex(0, h)});
+        QuantumRegister register = new QuantumRegister(1, JQAPIConfig.sequential(1), source, () -> 0.5);
+        source.setEntry(0, Complex.ZERO);
+        assertEquals(h, register.getRegisterState().getEntry(0).getReal(), 0.0);
+        assertThrows(IllegalStateException.class, register::getInput);
     }
 }

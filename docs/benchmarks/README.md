@@ -62,6 +62,17 @@ It includes accumulated garbage and objects from prior workloads; pool maxima
 can occur at different times. It is neither simultaneous live peak nor process
 RSS. `stateVectorLowerBoundBytes` is exactly `16 * 2^n`, not total memory.
 
+### Allocation and default scheduling
+
+`ReviewCandidateBenchmark` adds what the two harnesses above leave out: zero-register
+construction on its own, bytes allocated by all Java threads per operation
+(`ThreadMXBean.getTotalThreadAllocatedBytes`, median), and every workload under both
+`JQAPIConfig.sequential(24)` and `JQAPIConfig.getDefault()`, whose operator calls
+use the executor from 65,536 amplitudes. Run it like the others, without
+`--baseline`. It accepts `warmup` (default 20), `repetitions` (30), `qubits` (20),
+`sampleQubits` (8) and `shots` (1,000). Its output repeats the shared CSV header
+before its own; the second header describes its rows.
+
 ## Browser protocol
 
 ```bash

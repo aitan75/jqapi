@@ -158,4 +158,32 @@ public class QuantumRegisterParallelTest {
             pool.shutdown();
         }
     }
+
+    /** Scratch ownership: simultaneous sequential calls on independent registers must not interfere. */
+    @Test
+    void simultaneousSequentialCallsOnIndependentRegistersMatchTheReference() throws Exception {
+        int n = 10;
+        QuantumRegister reference = uniformSuperposition(n);
+        for (int q = 0; q < n - 1; q++) {
+            reference.applyOperator(Constants.CONTROLLED_NOT_MATRIX, List.of(q, n - 1 - q), false);
+        }
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        try {
+            List<java.util.concurrent.Future<QuantumRegister>> runs = new java.util.ArrayList<>();
+            for (int r = 0; r < 8; r++) {
+                runs.add(pool.submit(() -> {
+                    QuantumRegister register = uniformSuperposition(n);
+                    for (int q = 0; q < n - 1; q++) {
+                        register.applyOperator(Constants.CONTROLLED_NOT_MATRIX, List.of(q, n - 1 - q), false);
+                    }
+                    return register;
+                }));
+            }
+            for (var run : runs) {
+                assertRegistersEqual(reference, run.get(), n);
+            }
+        } finally {
+            pool.shutdown();
+        }
+    }
 }

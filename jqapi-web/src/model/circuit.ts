@@ -371,8 +371,8 @@ function isGate(value: unknown, numQubits: number): boolean {
 /**
  * Structural guard for untrusted `CircuitSpec` payloads (shared-circuit URL
  * fragments and loaded JSON files). Validates shape, qubit bounds, unique and
- * disjoint indexes, per-kind arity, `2^n × 2^n` matrices, and the level/gate
- * limits, so a malformed payload is rejected before it can build a
+ * disjoint indexes, per-kind arity, `2^n × 2^n` matrices, at most one
+ * multi-qubit gate per kind in a level, and the level/gate limits, so a malformed payload is rejected before it can build a
  * `CircuitModel` or reach the WASM bridge as a trusted spec.
  */
 /** Capability check before loading; unsupported metadata must never be discarded. */
@@ -409,7 +409,14 @@ export function isCircuitSpec(value: unknown): value is CircuitSpec {
     if (!level.gates.every((gate) => isGate(gate, qubits))) return false;
     const gates = level.gates as Gate[];
     const occupied = new Set<number>();
+    // One editor column holds at most one multi-qubit gate per kind: toSpec would merge or drop the rest.
+    const multiQubitKinds = new Set<string>();
     for (const gate of gates) {
+      if (gate.targets.length + gate.controls.length > 1) {
+        const kind = gate.kind === 'MULTI_CONTROLLED' && controlledPhaseAngle(gate.matrix) !== null ? 'CONTROLLED_PHASE' : gate.kind;
+        if (multiQubitKinds.has(kind)) return false;
+        multiQubitKinds.add(kind);
+      }
       for (const q of [...gate.targets, ...gate.controls]) {
         if (occupied.has(q)) return false;
         occupied.add(q);
