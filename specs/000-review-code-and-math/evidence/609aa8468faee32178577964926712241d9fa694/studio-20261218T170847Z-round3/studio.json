@@ -1,0 +1,165 @@
+{
+  "timestamp": "2026-12-18T17:08:47.604Z",
+  "commit": "609aa8468faee32178577964926712241d9fa694",
+  "workingTree": "clean",
+  "machine": {
+    "cpu": "Apple M2",
+    "logicalCpus": 8,
+    "ramBytes": 25769803776,
+    "os": "Darwin",
+    "release": "27.3.0",
+    "arch": "arm64"
+  },
+  "node": "v24.14.1",
+  "browser": "153.0.8010.12",
+  "headless": true,
+  "warmup": 3,
+  "repetitions": 7,
+  "execution": "Actual Studio client and fresh module worker per job, served by Vite. Includes worker startup, cached module load, TeaVM, JSON parse and structured clone. Excludes React rendering. Main-thread 10 ms heartbeat counts are observations, not latency guarantees. No worker heap measurement.",
+  "payload": {
+    "rawBytes": 1309771,
+    "gzipBytes": 224465,
+    "sha256": "9cc3cccfdedd36c293d23b2be94e79750bf4cc67181af5d4508227e5a7ca92df"
+  },
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "budget": {
+    "maxQubits": 8,
+    "maxLevels": 256,
+    "maxGates": 1024,
+    "maxMatrixCells": 4096,
+    "maxInputChars": 1000000,
+    "maxResultBytes": 8388608,
+    "maxTraceAmplitudes": 65536,
+    "maxObservableTerms": 64,
+    "maxWork": 20000000,
+    "maxElapsedMs": 5000,
+    "maxShots": 10000
+  },
+  "workloads": [
+    {
+      "name": "trace-8q-9-gates",
+      "samplesMs": [
+        54.70000000298023,
+        49.8999999910593,
+        48,
+        47.20000000298023,
+        46.70000000298023,
+        45.70000000298023,
+        43.80000001192093
+      ],
+      "mainThreadTicks": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "medianMs": 47.20000000298023,
+      "minMs": 43.80000001192093,
+      "maxMs": 54.70000000298023,
+      "outputBytes": 55954
+    },
+    {
+      "name": "trace-8q-255-gates-output-boundary",
+      "samplesMs": [
+        91.79999999701977,
+        102.20000000298023,
+        93.79999999701977,
+        98.90000000596046,
+        110.8999999910593,
+        97.90000000596046,
+        100.19999998807907
+      ],
+      "mainThreadTicks": [
+        8,
+        9,
+        8,
+        8,
+        9,
+        8,
+        9
+      ],
+      "medianMs": 98.90000000596046,
+      "minMs": 91.79999999701977,
+      "maxMs": 110.8999999910593,
+      "outputBytes": 1087685
+    },
+    {
+      "name": "counts-8q-1000-shots",
+      "samplesMs": [
+        186.5,
+        186.40000000596046,
+        192,
+        187.70000000298023,
+        188.69999998807907,
+        189.80000001192093,
+        188
+      ],
+      "mainThreadTicks": [
+        18,
+        18,
+        19,
+        18,
+        18,
+        18,
+        18
+      ],
+      "medianMs": 188,
+      "minMs": 186.40000000596046,
+      "maxMs": 192,
+      "outputBytes": 599
+    },
+    {
+      "name": "counts-exact-sampled-8q-1000-shots",
+      "samplesMs": [
+        274.90000000596046,
+        271.20000000298023,
+        286.8999999910593,
+        250.5,
+        244.5,
+        243.40000000596046,
+        253.20000000298023
+      ],
+      "mainThreadTicks": [
+        27,
+        26,
+        28,
+        24,
+        24,
+        24,
+        25
+      ],
+      "medianMs": 253.20000000298023,
+      "minMs": 243.40000000596046,
+      "maxMs": 286.8999999910593,
+      "outputBytes": 832
+    },
+    {
+      "name": "counts-8q-near-work-budget",
+      "samplesMs": [
+        894.2000000029802,
+        864.5,
+        795.5,
+        783.9000000059605,
+        1143.3999999910593,
+        960,
+        929.7000000029802
+      ],
+      "mainThreadTicks": [
+        89,
+        86,
+        79,
+        78,
+        114,
+        95,
+        92
+      ],
+      "medianMs": 894.2000000029802,
+      "minMs": 783.9000000059605,
+      "maxMs": 1143.3999999910593,
+      "outputBytes": 853
+    }
+  ]
+}

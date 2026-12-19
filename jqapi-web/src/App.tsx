@@ -127,6 +127,7 @@ export default function App() {
   const stopWork = () => {
     traceJob.current?.cancel();
     countsJob.current?.cancel();
+    countsJob.current = null;
     transferJob.current?.cancel();
     transferRevision.current++;
     setIsRunning(false);
@@ -230,8 +231,9 @@ export default function App() {
     transferJob.current?.cancel();
   }, []);
 
+  // Reseeding replaces only the trajectory: the trace effect's cleanup cancels its job, while
+  // counts (seed-independent) and transfers keep running.
   const rerun = () => {
-    stopWork();
     revision.current++;
     setPending(true);
     setSeed((previous) => (previous + 0x6d2b79f5) | 0);
@@ -288,7 +290,6 @@ export default function App() {
   };
   const onRun = async () => {
     if (isRunning) return;
-    const requestId = revision.current;
     setError(null);
     setSampled(null);
     setObservableOutcome(null);
@@ -296,7 +297,8 @@ export default function App() {
     const job = startJob({ kind: 'counts', spec: modelRef.current.toSpec(), shots, observable: validObservable });
     countsJob.current = job;
     const result = await job.result;
-    if (requestId !== revision.current || countsJob.current !== job) return;
+    // stopWork clears countsJob, so an edit, import or cancel drops this reply.
+    if (countsJob.current !== job) return;
     setIsRunning(false);
     if (!result.ok) { setError(text.errors[result.error.code]); return; }
     setSampled(result.sample);

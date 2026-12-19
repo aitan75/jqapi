@@ -1,0 +1,18 @@
+# Final verification at 61e0e7df0142475798a119653cfcb48648bc5e49 (local, macOS arm64, JDK 25.0.3, Node v24.14.1)
+## core: mvn -B clean install (verify + JaCoCo check)
+[INFO] Tests run: 547, Failures: 0, Errors: 0, Skipped: 0
+[INFO] All coverage checks have been met.
+[INFO] BUILD SUCCESS
+## bridge: mvn -f jqapi-wasm/pom.xml -B clean package
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, -- in org.aitan.jqapi.wasm.test.BridgeExpectationTest
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, -- in org.aitan.jqapi.wasm.test.BridgeCrossCheckTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, -- in org.aitan.jqapi.wasm.test.BridgeBudgetQasmTest
+[INFO] Tests run: 31, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+cmp target/js/jqapi.js jqapi-web/src/wasm/jqapi.js: identical
+## studio
+lint: exit 0, 3 warnings (react refs x2, set-state-in-effect x1; pre-existing)
+ Test Files  10 passed (10)
+      Tests  77 passed (77)
+build: exit 0
+  29 passed (19.0s)

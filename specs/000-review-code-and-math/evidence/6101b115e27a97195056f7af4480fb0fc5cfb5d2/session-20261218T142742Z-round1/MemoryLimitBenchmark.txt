@@ -1,0 +1,17 @@
+timestamp=2026-12-18T14:28:05.441041Z
+commit=6101b115e27a97195056f7af4480fb0fc5cfb5d2
+workingTree=clean
+machine=Apple M2/8/25769803776
+os=Mac OS X 27.3 aarch64
+jvm=Java HotSpot(TM) 64-Bit Server VM 25.0.3+9-LTS-195
+jvmArgs=[-Xms256m, -Xmx1g, -Dbenchmark.commit=6101b115e27a97195056f7af4480fb0fc5cfb5d2, -Dbenchmark.tree=clean, -Dbenchmark.machine=Apple M2/8/25769803776]
+processors=8
+maxHeapBytes=1073741824
+warmup=3, repetitions=7, execution=sequential
+memoryMetric=sum of heap-pool peak used bytes since reset; not simultaneous live peak or RSS
+workload,qubits,minMs,medianMs,maxMs,heapPoolPeakSumBytes,stateVectorLowerBoundBytes,samplesMs
+configuredLimits=maxQubits:24/maxSearchQubits:12; requestedSearchLimit=12
+samplingSeed=112; groverRandom=production SecureRandom (retry timing may vary); shots=1000
+H-all-X-H-all-including-construction,20,130.529542,137.144708,157.878334,111980832,16777216,"[140.972833, 137.144708, 133.6615, 143.516875, 130.529542, 132.142583, 157.878334]"
+grover-excluding-list-construction,12,0.902250,0.947708,1.199208,74232096,65536,"[0.937459, 1.178791, 1.199208, 0.934959, 0.947708, 0.90225, 0.977333]"
+sample-H-all-shots-1000,8,10.163375,11.470833,12.514875,188819584,4096,"[11.3795, 11.470833, 12.514875, 12.222, 10.401666, 11.640083, 10.163375]"

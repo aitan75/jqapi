@@ -106,9 +106,9 @@ The repository has no Javadoc build, so check the documentation of touched membe
 ```bash
 evidence="${EVIDENCE:-$PWD/specs/000-review-code-and-math/evidence}/$(git rev-parse HEAD)"
 mkdir -p "$evidence"
-javadoc -quiet -Xdoclint:all -d "$(mktemp -d)" -sourcepath src/main/java -subpackages org.aitan.jqapi > "$evidence/javadoc.txt" 2>&1
+javadoc -quiet -Xmaxwarns 100000 -Xdoclint:all -d "$(mktemp -d)" -sourcepath src/main/java -subpackages org.aitan.jqapi > "$evidence/javadoc.txt" 2>&1
 ```
 
-The command must exit with 0. Members a change adds or modifies must not appear among the warnings. At planning the baseline reports 100 warnings; those elsewhere are residual debt.
+The command must exit with 0. Members a change adds or modifies must not appear among the warnings. Without `-Xmaxwarns`, `javadoc` stops at 100 warnings; the baseline reports 361. Those elsewhere are residual debt.
 
 Link comparison outputs and correctness results to the finding. Record any new CodeQL, Gitleaks or OSV findings and their dispositions, plus applicable conditional or advisory checks. Report skipped and unexecuted checks explicitly. Close with the measured effects, what was retained, and remaining candidates in priority order. [Constitution and repository checks](../../.specify/memory/constitution.md)

@@ -1,6 +1,6 @@
 # Feature Specification — Review code quality and optimize the mathematical core
 
-**Created** 2026-12-17 · **Status** Draft · **Feature branch** `feature/000-review-code-and-math`
+**Created** 2026-12-17 · **Status** Implemented ([PR #167](https://github.com/aitan75/jqapi/pull/167), [review](review.md)) · **Feature branch** `feature/000-review-code-and-math`
 
 **Source** Maintainer request. Review the existing frontend and Java code for maintainability and optimize the mathematical core.
 The public Java API on the JVM is the primary consumer of the mathematical core. Studio gives
