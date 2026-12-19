@@ -1,0 +1,23 @@
+# Review data model
+
+The implementation review is a Markdown record keyed by public signature and finding. Raw measurements can be linked from it. These records describe engineering evidence and require no changes to the library's classes or CircuitSpec.
+
+| Record | Fields | Relationships and validation |
+| --- | --- | --- |
+| Inventory entry | Review area, member signatures with declaring type and parameter types, revision, owner, internal paths and dispatch conditions, callers/runtime, correctness reference, review outcome and reason | Every public mathematical signature belongs to one primary entry. Group only shared implementations. Link related groups and retain distinct validation, copying, execution or result behavior per overload. An entry may have zero or more findings. |
+| Correctness reference | Public invocation, input or fixture path, expected result or rejection, comparison rule and tolerance, applicable test | Every group needs a reference. Record phase, operand order, dimension, seed or statistical bound where relevant. Include an independent check for every retained numerical change. |
+| Finding | ID, entry or Studio journey, source location, callers, observed behavior, concrete impact, evidence, priority and rationale, disposition | Include Java/bridge/Studio maintainability findings even when there is no numerical signature to optimize. Relate a shared issue to each affected area. Priority reflects measured reach/cost and correctness risk. Mark unknown cost explicitly. |
+| Workload | Consumer entry point, fixture/parameters and size, execution mode, setup included or excluded, metric and units | State why this consumer reaches the code. A diagnostic loop may accompany the consumer. Use the same workload definition for both sides of a comparison. |
+| Comparison | Finding and workload, baseline and candidate revisions, patch identity for local changes, harness identity, runtime/tool versions, machine, heap/flags, warmup/repetitions, random policy, raw samples per process, min/median/max, effect, uncertainty, linked correctness check | Pair measurements within one runtime. Record regressions and what the metric measures. For a shared browser-reachable path, link the JVM and Studio comparisons and the supported Studio journey. Record a skipped or failed measurement as such. |
+| Verification | Revision, command or CI job, affected boundary, default configuration, expected and observed outcome, status, evidence location | Link the pre-change characterization or intended failing regression to the corresponding post-change result. Record new security findings and their resolution or evidence-backed disposition. |
+| Disposition | Decision, rationale, supporting checks/comparisons, resulting owner or revision, remaining limitation and priority where relevant | **Changed** needs passing scientific/behavior checks and, for performance, a reproducible gain. **Retained** needs a reason, including rejected or inconclusive candidates. **Deferred** needs the missing evidence or prerequisite and a priority. |
+
+## From inventory to decision
+
+1. Reconcile all in-scope signatures at the baseline revision. Review distinct internal paths, including those reachable only by the JVM or by a direct bridge caller. Record exclusions from the public-surface list with a reason.
+2. Link a reference to every entry. Record a reason to retain a sound path or open a finding and prioritize it. Record every reviewed layer and all four numerical areas even when no finding warrants a change.
+3. For selected findings, characterize the public path and default controls. Capture baseline measurements before selecting an optimization. A maintenance change instead needs concrete before/after responsibilities at its call sites.
+4. Verify each candidate, then decide its disposition. Scientific failure, weakened safeguards or an inconclusive timing comparison cannot support a retained performance change. Link negative results as evidence.
+5. Close the review when the signature reconciliation has no unexplained omissions, every entry and finding has a disposition, and the final record lists delivered effects and remaining priorities.
+
+For example, the zero-register and full-vector constructors can link to the same sampling workload family. They need separate initialization paths and references. In the zero-state case the expected first amplitude is one. In the full-vector case the supplied complex amplitudes must be copied in MSB order, and requesting per-qubit inputs raises an exception. Reporting only the gate time would leave both constructor claims unmeasured.

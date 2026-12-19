@@ -66,6 +66,21 @@ class CircuitSpecRoundTripV2Test {
     }
 
     @Test
+    void measurementAndResetRejectOperandsTheyWouldSilentlyDrop() {
+        var theta = java.util.Map.of("theta", 1.0);
+        var cell = List.of(List.of(new org.aitan.jqapi.visualization.spec.ComplexCell(1, 0)));
+        for (GateKind kind : List.of(GateKind.MEASUREMENT, GateKind.RESET)) {
+            assertThrows(IllegalArgumentException.class, () -> new GateSpec(kind, List.of(0), List.of(1), java.util.Map.of(), null), kind + " controls");
+            assertThrows(IllegalArgumentException.class, () -> new GateSpec(kind, List.of(0), List.of(), theta, null), kind + " params");
+            assertThrows(IllegalArgumentException.class, () -> new GateSpec(kind, List.of(0), List.of(), java.util.Map.of(), cell), kind + " matrix");
+            assertThrows(IllegalArgumentException.class, () -> GateSpec.of(kind), kind + " without targets");
+            assertEquals(List.of(0, 1), GateSpec.of(kind, 0, 1).targets());
+        }
+        assertThrows(IllegalArgumentException.class, () -> CircuitSpecJson.fromJson(
+                "{\"version\":1,\"numQubits\":2,\"levels\":[{\"gates\":[{\"kind\":\"MEASUREMENT\",\"targets\":[0],\"controls\":[1],\"params\":{}}]}]}"));
+    }
+
+    @Test
     void sameLevelClassicalDependenciesRejectBeforeConversion() {
         GateSpec measure = GateSpec.of(GateKind.MEASUREMENT, 0).withClassical(0, null);
         GateSpec conditional = GateSpec.of(GateKind.X, 1).withClassical(null, new Condition(0, 1));

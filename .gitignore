@@ -9,7 +9,11 @@ AGENTS.md
 CLAUDE.md
 GEMINI.md
 COPILOT.md
-.agents/
+.agents/*
+!.agents/skills/
+.agents/skills/*
+# Spec Kit commands are shared so every checkout and worktree can run them.
+!.agents/skills/speckit-*/
 .claude/
 .codex/
 .aider*

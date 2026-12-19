@@ -34,6 +34,17 @@ the published release notes and source archives.
   extremely large finite angles.
 - OpenQASM interop bitstring conversion is tested, and CI validates exported
   programs with an external OpenQASM parser.
+- Studio: "Re-run trajectory" no longer silently cancels a Run or a QASM import
+  that is still in progress; it reseeds only the live trajectory.
+- Studio rejects a JSON file or shared link whose level holds two multi-qubit
+  gates of the same kind (for example two parallel CNOTs) with an invalid-circuit
+  error. It used to show every gate but simulate and save only the first.
+  Move each extra gate of that kind to its own level to load such a file.
+- `GateSpec` rejects a `MEASUREMENT` or `RESET` with no target or with controls,
+  parameters or a matrix, which execution silently ignored; the bridge returns
+  `INVALID_CIRCUIT_SPEC` for such a circuit instead of measuring unconditionally.
+  To keep the behaviour that actually ran, remove those operands; delete a
+  measurement or reset with no target, which did nothing.
 
 ### Changed
 
@@ -43,6 +54,12 @@ the published release notes and source archives.
   matrices (#113).
 - Corrected the documented TeaVM requirement to JDK 25 exactly and refreshed the
   README with a studio overview and shots demo.
+- Sequential gate application reuses one scratch buffer per call instead of
+  allocating one per amplitude group, and zero-state registers are written
+  directly instead of through repeated tensor products. Far less garbage on the
+  JVM, a 20-qubit register is created about 150 times faster, and Studio
+  counting jobs finish about 30 to 40 percent faster in Chromium. Results are
+  unchanged.
 
 ## 1.1.1 - 2026-09-24
 
@@ -73,8 +90,10 @@ the published release notes and source archives.
 ### Changed
 
 - The core and TeaVM bridge now require Java 25; the bridge uses TeaVM 0.15.
-- Updated locked frontend dependencies, including React 19.3, Vite 8.3,
+- Updated locked frontend dependencies, including React 19.3, Vite 8.4,
   and oxlint 1.85; TypeScript 6.0 and Vitest 4.1 remain in use.
+  Vite 8.4.4, Vitest 4.1.12 and source-map-js 1.3.0 resolve published
+  advisories against the previously locked development tooling.
 - Reduced allocations in circuit rendering and CircuitSpec JSON serialization.
 - Documented the unavoidable inline-style requirement of the editor's CSP
   (`style-src 'unsafe-inline'`) and the retained shared `SecureRandom` for

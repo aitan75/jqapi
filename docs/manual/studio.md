@@ -40,6 +40,15 @@ base matrices even though the canvas could not represent them faithfully and
 could reinterpret them as controlled X. Such imports now fail while preserving
 the current circuit. Use the Java API for other controlled matrices.
 
+A level may also hold at most one multi-qubit gate of each kind, because one
+editor column draws a single control/target pair per kind. A JSON file or
+shared link with, for example, two CNOTs in the same level is rejected with an
+invalid-circuit error and the current circuit is kept; earlier versions showed
+both gates but simulated and saved only the first. Studio never writes such a
+level. To load such a file, move each extra gate of that kind to its own level
+directly after it. Gates in one level act on disjoint qubits, so this keeps the
+circuit's meaning.
+
 Open **Capabilities and resource limits** for the policy. Eight qubits bound full
 amplitude/probability views and histograms to 256 states; traces have a separate
 total-amplitude limit. Raising capacity requires new browser measurements and

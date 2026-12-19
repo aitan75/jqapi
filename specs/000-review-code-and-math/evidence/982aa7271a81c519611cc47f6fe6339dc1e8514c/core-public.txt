@@ -1,0 +1,797 @@
+Compiled from "Algorithm.java"
+public class org.aitan.jqapi.Algorithm {
+  public org.aitan.jqapi.Algorithm();
+  public static int randomBit();
+  public static <T> T search(java.util.List<T>, java.util.function.Function<T, java.lang.Boolean>) throws org.aitan.jqapi.exceptions.JQApiException;
+  public static <T> T search(java.util.List<T>, java.util.function.Function<T, java.lang.Boolean>, org.aitan.jqapi.JQAPIConfig) throws org.aitan.jqapi.exceptions.JQApiException;
+}
+Compiled from "JQAPIConfig.java"
+final class org.aitan.jqapi.JQAPIConfig$Default {
+}
+Compiled from "JQAPIConfig.java"
+public final class org.aitan.jqapi.JQAPIConfig {
+  public static final java.lang.String MAX_QUBITS_PROPERTY;
+  public static final java.lang.String MAX_SEARCH_QUBITS_PROPERTY;
+  public static final java.lang.String PARALLEL_ENABLED_PROPERTY;
+  public static final java.lang.String PARALLEL_THRESHOLD_PROPERTY;
+  public static final int DEFAULT_MAX_QUBITS;
+  public static final int DEFAULT_MAX_SEARCH_QUBITS;
+  public static final boolean DEFAULT_PARALLEL_ENABLED;
+  public static final int DEFAULT_PARALLEL_THRESHOLD;
+  public static final int ABSOLUTE_MAX_QUBITS;
+  public static org.aitan.jqapi.JQAPIConfig of(int, int);
+  public static org.aitan.jqapi.JQAPIConfig getDefault();
+  public static org.aitan.jqapi.JQAPIConfig sequential(int);
+  public int maxQubits();
+  public int maxSearchQubits();
+  public boolean parallelEnabled();
+  public int parallelThreshold();
+  public org.aitan.jqapi.quantum.OperatorExecutor operatorExecutor();
+  public java.util.concurrent.ForkJoinPool parallelExecutor();
+  public org.aitan.jqapi.JQAPIConfig withParallel(boolean, int);
+  public org.aitan.jqapi.JQAPIConfig withExecutor(java.util.concurrent.ForkJoinPool);
+}
+Compiled from "JQApiException.java"
+public class org.aitan.jqapi.exceptions.JQApiException extends java.lang.Exception {
+  public org.aitan.jqapi.exceptions.JQApiException(java.lang.String);
+}
+Compiled from "JQApiLimitException.java"
+public class org.aitan.jqapi.exceptions.JQApiLimitException extends java.lang.IllegalArgumentException {
+  public org.aitan.jqapi.exceptions.JQApiLimitException(java.lang.String);
+}
+Compiled from "UnsupportedSpecVersionException.java"
+public final class org.aitan.jqapi.exceptions.UnsupportedSpecVersionException extends java.lang.IllegalArgumentException {
+  public org.aitan.jqapi.exceptions.UnsupportedSpecVersionException(int);
+}
+Compiled from "Complex.java"
+public final class org.aitan.jqapi.math.Complex {
+  public static final org.aitan.jqapi.math.Complex ZERO;
+  public static final org.aitan.jqapi.math.Complex ONE;
+  public static final org.aitan.jqapi.math.Complex I;
+  public org.aitan.jqapi.math.Complex(double, double);
+  public double getReal();
+  public double getImaginary();
+  public org.aitan.jqapi.math.Complex add(org.aitan.jqapi.math.Complex);
+  public org.aitan.jqapi.math.Complex add(double);
+  public org.aitan.jqapi.math.Complex subtract(org.aitan.jqapi.math.Complex);
+  public org.aitan.jqapi.math.Complex multiply(org.aitan.jqapi.math.Complex);
+  public org.aitan.jqapi.math.Complex multiply(double);
+  public static org.aitan.jqapi.math.Complex expI(double);
+  public double abs();
+  public org.aitan.jqapi.math.Complex sqrt();
+  public org.aitan.jqapi.math.Complex sqrt1z();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public org.aitan.jqapi.math.Complex conjugate();
+  public java.lang.String toString();
+}
+Compiled from "ComplexMatrix.java"
+public class org.aitan.jqapi.math.ComplexMatrix {
+  public static org.aitan.jqapi.math.ComplexMatrix createIdentityMatrix(int);
+  public static org.aitan.jqapi.math.ComplexMatrix createMatrixWithData(org.aitan.jqapi.math.Complex[][]);
+  public static org.aitan.jqapi.math.ComplexMatrix createGateMatrix(org.aitan.jqapi.quantum.gates.Gate);
+  public static org.aitan.jqapi.math.ComplexMatrix kroneckerProduct(java.util.List<org.aitan.jqapi.math.ComplexMatrix>);
+  public static org.aitan.jqapi.math.ComplexMatrix multiControlledMatrix(org.aitan.jqapi.math.ComplexMatrix, int);
+  public org.aitan.jqapi.math.Complex getEntry(int, int);
+  public int getRowDimension();
+  public int getColumnDimension();
+  public org.aitan.jqapi.math.Complex[][] getData();
+  public org.aitan.jqapi.math.ComplexVector operate(org.aitan.jqapi.math.ComplexVector);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+}
+Compiled from "ComplexVector.java"
+public class org.aitan.jqapi.math.ComplexVector {
+  public org.aitan.jqapi.math.ComplexVector(int);
+  public org.aitan.jqapi.math.ComplexVector(org.aitan.jqapi.math.Complex[]);
+  public org.aitan.jqapi.math.Complex getEntry(int);
+  public void setEntry(int, org.aitan.jqapi.math.Complex);
+  public int getDimension();
+  public org.aitan.jqapi.math.Complex[] getData();
+  public org.aitan.jqapi.math.ComplexMatrix outerProduct(org.aitan.jqapi.math.ComplexVector);
+  public org.aitan.jqapi.math.Complex dotProduct(org.aitan.jqapi.math.ComplexVector);
+  public org.aitan.jqapi.math.Complex innerProduct(org.aitan.jqapi.math.ComplexVector);
+  public org.aitan.jqapi.math.ComplexVector tensorProduct(org.aitan.jqapi.math.ComplexVector);
+  public static org.aitan.jqapi.math.ComplexVector[] factorize(org.aitan.jqapi.math.ComplexVector);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+}
+Compiled from "Expectation.java"
+public final class org.aitan.jqapi.observable.Expectation {
+  public static final long DEFAULT_MAX_WORK;
+  public static org.aitan.jqapi.math.Complex overlap(org.aitan.jqapi.math.ComplexVector, org.aitan.jqapi.math.ComplexVector);
+  public static double fidelity(org.aitan.jqapi.math.ComplexVector, org.aitan.jqapi.math.ComplexVector);
+  public static double of(org.aitan.jqapi.math.ComplexVector, org.aitan.jqapi.observable.PauliString);
+  public static double of(org.aitan.jqapi.math.ComplexVector, org.aitan.jqapi.observable.PauliSum);
+  public static double of(org.aitan.jqapi.math.ComplexVector, org.aitan.jqapi.observable.PauliSum, long);
+  public static void requireWithinBudget(org.aitan.jqapi.observable.PauliSum, long);
+}
+Compiled from "Pauli.java"
+public final class org.aitan.jqapi.observable.Pauli extends java.lang.Enum<org.aitan.jqapi.observable.Pauli> {
+  public static final org.aitan.jqapi.observable.Pauli I;
+  public static final org.aitan.jqapi.observable.Pauli X;
+  public static final org.aitan.jqapi.observable.Pauli Y;
+  public static final org.aitan.jqapi.observable.Pauli Z;
+  public static org.aitan.jqapi.observable.Pauli[] values();
+  public static org.aitan.jqapi.observable.Pauli valueOf(java.lang.String);
+}
+Compiled from "PauliString.java"
+public final class org.aitan.jqapi.observable.PauliString extends java.lang.Record {
+  public org.aitan.jqapi.observable.PauliString(int, int, int);
+  public static org.aitan.jqapi.observable.PauliString fromLabel(java.lang.String);
+  public static org.aitan.jqapi.observable.PauliString of(int, java.util.Map<java.lang.Integer, org.aitan.jqapi.observable.Pauli>);
+  public org.aitan.jqapi.observable.Pauli get(int);
+  public int yCount();
+  public java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int numQubits();
+  public int xMask();
+  public int zMask();
+}
+Compiled from "PauliSum.java"
+public final class org.aitan.jqapi.observable.PauliSum$Term extends java.lang.Record {
+  public org.aitan.jqapi.observable.PauliSum$Term(double, org.aitan.jqapi.observable.PauliString);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public double coeff();
+  public org.aitan.jqapi.observable.PauliString pauli();
+}
+Compiled from "PauliSum.java"
+public final class org.aitan.jqapi.observable.PauliSum extends java.lang.Record {
+  public org.aitan.jqapi.observable.PauliSum(java.util.List<org.aitan.jqapi.observable.PauliSum$Term>);
+  public static org.aitan.jqapi.observable.PauliSum of(java.util.List<org.aitan.jqapi.observable.PauliSum$Term>);
+  public static org.aitan.jqapi.observable.PauliSum of(org.aitan.jqapi.observable.PauliSum$Term...);
+  public int numQubits();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<org.aitan.jqapi.observable.PauliSum$Term> terms();
+}
+Compiled from "PauliSumJson.java"
+public final class org.aitan.jqapi.observable.PauliSumJson {
+  public static final int MAX_TERMS;
+  public static final int MAX_JSON_LENGTH;
+  public static java.lang.String toJson(org.aitan.jqapi.observable.PauliSum);
+  public static org.aitan.jqapi.observable.PauliSum fromJson(java.lang.String, org.aitan.jqapi.JQAPIConfig);
+}
+Compiled from "Circuit.java"
+public class org.aitan.jqapi.quantum.Circuit {
+  public org.aitan.jqapi.quantum.Circuit(int);
+  public org.aitan.jqapi.quantum.Circuit(int, org.aitan.jqapi.JQAPIConfig);
+  public org.aitan.jqapi.quantum.Circuit(int, int);
+  public org.aitan.jqapi.quantum.Circuit(int, int, org.aitan.jqapi.JQAPIConfig);
+  public int getNumClassicalBits();
+  public void validateClassicalOperations();
+  public int getInputSize();
+  public org.aitan.jqapi.JQAPIConfig getConfig();
+  public void setInputSize(int);
+  public java.util.List<org.aitan.jqapi.quantum.CircuitLevel> getLevels();
+  public void addLevel(org.aitan.jqapi.quantum.CircuitLevel...);
+}
+Compiled from "CircuitLevel.java"
+public class org.aitan.jqapi.quantum.CircuitLevel {
+  public org.aitan.jqapi.quantum.CircuitLevel();
+  public void addGate(org.aitan.jqapi.quantum.gates.Gate);
+  public java.util.List<org.aitan.jqapi.quantum.gates.Gate> getGates();
+  public void setGates(java.util.List<org.aitan.jqapi.quantum.gates.Gate>);
+}
+Compiled from "OperatorExecutor.java"
+public interface org.aitan.jqapi.quantum.OperatorExecutor {
+  public abstract void applyGroups(int, int, java.util.function.IntConsumer);
+}
+Compiled from "ParallelOperatorExecutor.java"
+public final class org.aitan.jqapi.quantum.ParallelOperatorExecutor implements org.aitan.jqapi.quantum.OperatorExecutor {
+  public org.aitan.jqapi.quantum.ParallelOperatorExecutor(java.util.concurrent.ForkJoinPool);
+  public java.util.concurrent.ForkJoinPool pool();
+  public void applyGroups(int, int, java.util.function.IntConsumer);
+}
+Compiled from "ParametricCircuit.java"
+public final class org.aitan.jqapi.quantum.ParametricCircuit$ParametricGate {
+  public org.aitan.jqapi.quantum.ParametricCircuit$ParametricGate(java.lang.String, int[], java.lang.String...);
+  public java.lang.String kind();
+  public int[] indexes();
+  public java.lang.String[] params();
+}
+Compiled from "ParametricCircuit.java"
+public final class org.aitan.jqapi.quantum.ParametricCircuit {
+  public org.aitan.jqapi.quantum.ParametricCircuit(int, org.aitan.jqapi.JQAPIConfig, java.util.List<org.aitan.jqapi.quantum.ParametricCircuit$ParametricGate>);
+  public org.aitan.jqapi.quantum.Circuit bind(java.util.Map<java.lang.String, java.lang.Double>);
+  public org.aitan.jqapi.visualization.spec.CircuitSpec bindToSpec(java.util.Map<java.lang.String, java.lang.Double>);
+}
+Compiled from "Qft.java"
+public final class org.aitan.jqapi.quantum.Qft {
+  public static org.aitan.jqapi.quantum.Circuit forward(int);
+  public static org.aitan.jqapi.quantum.Circuit inverse(int);
+  public static void appendForward(org.aitan.jqapi.quantum.Circuit, int...);
+  public static void appendInverse(org.aitan.jqapi.quantum.Circuit, int...);
+}
+Compiled from "QuantumRegister.java"
+public class org.aitan.jqapi.quantum.QuantumRegister {
+  public org.aitan.jqapi.quantum.QuantumRegister(int);
+  public org.aitan.jqapi.quantum.QuantumRegister(int, org.aitan.jqapi.quantum.Qubit[]);
+  public org.aitan.jqapi.quantum.QuantumRegister(int, double...);
+  public org.aitan.jqapi.quantum.QuantumRegister(int, org.aitan.jqapi.JQAPIConfig);
+  public org.aitan.jqapi.quantum.QuantumRegister(int, org.aitan.jqapi.JQAPIConfig, org.aitan.jqapi.quantum.Qubit[]);
+  public org.aitan.jqapi.quantum.QuantumRegister(int, org.aitan.jqapi.JQAPIConfig, double...);
+  public static org.aitan.jqapi.quantum.QuantumRegister forSimulation(int, org.aitan.jqapi.JQAPIConfig);
+  public static org.aitan.jqapi.quantum.QuantumRegister forSimulation(int, org.aitan.jqapi.JQAPIConfig, org.aitan.jqapi.quantum.Qubit[]);
+  public static org.aitan.jqapi.quantum.QuantumRegister forSimulation(int, org.aitan.jqapi.JQAPIConfig, double...);
+  public org.aitan.jqapi.quantum.QuantumRegister(int, org.aitan.jqapi.JQAPIConfig, java.util.function.DoubleSupplier);
+  public org.aitan.jqapi.quantum.QuantumRegister(int, org.aitan.jqapi.JQAPIConfig, org.aitan.jqapi.math.ComplexVector, java.util.function.DoubleSupplier);
+  public int getSize();
+  public org.aitan.jqapi.math.ComplexVector getRegisterState();
+  public org.aitan.jqapi.quantum.Qubit[] getQubitRegisterState();
+  public void setRegisterState(org.aitan.jqapi.math.ComplexVector);
+  public void applyOperator(org.aitan.jqapi.math.ComplexMatrix, java.util.List<java.lang.Integer>);
+  public void applyOperator(org.aitan.jqapi.math.ComplexMatrix, java.util.List<java.lang.Integer>, boolean);
+  public void applyPhaseOracle(boolean[]);
+  public void applyGroverDiffusion();
+  public void measure();
+  public void measureQubitAtIndexes(java.util.List<java.lang.Integer>);
+  public void reset(int);
+  public void resetQubitAtIndexes(java.util.List<java.lang.Integer>);
+  public org.aitan.jqapi.quantum.Qubit[] getInput();
+  public org.aitan.jqapi.quantum.Qubit[] getResult();
+}
+Compiled from "Qubit.java"
+public abstract class org.aitan.jqapi.quantum.Qubit {
+  public abstract double zeroProbability();
+  public abstract double oneProbability();
+  public java.lang.String toString();
+  public org.aitan.jqapi.math.ComplexVector getValue();
+  public int hashCode();
+  public boolean equals(java.lang.Object);
+}
+Compiled from "QubitOne.java"
+public class org.aitan.jqapi.quantum.QubitOne extends org.aitan.jqapi.quantum.Qubit {
+  public org.aitan.jqapi.quantum.QubitOne();
+  public double zeroProbability();
+  public double oneProbability();
+}
+Compiled from "QubitSuperposition.java"
+public class org.aitan.jqapi.quantum.QubitSuperposition extends org.aitan.jqapi.quantum.Qubit {
+  public org.aitan.jqapi.quantum.QubitSuperposition(double);
+  public org.aitan.jqapi.quantum.QubitSuperposition(org.aitan.jqapi.math.Complex);
+  public org.aitan.jqapi.quantum.QubitSuperposition(org.aitan.jqapi.math.ComplexVector);
+  public double zeroProbability();
+  public double oneProbability();
+}
+Compiled from "QubitZero.java"
+public class org.aitan.jqapi.quantum.QubitZero extends org.aitan.jqapi.quantum.Qubit {
+  public org.aitan.jqapi.quantum.QubitZero();
+  public double zeroProbability();
+  public double oneProbability();
+}
+Compiled from "SequentialOperatorExecutor.java"
+public final class org.aitan.jqapi.quantum.SequentialOperatorExecutor implements org.aitan.jqapi.quantum.OperatorExecutor {
+  public org.aitan.jqapi.quantum.SequentialOperatorExecutor();
+  public void applyGroups(int, int, java.util.function.IntConsumer);
+}
+Compiled from "TrotterEvolution.java"
+class org.aitan.jqapi.quantum.TrotterEvolution$1 {
+}
+Compiled from "TrotterEvolution.java"
+public final class org.aitan.jqapi.quantum.TrotterEvolution {
+  public static org.aitan.jqapi.quantum.UnitaryOperation pauliExponential(org.aitan.jqapi.observable.PauliString, double);
+  public static org.aitan.jqapi.quantum.UnitaryOperation firstOrder(org.aitan.jqapi.observable.PauliSum, double, int);
+  public static org.aitan.jqapi.quantum.UnitaryOperation firstOrder(org.aitan.jqapi.observable.PauliSum, double, int, long);
+  public static org.aitan.jqapi.quantum.UnitaryOperation secondOrder(org.aitan.jqapi.observable.PauliSum, double, int);
+  public static org.aitan.jqapi.quantum.UnitaryOperation secondOrder(org.aitan.jqapi.observable.PauliSum, double, int, long);
+}
+Compiled from "UnitaryOperation.java"
+final class org.aitan.jqapi.quantum.UnitaryOperation$Step extends java.lang.Record {
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public org.aitan.jqapi.math.ComplexMatrix u();
+  public int controls();
+  public int[] qubits();
+}
+Compiled from "UnitaryOperation.java"
+public final class org.aitan.jqapi.quantum.UnitaryOperation {
+  public static final int MAX_DENSE_QUBITS;
+  public static final long DEFAULT_MAX_STEPS;
+  public static org.aitan.jqapi.quantum.UnitaryOperation of(int, org.aitan.jqapi.quantum.gates.Gate...);
+  public static org.aitan.jqapi.quantum.UnitaryOperation fromCircuit(org.aitan.jqapi.quantum.Circuit);
+  public static org.aitan.jqapi.quantum.UnitaryOperation permutation(int...);
+  public int getQubitCount();
+  public int getStepCount();
+  public org.aitan.jqapi.quantum.UnitaryOperation then(org.aitan.jqapi.quantum.UnitaryOperation);
+  public org.aitan.jqapi.quantum.UnitaryOperation adjoint();
+  public org.aitan.jqapi.quantum.UnitaryOperation power(int);
+  public org.aitan.jqapi.quantum.UnitaryOperation power(int, long);
+  public org.aitan.jqapi.quantum.UnitaryOperation controlled();
+  public org.aitan.jqapi.quantum.UnitaryOperation controlledPower(int);
+  public org.aitan.jqapi.quantum.UnitaryOperation on(int, int...);
+  public void appendTo(org.aitan.jqapi.quantum.Circuit, int...);
+  public void appendTo(org.aitan.jqapi.quantum.Circuit);
+}
+Compiled from "ClassicalRecord.java"
+public final class org.aitan.jqapi.quantum.classical.ClassicalRecord extends java.lang.Record {
+  public org.aitan.jqapi.quantum.classical.ClassicalRecord(int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int bit();
+}
+Compiled from "Condition.java"
+public final class org.aitan.jqapi.quantum.classical.Condition extends java.lang.Record {
+  public org.aitan.jqapi.quantum.classical.Condition(int, int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int bitIndex();
+  public int expected();
+}
+Compiled from "ConditionPredicate.java"
+public final class org.aitan.jqapi.quantum.classical.ConditionPredicate {
+  public org.aitan.jqapi.quantum.classical.ConditionPredicate(org.aitan.jqapi.quantum.classical.Condition);
+  public boolean matches(java.util.List<org.aitan.jqapi.quantum.classical.ClassicalRecord>);
+}
+Compiled from "ConditionalGate.java"
+public final class org.aitan.jqapi.quantum.gates.ConditionalGate extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.ConditionalGate(org.aitan.jqapi.quantum.gates.Gate, org.aitan.jqapi.quantum.classical.Condition);
+  public org.aitan.jqapi.quantum.gates.Gate gate();
+  public org.aitan.jqapi.quantum.classical.Condition condition();
+}
+Compiled from "ControlledNot.java"
+public class org.aitan.jqapi.quantum.gates.ControlledNot extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.ControlledNot(java.lang.Integer, java.lang.Integer);
+}
+Compiled from "ControlledSwap.java"
+public class org.aitan.jqapi.quantum.gates.ControlledSwap extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.ControlledSwap(java.lang.Integer, java.lang.Integer, java.lang.Integer);
+}
+Compiled from "ControlledY.java"
+public class org.aitan.jqapi.quantum.gates.ControlledY extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.ControlledY(java.lang.Integer, java.lang.Integer);
+}
+Compiled from "ControlledZ.java"
+public class org.aitan.jqapi.quantum.gates.ControlledZ extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.ControlledZ(java.lang.Integer, java.lang.Integer);
+}
+Compiled from "Gate.java"
+public abstract class org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.math.ComplexMatrix getMatrix();
+  public java.util.List<java.lang.Integer> getIndexes();
+  public java.lang.String getType();
+  public int getNumberQubits();
+  public int getSize();
+}
+Compiled from "GenericGate.java"
+public class org.aitan.jqapi.quantum.gates.GenericGate extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.GenericGate(org.aitan.jqapi.math.ComplexMatrix, int, java.lang.Integer...);
+}
+Compiled from "Hadamard.java"
+public class org.aitan.jqapi.quantum.gates.Hadamard extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Hadamard(java.lang.Integer...);
+}
+Compiled from "Identity.java"
+public class org.aitan.jqapi.quantum.gates.Identity extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Identity(java.lang.Integer...);
+}
+Compiled from "Measurement.java"
+public class org.aitan.jqapi.quantum.gates.Measurement extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Measurement(java.lang.Integer...);
+  public static org.aitan.jqapi.quantum.gates.Measurement into(int, int);
+  public java.lang.Integer classicalTarget();
+}
+Compiled from "MultiControlled.java"
+public class org.aitan.jqapi.quantum.gates.MultiControlled extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.MultiControlled(org.aitan.jqapi.math.ComplexMatrix, int, java.lang.Integer...);
+}
+Compiled from "Oracle.java"
+public class org.aitan.jqapi.quantum.gates.Oracle extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Oracle(org.aitan.jqapi.math.ComplexMatrix, java.lang.Integer...);
+}
+Compiled from "PauliS.java"
+public class org.aitan.jqapi.quantum.gates.PauliS extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.PauliS(java.lang.Integer...);
+}
+Compiled from "PauliT.java"
+public class org.aitan.jqapi.quantum.gates.PauliT extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.PauliT(java.lang.Integer...);
+}
+Compiled from "PauliX.java"
+public class org.aitan.jqapi.quantum.gates.PauliX extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.PauliX(java.lang.Integer...);
+}
+Compiled from "PauliY.java"
+public class org.aitan.jqapi.quantum.gates.PauliY extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.PauliY(java.lang.Integer...);
+}
+Compiled from "PauliZ.java"
+public class org.aitan.jqapi.quantum.gates.PauliZ extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.PauliZ(java.lang.Integer...);
+}
+Compiled from "Phase.java"
+public class org.aitan.jqapi.quantum.gates.Phase extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Phase(double, java.lang.Integer...);
+}
+Compiled from "Reset.java"
+public class org.aitan.jqapi.quantum.gates.Reset extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Reset(java.lang.Integer...);
+}
+Compiled from "Rx.java"
+public class org.aitan.jqapi.quantum.gates.Rx extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Rx(double, java.lang.Integer...);
+}
+Compiled from "Ry.java"
+public class org.aitan.jqapi.quantum.gates.Ry extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Ry(double, java.lang.Integer...);
+}
+Compiled from "Rz.java"
+public class org.aitan.jqapi.quantum.gates.Rz extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Rz(double, java.lang.Integer...);
+}
+Compiled from "Swap.java"
+public class org.aitan.jqapi.quantum.gates.Swap extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Swap(java.lang.Integer, java.lang.Integer);
+}
+Compiled from "Toffoli.java"
+public class org.aitan.jqapi.quantum.gates.Toffoli extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.Toffoli(java.lang.Integer, java.lang.Integer, java.lang.Integer);
+}
+Compiled from "U3.java"
+public class org.aitan.jqapi.quantum.gates.U3 extends org.aitan.jqapi.quantum.gates.Gate {
+  public org.aitan.jqapi.quantum.gates.U3(double, double, double, java.lang.Integer...);
+}
+Compiled from "CircuitSampler.java"
+public final class org.aitan.jqapi.quantum.simulator.CircuitSampler {
+  public static org.aitan.jqapi.quantum.simulator.SamplingResult sample(org.aitan.jqapi.quantum.Circuit, org.aitan.jqapi.quantum.simulator.SamplingOptions);
+  public static org.aitan.jqapi.quantum.simulator.SamplingResult sample(org.aitan.jqapi.quantum.Circuit, org.aitan.jqapi.quantum.simulator.SamplingOptions, org.aitan.jqapi.math.ComplexVector);
+}
+Compiled from "ExpectationSampler.java"
+public final class org.aitan.jqapi.quantum.simulator.ExpectationSampler {
+  public static org.aitan.jqapi.quantum.simulator.SampledExpectation estimate(org.aitan.jqapi.quantum.Circuit, org.aitan.jqapi.observable.PauliSum, org.aitan.jqapi.quantum.simulator.SamplingOptions);
+  public static org.aitan.jqapi.quantum.simulator.SampledExpectation estimate(org.aitan.jqapi.quantum.Circuit, org.aitan.jqapi.observable.PauliSum, org.aitan.jqapi.quantum.simulator.SamplingOptions, org.aitan.jqapi.math.ComplexVector);
+}
+Compiled from "LocalSimulator.java"
+public interface org.aitan.jqapi.quantum.simulator.LocalSimulator$OperationListener {
+  public abstract void onOperation(int, int, org.aitan.jqapi.quantum.gates.Gate, boolean);
+}
+Compiled from "LocalSimulator.java"
+public class org.aitan.jqapi.quantum.simulator.LocalSimulator implements org.aitan.jqapi.quantum.simulator.QuantumSimulator {
+  public org.aitan.jqapi.quantum.simulator.LocalSimulator(org.aitan.jqapi.quantum.Circuit, java.util.function.DoubleSupplier);
+  public org.aitan.jqapi.quantum.simulator.LocalSimulator(org.aitan.jqapi.quantum.Circuit, org.aitan.jqapi.math.ComplexVector, java.util.function.DoubleSupplier);
+  public org.aitan.jqapi.quantum.simulator.LocalSimulator(org.aitan.jqapi.quantum.Circuit);
+  public org.aitan.jqapi.quantum.simulator.LocalSimulator(org.aitan.jqapi.quantum.Circuit, org.aitan.jqapi.quantum.Qubit...);
+  public org.aitan.jqapi.quantum.simulator.LocalSimulator(org.aitan.jqapi.quantum.Circuit, double...);
+  public void execute();
+  public void execute(org.aitan.jqapi.quantum.simulator.LocalSimulator$OperationListener);
+  public java.util.List<org.aitan.jqapi.quantum.classical.ClassicalRecord> extractClassicalRecords();
+  public org.aitan.jqapi.quantum.QuantumRegister getQuantumRegister();
+}
+Compiled from "QuantumSimulator.java"
+public interface org.aitan.jqapi.quantum.simulator.QuantumSimulator {
+  public abstract void execute();
+  public abstract org.aitan.jqapi.quantum.QuantumRegister getQuantumRegister();
+}
+Compiled from "SampledExpectation.java"
+public final class org.aitan.jqapi.quantum.simulator.SampledExpectation$TermEstimate extends java.lang.Record {
+  public org.aitan.jqapi.quantum.simulator.SampledExpectation$TermEstimate(double, org.aitan.jqapi.observable.PauliString, int, double, double);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public double coeff();
+  public org.aitan.jqapi.observable.PauliString pauli();
+  public int shots();
+  public double mean();
+  public double variance();
+}
+Compiled from "SampledExpectation.java"
+public final class org.aitan.jqapi.quantum.simulator.SampledExpectation extends java.lang.Record {
+  public org.aitan.jqapi.quantum.simulator.SampledExpectation(double, double, int, java.util.List<org.aitan.jqapi.quantum.simulator.SampledExpectation$TermEstimate>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public double value();
+  public double standardError();
+  public int totalShots();
+  public java.util.List<org.aitan.jqapi.quantum.simulator.SampledExpectation$TermEstimate> terms();
+}
+Compiled from "SamplingOptions.java"
+public final class org.aitan.jqapi.quantum.simulator.SamplingOptions {
+  public static final int MAX_SHOTS;
+  public static final long DEFAULT_MAX_WORK;
+  public org.aitan.jqapi.quantum.simulator.SamplingOptions(int);
+  public org.aitan.jqapi.quantum.simulator.SamplingOptions withMeasuredQubits(int...);
+  public org.aitan.jqapi.quantum.simulator.SamplingOptions withClassicalBits(int...);
+  public org.aitan.jqapi.quantum.simulator.SamplingOptions withSeed(long);
+  public org.aitan.jqapi.quantum.simulator.SamplingOptions withRandomSource(java.util.function.Supplier<java.util.function.DoubleSupplier>);
+  public org.aitan.jqapi.quantum.simulator.SamplingOptions withMaxWork(long);
+  public int shots();
+  public long maxWork();
+}
+Compiled from "SamplingResult.java"
+public final class org.aitan.jqapi.quantum.simulator.SamplingResult {
+  public int shots();
+  public int[] measuredQubits();
+  public int[] counts();
+  public int[] classicalBits();
+  public int[] classicalCounts();
+  public org.aitan.jqapi.quantum.simulator.SamplingResult marginal(int...);
+}
+Compiled from "Constants.java"
+public class org.aitan.jqapi.utils.Constants {
+  public static final org.aitan.jqapi.math.Complex HALF_COMPLEX;
+  public static final org.aitan.jqapi.math.Complex HALF_NEGATIVE_COMPLEX;
+  public static final java.lang.String ZERO_QUANTUM;
+  public static final java.lang.String ONE_QUANTUM;
+  public static final java.lang.String PSI_QUANTUM;
+  public static final java.lang.String MEASUREMENT;
+  public static final java.lang.String RESET;
+  public static final java.lang.String ORACLE;
+  public static final java.lang.String GENERIC_GATE;
+  public static final java.lang.String CZ;
+  public static final java.lang.String CY;
+  public static final java.lang.String CNot;
+  public static final java.lang.String PAULI_X;
+  public static final java.lang.String PAULI_S;
+  public static final java.lang.String PAULI_T;
+  public static final java.lang.String PAULI_Y;
+  public static final java.lang.String PAULI_Z;
+  public static final java.lang.String HADAMARD;
+  public static final java.lang.String IDENTITY;
+  public static final java.lang.String SWAP;
+  public static final java.lang.String CONTROLLED_SWAP;
+  public static final java.lang.String TOFFOLI;
+  public static final java.lang.String RX;
+  public static final java.lang.String RY;
+  public static final java.lang.String RZ;
+  public static final java.lang.String PHASE;
+  public static final java.lang.String U3;
+  public static final java.lang.String MULTI_CONTROLLED;
+  public static final org.aitan.jqapi.math.ComplexMatrix CONTROLLED_NOT_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix CONTROLLED_Z_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix CONTROLLED_Y_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix SWAP_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix TOFFOLI_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix CONTROLLED_SWAP_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix HADAMARD_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix PAULI_S_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix PAULI_T_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix PAULI_X_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix PAULI_Y_MATRIX;
+  public static final org.aitan.jqapi.math.ComplexMatrix PAULI_Z_MATRIX;
+  public static org.aitan.jqapi.math.ComplexMatrix rotationXMatrix(double);
+  public static org.aitan.jqapi.math.ComplexMatrix rotationYMatrix(double);
+  public static org.aitan.jqapi.math.ComplexMatrix rotationZMatrix(double);
+  public static org.aitan.jqapi.math.ComplexMatrix phaseMatrix(double);
+  public static org.aitan.jqapi.math.ComplexMatrix u3Matrix(double, double, double);
+}
+Compiled from "JsonParser.java"
+public final class org.aitan.jqapi.utils.JsonParser {
+  public static java.lang.Object parse(java.lang.String, int);
+  public static java.util.Map<java.lang.String, java.lang.Object> asObject(java.lang.Object, java.lang.String);
+  public static java.util.List<java.lang.Object> asArray(java.lang.Object, java.lang.String);
+  public static java.lang.String asString(java.lang.Object, java.lang.String);
+  public static double asDouble(java.lang.Object, java.lang.String);
+  public static int asInt(java.lang.Object, java.lang.String);
+}
+Compiled from "Utils.java"
+public class org.aitan.jqapi.utils.Utils {
+  public static double round(double, int);
+  public static java.lang.String toBinary(int, int);
+  public static int bitAtIndex(int, int, int);
+}
+Compiled from "CircuitSpecs.java"
+class org.aitan.jqapi.visualization.CircuitSpecs$1 {
+}
+Compiled from "CircuitSpecs.java"
+public final class org.aitan.jqapi.visualization.CircuitSpecs {
+  public static org.aitan.jqapi.quantum.Circuit toCircuit(org.aitan.jqapi.visualization.spec.CircuitSpec);
+  public static org.aitan.jqapi.quantum.Circuit toCircuit(org.aitan.jqapi.visualization.spec.CircuitSpec, org.aitan.jqapi.JQAPIConfig);
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec toSpec(org.aitan.jqapi.quantum.Circuit);
+}
+Compiled from "CircuitLinter.java"
+public final class org.aitan.jqapi.visualization.lint.CircuitLinter$Diagnostic extends java.lang.Record {
+  public org.aitan.jqapi.visualization.lint.CircuitLinter$Diagnostic(java.lang.String, org.aitan.jqapi.visualization.lint.CircuitLinter$Severity, java.util.List<java.lang.Integer>, java.util.List<java.lang.Integer>, java.util.List<org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location>, java.lang.String, java.lang.String);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String rule();
+  public org.aitan.jqapi.visualization.lint.CircuitLinter$Severity severity();
+  public java.util.List<java.lang.Integer> levels();
+  public java.util.List<java.lang.Integer> qubits();
+  public java.util.List<org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location> locations();
+  public java.lang.String message();
+  public java.lang.String suggestion();
+}
+Compiled from "CircuitLinter.java"
+public final class org.aitan.jqapi.visualization.lint.CircuitLinter$Severity extends java.lang.Enum<org.aitan.jqapi.visualization.lint.CircuitLinter$Severity> {
+  public static final org.aitan.jqapi.visualization.lint.CircuitLinter$Severity INFO;
+  public static final org.aitan.jqapi.visualization.lint.CircuitLinter$Severity WARNING;
+  public static org.aitan.jqapi.visualization.lint.CircuitLinter$Severity[] values();
+  public static org.aitan.jqapi.visualization.lint.CircuitLinter$Severity valueOf(java.lang.String);
+}
+Compiled from "CircuitLinter.java"
+public final class org.aitan.jqapi.visualization.lint.CircuitLinter {
+  public static final java.lang.String REDUNDANT_HADAMARD;
+  public static final java.lang.String REUSE_AFTER_MEASUREMENT;
+  public static final java.lang.String UNUSED_QUBITS;
+  public static final int MAX_DIAGNOSTICS;
+  public static java.util.List<org.aitan.jqapi.visualization.lint.CircuitLinter$Diagnostic> lint(org.aitan.jqapi.visualization.spec.CircuitSpec);
+  public static java.util.List<org.aitan.jqapi.visualization.lint.CircuitLinter$Diagnostic> lint(org.aitan.jqapi.visualization.spec.CircuitSpec, java.util.Set<java.lang.String>);
+  public static java.util.List<org.aitan.jqapi.visualization.lint.CircuitLinter$Diagnostic> lint(org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Program, java.util.Set<java.lang.String>);
+  public static java.lang.String format(java.util.List<org.aitan.jqapi.visualization.lint.CircuitLinter$Diagnostic>);
+}
+Compiled from "OpenQasmGates.java"
+final class org.aitan.jqapi.visualization.openqasm.OpenQasmGates$Mapping extends java.lang.Record {
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String name();
+  public org.aitan.jqapi.visualization.spec.GateKind kind();
+  public int controls();
+  public int targets();
+  public java.util.List<java.lang.String> parameters();
+}
+Compiled from "OpenQasmGates.java"
+final class org.aitan.jqapi.visualization.openqasm.OpenQasmGates {
+}
+Compiled from "OpenQasmParser.java"
+final class org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Argument extends java.lang.Record {
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<java.lang.Integer> indexes();
+  public boolean wholeRegister();
+}
+Compiled from "OpenQasmParser.java"
+public final class org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Barrier extends java.lang.Record {
+  public org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Barrier(int, java.util.List<java.lang.Integer>, org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int beforeLevel();
+  public java.util.List<java.lang.Integer> qubits();
+  public org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location location();
+}
+Compiled from "OpenQasmParser.java"
+public final class org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location extends java.lang.Record {
+  public org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location(int, int);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int line();
+  public int column();
+}
+Compiled from "OpenQasmParser.java"
+public final class org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Program extends java.lang.Record {
+  public org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Program(org.aitan.jqapi.visualization.spec.CircuitSpec, java.util.List<org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location>, java.util.List<org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Barrier>, java.util.List<java.lang.String>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public org.aitan.jqapi.visualization.spec.CircuitSpec spec();
+  public java.util.List<org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Location> levelLocations();
+  public java.util.List<org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Barrier> barriers();
+  public java.util.List<java.lang.String> qubitNames();
+}
+Compiled from "OpenQasmParser.java"
+final class org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Register extends java.lang.Record {
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int offset();
+  public int size();
+}
+Compiled from "OpenQasmParser.java"
+public final class org.aitan.jqapi.visualization.openqasm.OpenQasmParser {
+  public static final int MAX_SOURCE_LENGTH;
+  public static final int MAX_OPERATIONS;
+  public static final int MAX_EXPRESSION_DEPTH;
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec parse(java.lang.String);
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec parse(java.lang.String, org.aitan.jqapi.JQAPIConfig);
+  public static org.aitan.jqapi.visualization.openqasm.OpenQasmParser$Program parseProgram(java.lang.String, org.aitan.jqapi.JQAPIConfig);
+}
+Compiled from "OpenQasmSerializer.java"
+public final class org.aitan.jqapi.visualization.openqasm.OpenQasmSerializer {
+  public static java.lang.String serialize(org.aitan.jqapi.visualization.spec.CircuitSpec);
+  public static java.lang.String serialize(org.aitan.jqapi.visualization.spec.CircuitSpec, org.aitan.jqapi.JQAPIConfig);
+}
+Compiled from "AsciiCircuitRenderer.java"
+class org.aitan.jqapi.visualization.render.AsciiCircuitRenderer$1 {
+}
+Compiled from "AsciiCircuitRenderer.java"
+public final class org.aitan.jqapi.visualization.render.AsciiCircuitRenderer {
+  public org.aitan.jqapi.visualization.render.AsciiCircuitRenderer();
+  public org.aitan.jqapi.visualization.render.AsciiCircuitRenderer(boolean);
+  public java.lang.String draw(org.aitan.jqapi.quantum.Circuit);
+  public java.lang.String draw(org.aitan.jqapi.visualization.spec.CircuitSpec);
+  public void print(org.aitan.jqapi.visualization.spec.CircuitSpec);
+  public void print(org.aitan.jqapi.quantum.Circuit);
+}
+Compiled from "CircuitSpec.java"
+public final class org.aitan.jqapi.visualization.spec.CircuitSpec extends java.lang.Record {
+  public static final int CURRENT_VERSION;
+  public static final int VERSION_1;
+  public org.aitan.jqapi.visualization.spec.CircuitSpec(int, int, java.util.List<org.aitan.jqapi.visualization.spec.LevelSpec>, int);
+  public org.aitan.jqapi.visualization.spec.CircuitSpec(int, int, java.util.List<org.aitan.jqapi.visualization.spec.LevelSpec>);
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec of(int, java.util.List<org.aitan.jqapi.visualization.spec.LevelSpec>);
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec of(int, java.util.List<org.aitan.jqapi.visualization.spec.LevelSpec>, int);
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec migrateV1(org.aitan.jqapi.visualization.spec.CircuitSpec);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int version();
+  public int numQubits();
+  public java.util.List<org.aitan.jqapi.visualization.spec.LevelSpec> levels();
+  public int numClassicalBits();
+}
+Compiled from "CircuitSpecJson.java"
+public final class org.aitan.jqapi.visualization.spec.CircuitSpecJson {
+  public static final int MAX_GATES;
+  public static final int MAX_LEVELS;
+  public static final int MAX_JSON_LENGTH;
+  public static final int MAX_JSON_DEPTH;
+  public static java.lang.String toJson(org.aitan.jqapi.visualization.spec.CircuitSpec);
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec fromJson(java.lang.String);
+  public static org.aitan.jqapi.visualization.spec.CircuitSpec fromJson(java.lang.String, org.aitan.jqapi.JQAPIConfig);
+}
+Compiled from "ComplexCell.java"
+public final class org.aitan.jqapi.visualization.spec.ComplexCell extends java.lang.Record {
+  public org.aitan.jqapi.visualization.spec.ComplexCell(double, double);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public double re();
+  public double im();
+}
+Compiled from "GateKind.java"
+public final class org.aitan.jqapi.visualization.spec.GateKind extends java.lang.Enum<org.aitan.jqapi.visualization.spec.GateKind> {
+  public static final org.aitan.jqapi.visualization.spec.GateKind H;
+  public static final org.aitan.jqapi.visualization.spec.GateKind X;
+  public static final org.aitan.jqapi.visualization.spec.GateKind Y;
+  public static final org.aitan.jqapi.visualization.spec.GateKind Z;
+  public static final org.aitan.jqapi.visualization.spec.GateKind S;
+  public static final org.aitan.jqapi.visualization.spec.GateKind T;
+  public static final org.aitan.jqapi.visualization.spec.GateKind CNOT;
+  public static final org.aitan.jqapi.visualization.spec.GateKind CZ;
+  public static final org.aitan.jqapi.visualization.spec.GateKind CY;
+  public static final org.aitan.jqapi.visualization.spec.GateKind SWAP;
+  public static final org.aitan.jqapi.visualization.spec.GateKind CSWAP;
+  public static final org.aitan.jqapi.visualization.spec.GateKind TOFFOLI;
+  public static final org.aitan.jqapi.visualization.spec.GateKind RX;
+  public static final org.aitan.jqapi.visualization.spec.GateKind RY;
+  public static final org.aitan.jqapi.visualization.spec.GateKind RZ;
+  public static final org.aitan.jqapi.visualization.spec.GateKind PHASE;
+  public static final org.aitan.jqapi.visualization.spec.GateKind U3;
+  public static final org.aitan.jqapi.visualization.spec.GateKind MULTI_CONTROLLED;
+  public static final org.aitan.jqapi.visualization.spec.GateKind ORACLE;
+  public static final org.aitan.jqapi.visualization.spec.GateKind GENERIC;
+  public static final org.aitan.jqapi.visualization.spec.GateKind MEASUREMENT;
+  public static final org.aitan.jqapi.visualization.spec.GateKind RESET;
+  public static final org.aitan.jqapi.visualization.spec.GateKind IDENTITY;
+  public static org.aitan.jqapi.visualization.spec.GateKind[] values();
+  public static org.aitan.jqapi.visualization.spec.GateKind valueOf(java.lang.String);
+}
+Compiled from "GateSpec.java"
+public final class org.aitan.jqapi.visualization.spec.GateSpec extends java.lang.Record {
+  public org.aitan.jqapi.visualization.spec.GateSpec(org.aitan.jqapi.visualization.spec.GateKind, java.util.List<java.lang.Integer>, java.util.List<java.lang.Integer>, java.util.Map<java.lang.String, java.lang.Double>, java.util.List<java.util.List<org.aitan.jqapi.visualization.spec.ComplexCell>>, java.lang.Integer, org.aitan.jqapi.quantum.classical.Condition);
+  public org.aitan.jqapi.visualization.spec.GateSpec(org.aitan.jqapi.visualization.spec.GateKind, java.util.List<java.lang.Integer>, java.util.List<java.lang.Integer>, java.util.Map<java.lang.String, java.lang.Double>, java.util.List<java.util.List<org.aitan.jqapi.visualization.spec.ComplexCell>>);
+  public org.aitan.jqapi.visualization.spec.GateSpec withClassical(java.lang.Integer, org.aitan.jqapi.quantum.classical.Condition);
+  public static org.aitan.jqapi.visualization.spec.GateSpec of(org.aitan.jqapi.visualization.spec.GateKind, java.lang.Integer...);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public org.aitan.jqapi.visualization.spec.GateKind kind();
+  public java.util.List<java.lang.Integer> targets();
+  public java.util.List<java.lang.Integer> controls();
+  public java.util.Map<java.lang.String, java.lang.Double> params();
+  public java.util.List<java.util.List<org.aitan.jqapi.visualization.spec.ComplexCell>> matrix();
+  public java.lang.Integer classicalTarget();
+  public org.aitan.jqapi.quantum.classical.Condition condition();
+}
+Compiled from "LevelSpec.java"
+public final class org.aitan.jqapi.visualization.spec.LevelSpec extends java.lang.Record {
+  public org.aitan.jqapi.visualization.spec.LevelSpec(java.util.List<org.aitan.jqapi.visualization.spec.GateSpec>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.List<org.aitan.jqapi.visualization.spec.GateSpec> gates();
+}
