@@ -1175,7 +1175,7 @@ Results: median ms per round (three rounds per revision).
 | Decision | **Changed**, commit `358c753` |
 | Responsibility before | `rerun` called `stopWork`, cancelling trace, counts and transfers, and bumped `revision`, which the counts guard also read. A reseed during a Run or a QASM import dropped it with no message, and Re-run stayed enabled during a Run |
 | Responsibility after | `rerun` bumps `revision` and the seed only; the trace effect's cleanup cancels the old trace. Counts are guarded by job identity (`countsJob.current !== job`), and `stopWork` clears `countsJob`, so edits, imports and Cancel still drop late counts. Counts do not depend on the seed, so keeping them is correct |
-| Regression observed | e2e `qasm-budget.spec.ts` "re-running the trajectory keeps a pending Run and publishes its counts" failed before the fix (Run re-enabled, no counts, no alert) and passes after |
+| Regression observed | e2e `qasm-budget.spec.ts` "re-running the trajectory keeps a pending Run and publishes its counts" failed before the fix (Run re-enabled, no counts, no alert) and passes after Convergence T028 adds "editing during a pending Run drops its counts and keeps the edited circuit", which exercises the job-identity guard that replaced the `revision` check: it passes, and fails (a `CANCELLED` alert from the obsolete job) when `stopWork` no longer clears `countsJob` |
 | Supporting checks | Studio lint (the 3 earlier warnings), Vitest 76/76, e2e 29/29: cancellation, deadline recovery, pending-import cancellation, failed imports, localized errors and v2 save/load included |
 | Boundary rows | None; see [Changes that touch no control](plan.md#changes-that-touch-no-control). The *Studio deadline* row (`client.test.ts`) passed in Vitest before and after |
 | Remaining limitation | F-S5 (seed label after Re-run and Cancel), P3 |
@@ -1299,3 +1299,16 @@ Each delivered change, with its checks before and after:
 | 8 | F-O4, F-G3 | P2 | Measured-cost candidates left: per-shot rebuild in sampling and expectation, dense controlled matrices |
 | 9 | F-R8 | P3 | 30-qubit configured cap fails with the wrong exception |
 | 10 | Remaining P3 | P3 | F-S1, F-S4–F-S6, F-O3, F-O5–F-O10, F-R4–F-R6, F-G1, F-G4, F-M2–F-M4, F-M6–F-M8, F-M10, F-M11, F-V2 |
+
+### 9.5 Convergence (T028–T031)
+
+`$speckit-converge` on 2026-12-19 found four partial gaps and appended Phase 7 to [tasks](tasks.md).
+
+| Task | Change | Check | Status |
+| --- | --- | --- | --- |
+| T028 | e2e `qasm-budget.spec.ts` "editing during a pending Run drops its counts and keeps the edited circuit": a stub worker holds the Run, `+ step` edits, then no counts and no alert appear and the next Run publishes counts | Passes on the F-S2 code; fails with one `CANCELLED` alert when `countsJob.current = null` is removed from `stopWork` (mutation reverted). `qasm-budget.spec.ts` 9/9, lint unchanged (3 baseline warnings) | Passed |
+| T029 | Branch pushed and PR opened so the CI-only checks run: `openqasm-interop` Python validation, the `web` job on Node 22, CodeQL, Gitleaks, OSV | Results and dispositions to be recorded here from the PR's checks before merge | Pending CI |
+| T030 | F-S3 migration in `docs/manual/studio.md` (JSON compatibility) and `CHANGELOG.md`: move each extra gate of a kind to its own level | `circuit.test.ts` now also loads and round-trips the split form; Vitest file 21/21 | Passed |
+| T031 | F-V1 migration in `CHANGELOG.md` and `docs/api/visualization.md`: remove the ignored operands, delete a target-less measurement or reset. A controlled gate before a measurement is not equivalent to what ran, so it is not suggested | `CircuitSpecRoundTripV2Test#measurementAndResetRejectOperandsTheyWouldSilentlyDrop` already accepts the migrated form (`GateSpec.of(kind, 0, 1)`) | Passed |
+
+Documentation-only and test-only changes: no Java member, limit or default changed, so README and Javadoc need no update (constitution VIII exception).

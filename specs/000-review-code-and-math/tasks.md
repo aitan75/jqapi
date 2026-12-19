@@ -76,3 +76,10 @@ A task marked **[P]** can run alongside the partner listed in the execution note
 ## Incremental delivery
 
 Deliver phases 1–3 as the MVP. Validate the signature inventory, references, constructor and scratch baselines, and ranked findings. Next deliver one measured US2 decision at a time. US3 can deliver a verified cleanup as soon as its caller trace and test are ready. Finish with the consolidated review after checking the integrated revision.
+
+## Phase 7: Convergence
+
+- [X] T028 Add an e2e case in `jqapi-web/e2e/qasm-budget.spec.ts` that edits the canvas while a Run is pending (counts near the work budget) and asserts that the late counts never appear and the edited canvas survives; run it on the F-S2 revision, since F-S2 replaced the `revision` check in `onRun` (`jqapi-web/src/App.tsx`) with `countsJob` identity and only reseeding is tested, then record it in `review.md` §8 F-S2 per US3/AC1 (partial)
+- [ ] T029 Push `feature/000-review-code-and-math`, open the PR and record the CI-only results in `review.md` §9.1–9.2: the `openqasm-interop` Python parser validation, the `web` job on Node 22 (the local browser and bridge runs used Node 24), CodeQL, Gitleaks and OSV, with a disposition for every new finding before merge per T025, T026 and Constitution VII (partial)
+- [X] T030 Document the F-S3 narrowing in the "JSON compatibility" paragraph of `docs/manual/studio.md` and in its `CHANGELOG.md` entry: which JSON files no longer load (two multi-qubit gates of one kind in a level) and the migration (move one gate to its own level); verify the manual against `circuit.test.ts` per Constitution I and VIII (partial)
+- [X] T031 Add the migration for F-V1 to `CHANGELOG.md` and `docs/api/visualization.md`: callers that built a `MEASUREMENT` or `RESET` `GateSpec` with controls, parameters, a matrix or no target must now drop those operands, or use a controlled gate before an uncontrolled measurement; check the text against `CircuitSpecRoundTripV2Test#measurementAndResetRejectOperandsTheyWouldSilentlyDrop` per Constitution I (partial)
