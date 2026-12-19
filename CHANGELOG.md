@@ -39,9 +39,12 @@ the published release notes and source archives.
 - Studio rejects a JSON file or shared link whose level holds two multi-qubit
   gates of the same kind (for example two parallel CNOTs) with an invalid-circuit
   error. It used to show every gate but simulate and save only the first.
+  Move each extra gate of that kind to its own level to load such a file.
 - `GateSpec` rejects a `MEASUREMENT` or `RESET` with no target or with controls,
   parameters or a matrix, which execution silently ignored; the bridge returns
   `INVALID_CIRCUIT_SPEC` for such a circuit instead of measuring unconditionally.
+  To keep the behaviour that actually ran, remove those operands; delete a
+  measurement or reset with no target, which did nothing.
 
 ### Changed
 

@@ -168,6 +168,10 @@ describe('isCircuitSpec', () => {
     const mixed: unknown = level([g('CNOT', [1], [0]), g('CZ', [3], [2])]);
     if (!isCircuitSpec(mixed)) throw new Error('different kinds in one level must load');
     expect(CircuitModel.fromSpec(mixed).toSpec()).toEqual(mixed);
+    // The documented migration: one gate of that kind per level loads and round-trips.
+    const split: unknown = { version: 1, numQubits: 6, levels: [{ gates: [g('CNOT', [1], [0])] }, { gates: [g('CNOT', [3], [2])] }] };
+    if (!isCircuitSpec(split)) throw new Error('one CNOT per level must load');
+    expect(CircuitModel.fromSpec(split).toSpec()).toEqual(split);
   });
 
   it('accepts a structurally valid spec and editor output', () => {
