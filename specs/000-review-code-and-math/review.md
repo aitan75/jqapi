@@ -1068,9 +1068,9 @@ Results: median per round, baseline → candidate (three rounds each).
 - *Bridge (Node):* `run` −23 %, `sample` about 3× faster, with non-overlapping rounds. JavaScript pays far more per small typed array than the JVM.
 - *Executor path:* unchanged allocation and time within variation, as intended.
 
-**Uncertainty.** The unchanged construction row moved +4 to +13 % between revisions, which bounds the process-to-process drift on this machine; JVM time effects below that size are not claimed. The two harnesses still disagree on absolute circuit and sampling times for the same work (section 6); only within-harness pairs are compared. The bridge rows were measured in Node, not in Chromium, and attribute the bridge only.
+**Uncertainty.** The unchanged construction row moved +4 to +13 % between revisions, which bounds the process-to-process drift on this machine. That drift slowed the candidate side, against every claimed gain, so it can hide a gain but not create one: the H gain of 10–15 % is a conservative estimate. A JVM time effect in the same direction as the drift and below its size is not claimed. The two harnesses still disagree on absolute circuit and sampling times for the same work (section 6); only within-harness pairs are compared. The bridge rows were measured in Node, not in Chromium, and attribute the bridge only.
 
-**Studio.** Measured in Chromium in section 7.3: Studio counts jobs and direct bridge sampling improve 15–35 %, beyond the same-module control.
+**Studio.** Measured in Chromium in section 7.3: the heavier Studio counts jobs improve about 33–35 % and direct bridge sampling about 25 %, beyond the same-module control; the 1,000-shot job's gain is inside it.
 
 ### 7.2 F-R1 — zero-register initialization (historical candidate 1)
 
@@ -1134,7 +1134,7 @@ Results: median ms per round (three rounds per revision).
 | Bridge `sample`, 8 qubits, 1,000 shots (browser) | 139.6, 144.9, 134.4 | 97.1, 107.9, 119.9 | 94.0, 88.2, 93.7 | 82.6, 79.9, 86.1 |
 
 **Effect.**
-- *F-R2* (`0cced11` → `f1d2ff7`): the counting jobs, which rebuild and sample a register per shot, improve with non-overlapping rounds: 1,000 shots by about 15 %, exact plus sampled by about 35 %, near the work budget by about 33 %; direct bridge sampling by about 25 %. Trace jobs and bridge `run` are within variation.
+- *F-R2* (`0cced11` → `f1d2ff7`): the counting jobs, which rebuild and sample a register per shot, improve with non-overlapping rounds and beyond the same-module control below: exact plus sampled by about 35 %, near the work budget by about 33 %; direct bridge sampling by about 25 %. The 1,000-shot job also has non-overlapping rounds, but its gain of about 15 % is inside the control's spread and is not claimed. Trace jobs and bridge `run` are within variation.
 - *Same-module control* (`f1d2ff7` and `609aa84`, identical module bytes): rows differ by up to about 20 % (bridge sampling 97–120 against 88–94 ms; the 9-gate trace up to 92 ms). This bounds browser drift on this machine; smaller effects are not claimed.
 - *F-R1* (`609aa84` → `b9a1b64`): counting and sampling rows move 5–10 %, inside the control's spread, so no Studio effect is claimed for F-R1 alone. Its evidence remains the JVM and Node rows in 7.2. No row regresses beyond variation.
 - *Both* (`0cced11` → `b9a1b64`): Studio counting jobs finish about 30–40 % faster and direct bridge sampling about 40 % faster.
@@ -1276,7 +1276,7 @@ Each delivered change, with its checks before and after:
 | Studio editor | — | — | **Changed**: F-S2, F-S3; F-S1, F-S4–F-S6 open |
 
 **Delivered changes and measured effects (SC-002, SC-003).**
-- *F-R2*: per-gate scratch allocation goes from twice the state size to under 500 B. Sequential H is 10–15 % faster on the JVM, compiled sampling about 3× faster in Node, and Studio counting jobs 15–35 % faster in Chromium.
+- *F-R2*: per-gate scratch allocation goes from twice the state size to under 500 B. Sequential H is 10–15 % faster on the JVM, compiled sampling about 3× faster in Node, and the heavier Studio counting jobs about 33–35 % faster in Chromium.
 - *F-R1*: zero-state construction is about 150× faster and allocates its state size only. Sampling is about 22 % faster on the JVM; its Studio effect alone is within browser variation.
 - *F-S2*: Re-run owns only the trajectory, and a Run or import survives a reseed.
 - *F-S3*: the import guard owns column representability, so no gate is silently dropped.
