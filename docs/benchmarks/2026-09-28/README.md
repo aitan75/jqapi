@@ -68,9 +68,10 @@ and 8-qubit 1000-shot sampler. Chromium completed the selected 16-qubit bridge
 execution and 8-qubit 1000-shot sampler. No larger sizes were attempted in this
 bounded run: these are demonstrated examples, not ceilings.
 
-Core defaults remain 24 register qubits / 12 search qubits; browser guards remain
-24 qubits, 10,000 shots and 1,000,000,000 sampling work units. A configured guard
-does not establish that the device can execute every permitted circuit. Historical
-pre-#15 dense-oracle figures cannot be compared as a speedup benchmark here.
+Core defaults were, at this commit, 24 register qubits / 12 search qubits; browser
+guards were 24 qubits, 10,000 shots and 1,000,000,000 sampling work units. A
+configured guard does not establish that the device can execute every permitted
+circuit. Historical pre-#15 dense-oracle figures cannot be compared as a speedup
+benchmark here.
 
 See the [protocol](../README.md) for exact commands, option bounds and timing scope.

@@ -18,7 +18,8 @@ state vector and uses independent state for every call, including concurrent cal
 ## Supported subset
 
 A complete program must start with `OPENQASM 2.0;` and declare at least one
-positive-sized quantum register. Names are case sensitive. Statements are separated
+positive-sized quantum register. Names are case sensitive; register names start
+with a lowercase letter. Statements are separated
 by semicolons, not newlines. Whitespace and `//` comments are accepted.
 
 Only `include "qelib1.inc";` is supported; it enables the following fixed mapping
@@ -64,13 +65,12 @@ must have equal lengths; an indexed qubit can be broadcast alongside a register.
 Whole-register measurements require equal-sized quantum and classical registers;
 indexed measurements require an indexed destination.
 
-## Classical execution: phases A and B
+## Classical operations and conditions
 
-Phase A covers unitary operations, reset, and measurements with representable
-classical destinations. Phase B uses the existing `GateSpec.classicalTarget` and
-`Condition` execution model: `if(flag==0)` and `if(flag==1)` are accepted when
-`flag` is a declared **one-bit** classical register and the operation is unitary.
-This also supports measurements in the middle of a circuit.
+Import supports unitary gates, `reset`, and `measure` with an explicit classical
+destination (`GateSpec.classicalTarget`). `if(flag==0)` and `if(flag==1)` guard a
+unitary operation with a `Condition` when `flag` is a declared **one-bit**
+classical register. Measurements may appear in the middle of a circuit.
 
 OpenQASM 2 compares an entire classical register, whereas `Condition` compares
 one addressed bit. Multi-bit register comparisons, indexed conditions such as
@@ -93,7 +93,7 @@ Imported operations occupy successive levels in source order, preserving
 measurement/reset/conditional dependencies. Export serializes levels in order
 and expands multi-target single-qubit families. Parallel level grouping, source
 register names, comments, expression spelling, and aliases are not retained.
-CircuitSpec v1/v2 schemas are unchanged; imports produce v2.
+Imports produce CircuitSpec v2.
 
 `barrier` operands are validated, then the directive is discarded. Import does
 not reorder gates. This preserves simulation behavior but loses the barrier's

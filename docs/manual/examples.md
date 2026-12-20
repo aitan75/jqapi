@@ -25,11 +25,15 @@ current source.
 Common imports for the snippets below:
 
 ```java
+import java.util.Arrays;
 import java.util.stream.IntStream;
+import org.aitan.jqapi.math.Complex;
+import org.aitan.jqapi.math.ComplexVector;
 import org.aitan.jqapi.quantum.*;
 import org.aitan.jqapi.quantum.gates.*;
 import org.aitan.jqapi.quantum.simulator.LocalSimulator;
 import org.aitan.jqapi.quantum.simulator.QuantumSimulator;
+import org.aitan.jqapi.visualization.render.AsciiCircuitRenderer;
 ```
 
 ---
@@ -192,8 +196,8 @@ System.out.println(simulator.extractClassicalRecords());
 
 `BellTeleportationClassicalTest` checks all four branches, including complex
 input states. The browser regression tests require fidelity greater than
-`1 - 1e-9` for every branch; fidelity compares states independently of global phase. These corrections use the classical feed-forward support from
-[#110](https://github.com/aitan75/jqapi/issues/110).
+`1 - 1e-9` for every branch; fidelity compares states independently of global phase.
+These corrections use the [classical feed-forward support](../api/classical-design.md).
 
 ### Step-by-step in the web editor
 
@@ -296,6 +300,15 @@ try {
 
 *(Adapted from `QuantumAlgorithmTest.testGroverSearchAlgorithm`.)*
 
+Internally `search` builds a Grover oracle that marks every matching index,
+selects the iteration count from the ratio of marked states to the padded search
+space (`N = 2^ceil(log2(list size))`), measures, and verifies the candidate
+against the predicate. It throws:
+
+- `JQApiException("No element found ...")` if the predicate matches nothing.
+- `JQApiException("Grover search did not converge after 10 attempts")` if every
+  attempt yields an unlucky measurement.
+
 ---
 
 ## 8. Quantum Fourier Transform
@@ -332,15 +345,6 @@ Select the number of contiguous qubits to transform, then drop QFT on the
 register's most-significant wire. The editor inserts the same Hadamard,
 controlled-phase, and swap decomposition, shifting later gates so their order
 is preserved. The resulting circuit can be run, saved, and shared normally.
-
-Internally `search` builds a Grover oracle that marks every matching index,
-selects the iteration count from the ratio of marked states to the padded search
-space (`N = 2^ceil(log2(list size))`), measures, and verifies the candidate
-against the predicate. It throws:
-
-- `JQApiException("No element found ...")` if the predicate matches nothing.
-- `JQApiException("Grover search did not converge after 10 attempts")` if every
-  attempt yields an unlucky measurement.
 
 ---
 
@@ -379,12 +383,6 @@ configuration. JVM/TeaVM stream equality is not guaranteed. Omitting `withSeed`
 uses secure randomness. Neither seeds nor shot counts belong in saved circuit
 specifications. Requests exceeding the shot limit (10,000) or work budget are
 rejected; see [sampling options and limits](../api/simulator.md#circuitsampler).
-
----
-
-For the exact class and method signatures used above, consult the
-[API Reference](../api/README.md).
-
 
 ## 10. Classical feed-forward
 
@@ -585,3 +583,6 @@ range. Controlled powers repeat the approximate evolution and have their own
 
 See [TrotterEvolution](../api/quantum.md#trotterevolution) for ordering,
 validation, resource limits and the convergence-test convention.
+
+For the exact class and method signatures used above, consult the
+[API Reference](../api/README.md).

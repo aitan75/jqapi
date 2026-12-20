@@ -17,6 +17,7 @@ list of qubit indexes it acts on.
 - [Measurement](#measurement)
 - [Reset](#reset)
 - [Gate summary table](#gate-summary-table)
+- [Stored measurement and classical guards (`ConditionalGate`)](#stored-measurement-and-classical-guards)
 
 > **Convention.** In a multi-qubit gate the **first declared qubit is the most
 > significant** bit of the gate matrix. See the [index](README.md#conventions).
@@ -40,8 +41,9 @@ fixed matrix and label; you construct concrete subclasses, not `Gate` itself.
 
 ### Construction contract
 
-- **Throws** `IllegalArgumentException` if a multi-qubit gate is created with
-  duplicate indexes (`"Creating gate that affects 2 or more qubits with the same
+- **Throws** `IllegalArgumentException` if any gate declared with more than one
+  index repeats an index, including single-qubit varargs such as
+  `new Hadamard(0, 0)` (`"Creating gate that affects 2 or more qubits with the same
   index"`).
 
 Single-qubit gate constructors accept a **varargs** of indexes: passing several
@@ -100,8 +102,8 @@ level.addGate(new Hadamard(0, 1, 2));           // same gate on qubits 0,1,2
 ## Parametric single-qubit gates
 
 Their 2×2 unitary is computed from the constructor parameters (angles in radians).
-Each takes varargs qubit indexes, like the fixed single-qubit gates. These unblock
-OpenQASM import (#6: `rx`/`ry`/`rz`/`p`/`u`) and the variational layer (#32).
+Each takes varargs qubit indexes, like the fixed single-qubit gates. Used by
+OpenQASM import/export (`rx`/`ry`/`rz`/`p`/`u`) and `ParametricCircuit`.
 
 ### `Rx`
 `new Rx(double theta, Integer... indexes)` — rotation about X:
@@ -189,6 +191,10 @@ declared **controls first, then targets** (controls are the most significant
 qubits). Generalizes `Toffoli`: `new MultiControlled(Constants.PAULI_X_MATRIX, 2,
 c1, c2, target)` equals `new Toffoli(c1, c2, target)`.
 
+- **Throws** `IllegalArgumentException` if the number of indexes is not
+  `numControls + log2(u.getRowDimension())`, if `numControls < 1`, or if `u` is
+  not square with a power-of-two dimension `>= 2`.
+
 ```java
 // C³(X): flip qubit 3 only when qubits 0, 1, 2 are all |1>
 level.addGate(new MultiControlled(Constants.PAULI_X_MATRIX, 3, 0, 1, 2, 3));
@@ -201,8 +207,12 @@ These wrap a user-supplied unitary matrix.
 ### `Oracle`
 
 `new Oracle(ComplexMatrix matrix, Integer... indexes)` — a black-box operator
-defined by `matrix`. The number of qubits is inferred as `log2(matrix.length)`,
-so the matrix must be `2^k x 2^k` and `indexes.length` must equal `k`.
+defined by `matrix`. The number of qubits is inferred as
+`log2(matrix.getRowDimension())`, so the matrix must be `2^k x 2^k` and
+`indexes.length` must equal `k`. The index count is not validated at
+construction: a mismatch for `k >= 2` fails at execution with an
+`IllegalArgumentException` from `QuantumRegister.applyOperator`, while a
+single-qubit oracle with several indexes is applied to each of them.
 
 ```java
 // A CNOT reused as an oracle over qubits 0 and 1
@@ -214,8 +224,9 @@ level.addGate(new Oracle(m, 0, 1));
 
 `new GenericGate(ComplexMatrix matrix, int size, Integer... qubitIndex)` — an
 explicitly-sized custom gate. `size` is the number of qubits (matrix must be
-`2^size x 2^size`). Used, for example, for the diffusion operator in Grover
-search.
+`2^size x 2^size`). This is not validated at construction; a mismatch fails at
+execution with an `IllegalArgumentException` from `QuantumRegister.applyOperator`.
+`UnitaryOperation.appendTo` emits `GenericGate`s for its uncontrolled steps.
 
 ```java
 level.addGate(new GenericGate(matrix, nQubits, qubitIndexes));
@@ -229,7 +240,7 @@ level.addGate(new GenericGate(matrix, nQubits, qubitIndexes));
 
 `new Measurement(Integer... indexes)` — a mid-circuit measurement gate. Its
 matrix is the identity; when the [simulator](simulator.md) encounters it, it
-calls [`QuantumRegister.measureQubitAtIndexes`](quantum.md#measurequbitatindexeslistinteger)
+calls [`QuantumRegister.measureQubitAtIndexes`](quantum.md#measurequbitatindexeslistinteger-indexes)
 on the listed qubits, collapsing them and renormalizing the residual state.
 
 ```java
@@ -246,7 +257,7 @@ level.addGate(new Measurement(0, 1)); // measure qubits 0 and 1 mid-circuit
 qubit to `|0>`, regardless of its current state. Like `Measurement`, it is
 non-unitary: its matrix is the identity and the [simulator](simulator.md)
 special-cases it by type, calling
-[`QuantumRegister.resetQubitAtIndexes`](quantum.md#resetqubitatindexeslistinteger).
+[`QuantumRegister.resetQubitAtIndexes`](quantum.md#resetqubitatindexeslistinteger-indexes).
 Reset works by collapsing the qubit in the Z basis and applying `X` if the
 outcome was 1, so the result is deterministically `|0>` (it does **not** record a
 measurement result in `getResult()`).
@@ -284,6 +295,7 @@ level.addGate(new Reset(0, 1)); // reset qubits 0 and 1 to |0> mid-circuit
 | `MultiControlled` | `MultiControlled(ComplexMatrix u, int numControls, Integer...)` | `numControls + log2(u)` | `MC` |
 | `Oracle` | `Oracle(ComplexMatrix, Integer...)` | inferred | `Oracle` |
 | `GenericGate` | `GenericGate(ComplexMatrix, int, Integer...)` | `size` | `Generic Gate` |
+| `ConditionalGate` | `ConditionalGate(Gate, Condition)` | as wrapped gate | label of the wrapped gate |
 
 The matrices backing the built-in gates are defined as public constants in
 `org.aitan.jqapi.utils.Constants` (e.g. `HADAMARD_MATRIX`, `PAULI_X_MATRIX`,
@@ -292,10 +304,29 @@ The matrices backing the built-in gates are defined as public constants in
 
 ## Stored measurement and classical guards
 
-`Measurement.into(qubit, classicalBit)` stores a single measurement outcome.
+`Measurement.into(qubit, classicalBit)` stores a single measurement outcome; it
+throws `IllegalArgumentException` unless both indexes are in `[0, 30)`.
+`classicalTarget()` returns the classical destination, or `null` for a
+measurement without one.
 `new ConditionalGate(unitaryGate, new Condition(classicalBit, expected))` applies
-that placement only if its addressed bit equals `expected` (0 or 1). The condition
-and classical destination are immutable. A guard cannot wrap measurement, reset,
-or another guard. Register bounds and same-level dependencies are validated by
+that placement only if its addressed bit equals `expected` (0 or 1). `Condition`
+throws `IllegalArgumentException` unless `bitIndex` is in `[0, 30)` and
+`expected` is 0 or 1. The condition and classical destination are immutable.
+A guard cannot wrap measurement, reset, or another guard. Register bounds and same-level dependencies are validated by
 `Circuit` and rechecked before simulation. See the
 [classical contract](classical-design.md) and [example](../manual/examples.md#10-classical-feed-forward).
+
+### `ConditionalGate`
+
+`new ConditionalGate(Gate gate, Condition condition)` — a unitary gate placement
+guarded by a classical equality predicate. It reuses the wrapped gate's matrix,
+indexes, qubit count and label (`getType()`).
+
+| Method | Returns | Description |
+|--------|---------|-------------|
+| `gate()` | `Gate` | The wrapped unitary gate. |
+| `condition()` | `Condition` | The classical predicate (`bitIndex()`, `expected()`). |
+
+- **Throws** `IllegalArgumentException` if `gate` is a measurement, a reset or
+  another `ConditionalGate` (`"Conditions require a non-nested unitary gate"`),
+  and `NullPointerException` for a null gate or condition.

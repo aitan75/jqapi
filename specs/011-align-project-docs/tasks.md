@@ -53,15 +53,15 @@ Documentation set (FR-001): `README.md`, `CHANGELOG.md`, `jqapi-web/README.md`, 
 
 **Independent Test**: A reviewer picks five findings from `audit.md` and confirms each against its `source`.
 
-- [ ] T005 [US1] Audit `README.md` against `pom.xml`, `jqapi-web/package.json`, `.github/workflows/*.yml` and `src/main/java/`: requirements, commands, *What's inside* (missing observables, parametric circuits, composable unitaries, Trotter evolution, the linter, Studio live state views, teleportation and budgets), the *Documentation* link list (missing observables, OpenQASM reference, browser bridge, classical design), *Size limits* and *Supported gates*. Add findings to `audit.md`.
+- [X] T005 [US1] Audit `README.md` against `pom.xml`, `jqapi-web/package.json`, `.github/workflows/*.yml` and `src/main/java/`: requirements, commands, *What's inside* (missing observables, parametric circuits, composable unitaries, Trotter evolution, the linter, Studio live state views, teleportation and budgets), the *Documentation* link list (missing observables, OpenQASM reference, browser bridge, classical design), *Size limits* and *Supported gates*. Add findings to `audit.md`.
 - [X] T006 [US1] Audit `CHANGELOG.md` against `git log v1.1.1..HEAD --merges` and `git show v1.1.1:CHANGELOG.md` using research R1 and R2; add one finding per missing or misplaced entry to `audit.md`.
-- [ ] T007 [US1] Audit `jqapi-web/README.md` against `jqapi-web/package.json`, `jqapi-web/src/` and `docs/manual/studio.md` (feature list, scripts, Node version, regeneration steps, phase labels per research R7); add findings to `audit.md`.
-- [ ] T008 [US1] Audit `docs/api/README.md`, `docs/api/quantum.md`, `docs/api/gates.md`, `docs/api/simulator.md`, `docs/api/math.md` against the matching classes in `src/main/java/org/aitan/jqapi/{quantum,math}/`: every named type and method exists with the documented parameters, return type and exceptions (FR-009); limits match `JQAPIConfig`. Add findings to `audit.md`.
-- [ ] T009 [US1] Audit `docs/api/visualization.md`, `docs/api/openqasm.md`, `docs/api/observables.md`, `docs/api/browser-bridge.md`, `docs/api/classical-design.md` and `docs/api/109-param-circuit.md` against `src/main/java/org/aitan/jqapi/{visualization,observable,quantum/classical}/` and `jqapi-wasm/src/main/java/org/aitan/jqapi/wasm/` (exports, error codes, `BrowserBudget` limits, JSON fields); add findings to `audit.md`.
-- [ ] T010 [US1] Audit `docs/manual/*.md` (README, concepts, examples, openqasm, studio, scientific-validation, build-integrity, `109-parametric.md`, `109-reuse-measurement.md`): instructions, versions, class and method names in snippets, and whether any snippet presented as a complete program needs compiling (research R10). Add findings to `audit.md`.
-- [ ] T011 [US1] Audit `docs/benchmarks/**` and `docs/java-25-review.md`, whose `data-model.md` Documentation file.kind is historical record: each states its date and commit; only factual errors about their own date get `correct`, everything else `keep-historical` (`data-model.md` Discrepancy finding.disposition and `.reason`). Add findings to `audit.md`.
-- [ ] T012 [US1] Record in `audit.md` *Out of scope notes* the stale `AGENTS.md` facts (research R11) and any code defect found by T005–T011 with disposition `defer` and a note that it needs a separate change (FR-014).
-- [ ] T013 [US1] Review `audit.md`: every finding has a `disposition` from `data-model.md` Discrepancy finding.disposition and a `reason` where that field requires one; no finding is left `open`.
+- [X] T007 [US1] Audit `jqapi-web/README.md` against `jqapi-web/package.json`, `jqapi-web/src/` and `docs/manual/studio.md` (feature list, scripts, Node version, regeneration steps, phase labels per research R7); add findings to `audit.md`.
+- [X] T008 [US1] Audit `docs/api/README.md`, `docs/api/quantum.md`, `docs/api/gates.md`, `docs/api/simulator.md`, `docs/api/math.md` against the matching classes in `src/main/java/org/aitan/jqapi/{quantum,math}/`: every named type and method exists with the documented parameters, return type and exceptions (FR-009); limits match `JQAPIConfig`. Add findings to `audit.md`.
+- [X] T009 [US1] Audit `docs/api/visualization.md`, `docs/api/openqasm.md`, `docs/api/observables.md`, `docs/api/browser-bridge.md`, `docs/api/classical-design.md` and `docs/api/109-param-circuit.md` against `src/main/java/org/aitan/jqapi/{visualization,observable,quantum/classical}/` and `jqapi-wasm/src/main/java/org/aitan/jqapi/wasm/` (exports, error codes, `BrowserBudget` limits, JSON fields); add findings to `audit.md`.
+- [X] T010 [US1] Audit `docs/manual/*.md` (README, concepts, examples, openqasm, studio, scientific-validation, build-integrity, `109-parametric.md`, `109-reuse-measurement.md`): instructions, versions, class and method names in snippets, and whether any snippet presented as a complete program needs compiling (research R10). Add findings to `audit.md`.
+- [X] T011 [US1] Audit `docs/benchmarks/**` and `docs/java-25-review.md`, whose `data-model.md` Documentation file.kind is historical record: each states its date and commit; only factual errors about their own date get `correct`, everything else `keep-historical` (`data-model.md` Discrepancy finding.disposition and `.reason`). Add findings to `audit.md`.
+- [X] T012 [US1] Record in `audit.md` *Out of scope notes* the stale `AGENTS.md` facts (research R11) and any code defect found by T005–T011 with disposition `defer` and a note that it needs a separate change (FR-014).
+- [X] T013 [US1] Review `audit.md`: every finding has a `disposition` from `data-model.md` Discrepancy finding.disposition and a `reason` where that field requires one; no finding is left `open`.
 
 **Checkpoint**: Audit complete; US2–US5 resolve its `correct`/`remove` findings.
 
@@ -97,15 +97,15 @@ Documentation set (FR-001): `README.md`, `CHANGELOG.md`, `jqapi-web/README.md`, 
 
 ### Test for User Story 3
 
-- [ ] T020 [US3] Rerun quickstart V2 and confirm the README Node statement (20.19+ with no CI note) and any other T005/T007 version findings appear; record in `audit.md`.
+- [X] T020 [US3] Rerun quickstart V2 and confirm the README Node statement (20.19+ with no CI note) and any other T005/T007 version findings appear; record in `audit.md`.
 
 ### Implementation for User Story 3
 
-- [ ] T021 [P] [US3] In `README.md`: update *What's inside* with the capabilities missing per T005 (observables, parametric circuits, composable unitaries, Trotter evolution, circuit linter, Studio live state views, guided teleportation and browser budgets), each linked to its existing reference section; complete the *Documentation* list with links to `docs/api/observables.md`, `docs/api/openqasm.md`, `docs/api/browser-bridge.md`, `docs/api/classical-design.md`; state Node 20.19+ as the minimum and that CI uses Node 22 (research R3); apply the other T005 `correct` findings.
-- [ ] T022 [P] [US3] In `jqapi-web/README.md`: rewrite the introduction to summarize current Studio features and link `../docs/manual/studio.md` instead of repeating it; describe `src/wasm/jqapi.js` as TeaVM-generated JavaScript; remove "Phase 2b" and "Issue #5 phase 2c" (research R7); apply the other T007 `correct` findings.
-- [ ] T023 [P] [US3] In `docs/manual/README.md`: add Trotter evolution, composable unitaries and the circuit linter to *Manual contents* or point to their sections in `examples.md`/`openqasm.md` (research R6); apply the T010 `correct` findings for requirements and installation.
-- [ ] T024 [US3] Run quickstart V3 on JDK 25, Maven 3.9+ and Node 22 and record each command in `audit.md` as `data-model.md` Example check record.location (page and command), Example check record.method `run` and Example check record.result; a command that cannot run locally is `unexecuted` with its reason (spec edge case). Fix any page whose command fails as written.
-- [ ] T025 [US3] Rerun quickstart V2; every printed version matches a build or CI fact, is historical, or is explained. Set `data-model.md` Discrepancy finding.resolution for the US3 findings in `audit.md`.
+- [X] T021 [P] [US3] In `README.md`: update *What's inside* with the capabilities missing per T005 (observables, parametric circuits, composable unitaries, Trotter evolution, circuit linter, Studio live state views, guided teleportation and browser budgets), each linked to its existing reference section; complete the *Documentation* list with links to `docs/api/observables.md`, `docs/api/openqasm.md`, `docs/api/browser-bridge.md`, `docs/api/classical-design.md`; state Node 20.19+ as the minimum and that CI uses Node 22 (research R3); apply the other T005 `correct` findings.
+- [X] T022 [P] [US3] In `jqapi-web/README.md`: rewrite the introduction to summarize current Studio features and link `../docs/manual/studio.md` instead of repeating it; describe `src/wasm/jqapi.js` as TeaVM-generated JavaScript; remove "Phase 2b" and "Issue #5 phase 2c" (research R7); apply the other T007 `correct` findings.
+- [X] T023 [P] [US3] In `docs/manual/README.md`: add Trotter evolution, composable unitaries and the circuit linter to *Manual contents* or point to their sections in `examples.md`/`openqasm.md` (research R6); apply the T010 `correct` findings for requirements and installation.
+- [X] T024 [US3] Run quickstart V3 on JDK 25, Maven 3.9+ and Node 22 and record each command in `audit.md` as `data-model.md` Example check record.location (page and command), Example check record.method `run` and Example check record.result; a command that cannot run locally is `unexecuted` with its reason (spec edge case). Fix any page whose command fails as written.
+- [X] T025 [US3] Rerun quickstart V2; every printed version matches a build or CI fact, is historical, or is explained. Set `data-model.md` Discrepancy finding.resolution for the US3 findings in `audit.md`.
 
 **Checkpoint**: A new contributor can follow the README alone (SC-005).
 
@@ -119,17 +119,17 @@ Documentation set (FR-001): `README.md`, `CHANGELOG.md`, `jqapi-web/README.md`, 
 
 ### Test for User Story 4
 
-- [ ] T026 [US4] Rerun quickstart V1 and V4; confirm `broken 4` and the seven undocumented types; record in `audit.md`.
+- [X] T026 [US4] Rerun quickstart V1 and V4; confirm `broken 4` and the seven undocumented types; record in `audit.md`.
 
 ### Implementation for User Story 4
 
-- [ ] T027 [US4] In `docs/api/quantum.md`, rename the heading `measureQubitAtIndexes(List<Integer> indexes)` to the `measureQubitAtIndexes(List<Integer>)` form so the existing anchors resolve, and add a `resetQubitAtIndexes(List<Integer>)` section after it describing the method at `src/main/java/org/aitan/jqapi/quantum/QuantumRegister.java:499` (parameters, effect, exceptions from its Javadoc). Check `git grep -n 'measurequbitatindexes'` for other inbound anchors.
-- [ ] T028 [US4] Rerun quickstart V1 against `docs/api/simulator.md` and `docs/api/gates.md`; if an anchor still fails, update the link in that file to the heading's actual slug.
-- [ ] T029 [P] [US4] In `docs/api/classical-design.md`, document `ClassicalRecord` and `ConditionPredicate` from `src/main/java/org/aitan/jqapi/quantum/classical/` (purpose, public methods, where users meet them), and list both in `docs/api/README.md`.
-- [ ] T030 [P] [US4] In `docs/api/visualization.md`, document `UnsupportedSpecVersionException` as thrown by `CircuitSpec` construction and `CircuitSpecJson.fromJson` for versions other than 1 and 2 (`src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:11`, `CircuitSpecJson.java:224`).
-- [ ] T031 [US4] Record in `audit.md` `OperatorExecutor`, `ParallelOperatorExecutor`, `SequentialOperatorExecutor` and `JsonParser` as public implementation details intentionally undocumented with disposition `out-of-scope` and the research R5 reason.
-- [ ] T032 [US4] Apply the remaining T008 and T009 `correct` findings in the `docs/api/*.md` files they name.
-- [ ] T033 [US4] Sample 10 documented API names, error codes or JSON fields across `docs/api/` and confirm each against source; record the sample and result in `audit.md` (SC-004). Rerun V1 and V4: `broken 0`; V4 prints only the four types recorded in T031. Set `data-model.md` Discrepancy finding.resolution for the US4 findings in `audit.md`.
+- [X] T027 [US4] In `docs/api/quantum.md`, rename the heading `measureQubitAtIndexes(List<Integer> indexes)` to the `measureQubitAtIndexes(List<Integer>)` form so the existing anchors resolve, and add a `resetQubitAtIndexes(List<Integer>)` section after it describing the method at `src/main/java/org/aitan/jqapi/quantum/QuantumRegister.java:499` (parameters, effect, exceptions from its Javadoc). Check `git grep -n 'measurequbitatindexes'` for other inbound anchors.
+- [X] T028 [US4] Rerun quickstart V1 against `docs/api/simulator.md` and `docs/api/gates.md`; if an anchor still fails, update the link in that file to the heading's actual slug.
+- [X] T029 [P] [US4] In `docs/api/classical-design.md`, document `ClassicalRecord` and `ConditionPredicate` from `src/main/java/org/aitan/jqapi/quantum/classical/` (purpose, public methods, where users meet them), and list both in `docs/api/README.md`.
+- [X] T030 [P] [US4] In `docs/api/visualization.md`, document `UnsupportedSpecVersionException` as thrown by `CircuitSpec` construction and `CircuitSpecJson.fromJson` for versions other than 1 and 2 (`src/main/java/org/aitan/jqapi/visualization/spec/CircuitSpec.java:11`, `CircuitSpecJson.java:224`).
+- [X] T031 [US4] Record in `audit.md` `OperatorExecutor`, `ParallelOperatorExecutor`, `SequentialOperatorExecutor` and `JsonParser` as public implementation details intentionally undocumented with disposition `out-of-scope` and the research R5 reason.
+- [X] T032 [US4] Apply the remaining T008 and T009 `correct` findings in the `docs/api/*.md` files they name.
+- [X] T033 [US4] Sample 10 documented API names, error codes or JSON fields across `docs/api/` and confirm each against source; record the sample and result in `audit.md` (SC-004). Rerun V1 and V4: `broken 0`; V4 prints only the four types recorded in T031. Set `data-model.md` Discrepancy finding.resolution for the US4 findings in `audit.md`.
 
 **Checkpoint**: Reference pages resolve and match the source.
 
@@ -143,16 +143,16 @@ Documentation set (FR-001): `README.md`, `CHANGELOG.md`, `jqapi-web/README.md`, 
 
 ### Test for User Story 5
 
-- [ ] T034 [US5] Rerun quickstart V6; confirm the three `109-*` pages and the phase-label lines; record in `audit.md`.
+- [X] T034 [US5] Rerun quickstart V6; confirm the three `109-*` pages and the phase-label lines; record in `audit.md`.
 
 ### Implementation for User Story 5
 
-- [ ] T035 [US5] `git mv docs/api/109-param-circuit.md docs/api/parametric-circuit.md`, `git mv docs/manual/109-parametric.md docs/manual/parametric-circuits.md`, `git mv docs/manual/109-reuse-measurement.md docs/manual/parametric-reuse-measurement.md`; remove `(#109)` from their titles.
-- [ ] T036 [US5] Update every inbound link found by `git grep -n '109-'` in the documentation set, including `docs/api/README.md`, `docs/manual/README.md`, `README.md` and the renamed pages' links to each other.
-- [ ] T037 [US5] At the top of `docs/manual/parametric-reuse-measurement.md`, state that the figures apply to the recorded date and commit and are not a current performance claim; confirm `docs/benchmarks/*/README.md` and `docs/java-25-review.md` already do so or fix per T011 findings.
-- [ ] T038 [P] [US5] In `docs/api/openqasm.md`, retitle *Classical execution: phases A and B* and replace "Phase A/B" with the supported features (unitary gates, reset and measurement; one-bit `if` conditions); update any inbound anchor found by `git grep -n 'phases-a-and-b'`.
-- [ ] T039 [P] [US5] In `docs/manual/openqasm.md`, replace the "Phase A / phase B" sentences at lines 40–41 with the supported features.
-- [ ] T040 [US5] Rerun quickstart V6 and V1; both show the expected results. Set `data-model.md` Discrepancy finding.resolution for the US5 findings in `audit.md`.
+- [X] T035 [US5] `git mv docs/api/109-param-circuit.md docs/api/parametric-circuit.md`, `git mv docs/manual/109-parametric.md docs/manual/parametric-circuits.md`, `git mv docs/manual/109-reuse-measurement.md docs/manual/parametric-reuse-measurement.md`; remove `(#109)` from their titles.
+- [X] T036 [US5] Update every inbound link found by `git grep -n '109-'` in the documentation set, including `docs/api/README.md`, `docs/manual/README.md`, `README.md` and the renamed pages' links to each other.
+- [X] T037 [US5] At the top of `docs/manual/parametric-reuse-measurement.md`, state that the figures apply to the recorded date and commit and are not a current performance claim; confirm `docs/benchmarks/*/README.md` and `docs/java-25-review.md` already do so or fix per T011 findings.
+- [X] T038 [P] [US5] In `docs/api/openqasm.md`, retitle *Classical execution: phases A and B* and replace "Phase A/B" with the supported features (unitary gates, reset and measurement; one-bit `if` conditions); update any inbound anchor found by `git grep -n 'phases-a-and-b'`.
+- [X] T039 [P] [US5] In `docs/manual/openqasm.md`, replace the "Phase A / phase B" sentences at lines 40–41 with the supported features.
+- [X] T040 [US5] Rerun quickstart V6 and V1; both show the expected results. Set `data-model.md` Discrepancy finding.resolution for the US5 findings in `audit.md`.
 
 **Checkpoint**: All stories complete.
 
@@ -160,10 +160,10 @@ Documentation set (FR-001): `README.md`, `CHANGELOG.md`, `jqapi-web/README.md`, 
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T041 Run quickstart V1–V6 in full on the branch and record final results in `audit.md`; every `correct`/`remove` finding has a `data-model.md` Discrepancy finding.resolution (SC-001).
-- [ ] T042 Run `mvn -B verify` from the worktree root and confirm the result matches `main` (SC-006); CI runs the remaining suites on the PR.
-- [ ] T043 Run `git diff --name-only main...HEAD` and confirm only documentation-set files and `specs/011-align-project-docs/` changed (contract C8); confirm no `.java`, `pom.xml`, `package.json`, lockfile or `jqapi-web/src/wasm/jqapi.js` change.
-- [ ] T044 Write the PR description: link each user story to its quickstart check with the red baseline and green result (constitution VI review rule), and list the `defer` and out-of-scope notes from `audit.md`.
+- [X] T041 Run quickstart V1–V6 in full on the branch and record final results in `audit.md`; every `correct`/`remove` finding has a `data-model.md` Discrepancy finding.resolution (SC-001).
+- [X] T042 Run `mvn -B verify` from the worktree root and confirm the result matches `main` (SC-006); CI runs the remaining suites on the PR.
+- [X] T043 Run `git diff --name-only main...HEAD` and confirm only documentation-set files and `specs/011-align-project-docs/` changed (contract C8); confirm no `.java`, `pom.xml`, `package.json`, lockfile or `jqapi-web/src/wasm/jqapi.js` change.
+- [X] T044 Write the PR description: link each user story to its quickstart check with the red baseline and green result (constitution VI review rule), and list the `defer` and out-of-scope notes from `audit.md`.
 
 ---
 

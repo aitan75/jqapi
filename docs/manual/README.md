@@ -6,8 +6,8 @@ on a bundled local state-vector simulator — no quantum hardware or cloud accou
 required.
 
 This manual is task-oriented and assumes you know Java but **not** quantum
-computing. It builds up the concepts progressively and ends with complete,
-runnable examples taken from the library's own test suite.
+computing. It builds up the concepts progressively and ends with worked
+examples adapted from the library's own test suite.
 
 ## Manual contents
 
@@ -16,10 +16,10 @@ runnable examples taken from the library's own test suite.
 3. [Installation & build](#installation--build)
 4. [Your first program: a quantum coin flip](#your-first-program-a-quantum-coin-flip)
 5. [Core concepts](concepts.md) — qubits, gates, circuits, levels, registers, the simulator, measurement
-6. [Worked examples](examples.md) — Bell state, two-coin flip, quantum teleportation, Deutsch–Jozsa, Grover search, QFT
+6. [Worked examples](examples.md) — Bell state, two-coin flip, quantum teleportation, Deutsch–Jozsa, Grover search, QFT, reproducible shot sampling, classical feed-forward, expectation values, phase estimation with composable unitaries (`UnitaryOperation`), Hamiltonian time evolution (`TrotterEvolution`)
 7. [OpenQASM 2 import/export](openqasm.md) — load and save circuits as OpenQASM 2, classical conditions, educational circuit hints
    - [Studio](studio.md) — editable QASM, observables, cancellation and browser limits
-8. [Reusable parameterized circuits](109-parametric.md) — named bindings, concrete JSON and reuse measurements
+8. [Reusable parameterized circuits](parametric-circuits.md) — named bindings, concrete JSON and reuse measurements
 9. [Reference](#reference)
 
 For the class-by-class API, see the [API Reference](../api/README.md).
@@ -52,6 +52,8 @@ The library also ships a few ready-made algorithms in the
 
 - **Java 25+**
 - **Maven 3.9+**
+- For the browser editor only: **Node.js 20.19+ or 22.12+** and npm
+- To rebuild the WASM engine only: **JDK 25** exactly
 
 jqapi has no third-party runtime dependencies — it relies only on the Java 25
 standard library. (JUnit is used for tests only.)
@@ -108,12 +110,6 @@ npm run dev       # http://localhost:5173
 See the [Installation section of the top-level README](../../README.md#installation)
 for all three layers (library, full product, and rebuilding the WASM engine under
 JDK 25).
-
-The Studio's **Multi-qubit** gate palette includes a forward QFT macro. Set its
-contiguous register width and place it on the register's most-significant wire;
-the editor expands it into the exact gate sequence. See the
-[QFT worked example](examples.md#8-quantum-fourier-transform) for the matching
-Java API.
 
 ---
 

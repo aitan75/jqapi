@@ -93,7 +93,7 @@ enough for normal CI. Runtime dependencies remain unchanged.
 | Density matrices / noise | Pinned channel parameters and Kraus conventions; trace, Hermiticity and positivity residuals; compare density entries or a declared trace/Frobenius norm, never global-phase-align density matrices. Include zero-noise identity, a nontrivial mixed state and statistical trajectory-vs-density checks. |
 
 Future fixtures arrive with their features; this initial baseline does not wait
-for all algorithms, noise, or issue #113.
+for all algorithms, noise, or the Studio execution policy.
 
 ## Optional JVM and browser measurements
 

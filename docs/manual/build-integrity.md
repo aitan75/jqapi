@@ -1,8 +1,9 @@
 # Build integrity — Maven artifact checksum verification
 
-jqapi verifies the **byte integrity** of every Maven plugin and dependency it
-resolves, using Maven Resolver's native *trusted checksums* feature (Maven
-3.9+). No third-party plugin is involved.
+jqapi verifies the **byte integrity** of the Maven plugins and dependencies
+recorded in its lockfile, using Maven Resolver's native *trusted checksums*
+feature (Maven 3.9+); artifacts not recorded are allowed. No third-party plugin
+is involved.
 
 ## How it works
 
@@ -37,5 +38,4 @@ the artifacts you intended to bump.
   the lockfile is not blocked; mitigated by pinned versions in `pom.xml`,
   `maven-enforcer` `requireUpperBoundDeps`, and code review of `pom.xml` changes.
 
-See the design record in
-`docs/superpowers/specs/2026-07-09-issue-23-maven-checksum-verification-design.md`.
+Background: [issue #23](https://github.com/aitan75/jqapi/issues/23).

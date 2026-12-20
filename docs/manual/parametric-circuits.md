@@ -1,10 +1,19 @@
 # Reusing parameterized circuits
 
 Create a `ParametricCircuit` once, then call `bind` for each set of named angles.
-This API can supply repeated circuit evaluations for #32 and #51 without
-requiring either consumer algorithm. Bindings do not share simulator state.
+This API supplies repeated circuit evaluations to algorithms that run the same
+circuit with many parameter sets, without depending on any such algorithm.
+Bindings do not share simulator state.
 
 ```java
+import java.util.List;
+import java.util.Map;
+import org.aitan.jqapi.JQAPIConfig;
+import org.aitan.jqapi.quantum.Circuit;
+import org.aitan.jqapi.quantum.ParametricCircuit;
+import org.aitan.jqapi.quantum.ParametricCircuit.ParametricGate;
+import org.aitan.jqapi.visualization.spec.CircuitSpec;
+
 var config = JQAPIConfig.sequential(2);
 var template = new ParametricCircuit(2, config, List.of(
     new ParametricGate("RX", new int[]{0}, "rotation"),
@@ -25,7 +34,7 @@ For save/load, serialize `saved` using `CircuitSpecJson.toJson` and read it with
 `CircuitSpecJson.fromJson`, then use `CircuitSpecs.toCircuit(spec, config)`.
 The spec preserves concrete angles and topology. Symbolic template JSON is
 unsupported; the concrete spec does not claim to retain parameter names.
-See the [API contract](../api/109-param-circuit.md) for validation details and
+See the [API contract](../api/parametric-circuit.md) for validation details and
 why exporting the runtime circuit instead is lossy.
 
 ## Run the standalone consumer
@@ -41,7 +50,7 @@ The example binds arbitrary parameter names, executes the circuit and verifies
 the concrete JSON round-trip. It is outside Maven's source roots, so run this
 command separately to check compilation and execution.
 
-## Reuse measurement (#112 methodology)
+## Reuse measurement
 
 Use the example's optional measurement mode; timing is separate from correctness
 tests and never acts as a CI pass/fail threshold:
@@ -68,5 +77,5 @@ This is an exploratory local measurement, not a speedup claim or a capacity
 limit. JVM compilation, garbage collection and machine load can affect results;
 compare repeated runs on the same named environment and report the spread.
 
-A [recorded local run](109-reuse-measurement.md) includes all samples and the
+A [recorded local run](parametric-reuse-measurement.md) includes all samples and the
 exact implementation commit.

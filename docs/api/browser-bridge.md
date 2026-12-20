@@ -18,15 +18,24 @@ has no additional runtime dependency.
 | `expectation(specJson,observableJson)` | Exact value and per-term values |
 | `sampleExpectation(specJson,observableJson,shots)` | Estimate, standard error, total shots and per-term statistics |
 
-Errors have shape `{ok:false,error:{code,detail?}}`. `INVALID_QASM` includes a
-parser/serializer diagnostic and never returns partial data. Existing invalid
-spec/shot/observable/version codes remain. Limits use `INPUT_LIMIT_EXCEEDED`.
-Exact expectations on non-unitary circuits use `NON_UNITARY_CIRCUIT`; sampling
-can still succeed.
+Errors have shape `{ok:false,error:{code,detail?}}`. Only `INVALID_QASM` carries
+`detail` (a parser/serializer diagnostic); no error returns partial data.
+
+| Code | Returned by | Cause |
+| --- | --- | --- |
+| `INVALID_CIRCUIT_SPEC` | `lint`, `run`, `trace`, `sample`, `expectation`, `sampleExpectation` | Malformed or invalid `CircuitSpec` JSON |
+| `UNSUPPORTED_SPEC_VERSION` | All exports that read a spec | `version` other than 1 or 2 (`UnsupportedSpecVersionException`) |
+| `INVALID_QASM` | `importQasm`, `lintQasm`, `exportQasm` | Unsupported or malformed OpenQASM; for `exportQasm`, also invalid spec JSON or a gate that cannot be exported |
+| `INVALID_SHOT_COUNT` | `sample`, `sampleExpectation` | Shots outside 1–10,000 (`sample`) or 2–10,000 (`sampleExpectation`) |
+| `INVALID_OBSERVABLE` | `expectation`, `sampleExpectation` | Malformed observable, or its `numQubits` differs from the circuit |
+| `NON_UNITARY_CIRCUIT` | `expectation` | Circuit contains measurement, reset or conditions; sampling can still succeed |
+| `INPUT_LIMIT_EXCEEDED` | All exports except `capabilities` | A `BrowserBudget` or core limit is exceeded |
+| `SIMULATION_FAILED` | All exports except `capabilities`; web wrappers | Any other failure, including an unreadable bridge response |
+| `CANCELLED`, `TIMEOUT` | Web client `startJob` only | See below |
 
 `BrowserBudget` is the policy source; a compiled TeaVM/web test compares its
-`capabilities()` against UI limits. **The browser bridge's previous 24-qubit
-guard is narrowed to eight**, including consumers outside Studio.
+`capabilities()` against UI limits. The bridge accepts at most **8 qubits and 8
+classical bits** for every consumer, not only Studio.
 
 | Resource | Limit | Enforcement |
 | --- | --- | --- |
@@ -63,12 +72,11 @@ elapsed time, while input/work/output guards always apply.
 
 After QASM parsing the editor checks its narrower classical/gate capabilities.
 Classical addresses are never remapped. v2 without classical bits is represented
-as v1 on the existing unitary canvas, preserving all operations and parameters.
-JSON import validation is also stricter for `MULTI_CONTROLLED`: the editor accepts
-only X base matrices or single-control phase matrices. Other base matrices now
-fail instead of being reconstructed incorrectly as controlled X. This is an
-editor compatibility change; the core and bridge retain their broader matrix
-support. Failed imports preserve the current model.
+as v1 on the unitary canvas, preserving all operations and parameters.
+Studio imports `MULTI_CONTROLLED` only with an X base matrix or a single-control
+phase matrix; other base matrices are rejected rather than reconstructed as
+controlled X. The core and bridge accept any valid base matrix. Failed imports
+preserve the current model.
 See [Studio usage](../manual/studio.md), the
 [September 28 baseline](../benchmarks/2026-09-28/README.md) and
 [September 30 measurements](../benchmarks/2026-09-30/README.md).
