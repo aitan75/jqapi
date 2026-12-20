@@ -8,7 +8,7 @@ the published release notes and source archives.
 ### Added
 
 - Live web state views: reduced Bloch sphere for any qubit, probability/phase heatmap, and a seeded per-operation timeline with discrete measurement outcomes.
-- Guided teleportation with editable input angles, implicit classical bits and conditional X/Z corrections, plus fidelity against Bob's reduced state (#125).
+- Guided teleportation with editable input angles, implicit classical bits and conditional X/Z corrections, plus fidelity against Bob's reduced state.
 - `LocalSimulator.execute(OperationListener)` and a bounded TeaVM `trace` export; editor save/load supports the implicit CircuitSpec v2 classical subset.
 - OpenQASM 2 import and export for a documented subset, including measurement,
   reset, and one-bit `if` conditions (`OpenQasmParser`, `OpenQasmSerializer`).
@@ -21,26 +21,26 @@ the published release notes and source archives.
 - Scientific reference tests against committed analytic and pinned Qiskit
   fixtures, and reproducible JVM/browser benchmarks with a documented baseline.
 - Studio OpenQASM 2 import/export: failed or unsupported imports keep the
-  current circuit, and unsupported exports fail explicitly (#113).
+  current circuit, and unsupported exports fail explicitly.
 - Studio simulations run in cancellable Web Workers with a deadline, under a
   measured browser budget (qubits, shots, depth, dense-matrix cells, work, trace
-  and result size) exposed by the bridge `capabilities` export (#113).
+  and result size) exposed by the bridge `capabilities` export.
 - `UnitaryOperation`: reusable unitaries built from gates, circuits or
   permutations, with composition, adjoint, powers, controlled powers and
-  remapping onto non-adjacent qubits, without full-system matrices (#111).
+  remapping onto non-adjacent qubits, without full-system matrices.
 - `TrotterEvolution`: first- and second-order Trotter–Suzuki approximations of
   `exp(-i H t)` for a `PauliSum` Hamiltonian, plus exact Pauli exponentials,
-  returned as `UnitaryOperation` (#50).
+  returned as `UnitaryOperation`.
 - `CircuitLinter`: educational hints for likely mistakes in a `CircuitSpec` or
   OpenQASM program, without running it. The TeaVM bridge exports `lint` and
-  `lintQasm`, and the studio's QASM editor shows the hints (#127).
+  `lintQasm`, and the studio's QASM editor shows the hints.
 
 ### Changed
 
 - The browser bridge is limited to 8 quantum and classical bits and the
   trace snapshot budget is 65,536 amplitudes; JVM defaults are unchanged. JSON
   `MULTI_CONTROLLED` imports into Studio accept only X or single-control phase
-  matrices (#113). Circuits beyond these limits, or with other multi-controlled
+  matrices. Circuits beyond these limits, or with other multi-controlled
   matrices, still run with the JVM library.
 - Corrected the documented TeaVM requirement to JDK 25 exactly and refreshed the
   README with a studio overview and shots demo.

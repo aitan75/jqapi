@@ -145,7 +145,7 @@ A reader finds pages by topic rather than by internal issue number, and historic
 - **SC-003**: 0 broken relative links or anchors in the documentation set.
 - **SC-004**: A reviewer sampling 10 documented API names, versions or commands finds 0 mismatches with the repository.
 - **SC-005**: A new contributor can install the library and start Studio by following only the README, on the stated tool versions, without consulting the source or CI files.
-- **SC-006**: No file outside the documentation set is changed, and the library, bridge and Studio test suites give the same results before and after.
+- **SC-006**: Changes are limited to the documentation set and the feature directory `specs/011-align-project-docs/` for the audit and its supporting artifacts. The library, bridge and Studio test suites give the same results before and after.
 
 ## Assumptions
 

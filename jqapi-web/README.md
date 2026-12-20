@@ -6,7 +6,9 @@ build of the jqapi simulator (`src/wasm/jqapi.js`), under a fixed browser budget
 
 ## Develop
 
-Requires Node 20.19+ or 22.12+ (CI uses Node 22).
+Studio runs on Node 20.19+ within Node 20, or Node 22.12+.
+For the full development suite, use Node 20.19–20.x, 22.12–22.x, or 24+. CI
+uses Node 22.
 
 ```bash
 npm ci --ignore-scripts
@@ -41,8 +43,9 @@ Regenerate it when the bridge or core changes (requires JDK 25 — TeaVM 0.15
 runs under JDK 25 only):
 
 ```bash
-# from the repository root
-JAVA_HOME=<path-to-jdk-25> mvn -f jqapi-wasm/pom.xml -B clean package
+# from the repository root, with JAVA_HOME set to JDK 25
+mvn -DskipTests install
+mvn -f jqapi-wasm/pom.xml -B clean package
 cp jqapi-wasm/target/js/jqapi.js jqapi-web/src/wasm/jqapi.js
 ```
 

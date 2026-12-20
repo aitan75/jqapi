@@ -31,10 +31,13 @@ probabilities for `|00⟩` and `|11⟩` next to the counts observed over 1000 sh
 ### Quick start
 
 ```bash
-# try the studio in your browser (Node 20.19+ or 22.12+; CI uses Node 22)
+# try the studio in your browser (Node 20.19+ within Node 20, or Node 22.12+)
 cd jqapi-web && npm ci --ignore-scripts && npm run dev   # http://localhost:5173
+```
 
-# or install the library into ~/.m2 (Java 25+, Maven 3.9+)
+Install the library from the repository root with Java 25+ and Maven 3.9+.
+
+```bash
 mvn -DskipTests install
 ```
 
@@ -56,7 +59,7 @@ jqapi ships in layers — install only what your use case needs.
 | Use case | What you install | Toolchain |
 |----------|------------------|-----------|
 | Embed the quantum simulator in a JVM application | the **library** (`org.aitan:jqapi`) | Java 25+, Maven 3.9+ |
-| Run or develop the browser **circuit editor** | the **full product** (`jqapi-web`, with the WASM engine already bundled) | Node.js 20.19+ or 22.12+ (CI uses Node 22), npm |
+| Run or develop the browser **circuit editor** | the **full product** (`jqapi-web`, with the WASM engine already bundled) | Node.js 20.19+ within Node 20, or Node 22.12+ (CI uses Node 22), npm |
 | Rebuild the WASM engine after changing the core | the **engine build** (`jqapi-wasm`) | JDK **25** (exactly), Node.js |
 
 ### 1. The library only (JVM projects)
@@ -109,11 +112,12 @@ See the [`jqapi-web` README](jqapi-web/README.md) for the complete feature list.
 `jqapi-web` runs on the TeaVM output of the `jqapi-wasm` module. Despite the module
 name, the engine is TeaVM-generated ES2015 JavaScript, not WebAssembly. Regenerate it
 only when you modify the core library (`org.aitan:jqapi`) or the bridge. **TeaVM 0.15 requires JDK 25 exactly** for the engine build.
-JDK 21 and 22 are not supported:
+Set `JAVA_HOME` to your JDK 25 installation before running these commands from
+the repository root.
 
 ```bash
 mvn -DskipTests install                              # install the current core into ~/.m2
-JAVA_HOME=<path-to-jdk-25> mvn -f jqapi-wasm/pom.xml -B clean package
+mvn -f jqapi-wasm/pom.xml -B clean package
 cp jqapi-wasm/target/js/jqapi.js jqapi-web/src/wasm/jqapi.js
 ```
 

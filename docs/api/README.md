@@ -101,7 +101,7 @@ classical bit matches a `Condition`).
 | `ExpectationSampler` | Shot-based estimate of a Pauli-sum expectation with standard error. |
 | `SamplingOptions` | Immutable sampling options: shots (1–10,000), output qubits, classical bits, seed or random source, work budget. |
 | `SamplingResult` | Immutable dense counts, measured-qubit order, classical counts and marginals. |
-| `SampledExpectation` | Immutable `ExpectationSampler` result, with one nested `TermEstimate` per term. |
+| `SampledExpectation` | Immutable `ExpectationSampler` result, with one `SampledExpectation.TermEstimate` per term. |
 | `LocalSimulator.OperationListener` | Functional callback `onOperation(level, gateIndex, gate, applied)` for `LocalSimulator.execute(listener)`. |
 
 ### `org.aitan.jqapi.observable` — [full reference](observables.md)
@@ -109,9 +109,27 @@ classical bit matches a `Condition`).
 | Type | Responsibility |
 |------|----------------|
 | `Pauli`, `PauliString` | Immutable Pauli tensor products; label character 0 is qubit 0. |
-| `PauliSum` | Immutable real combination of Pauli strings (a Hamiltonian). |
+| `PauliSum`, `PauliSum.Term` | Immutable real combination of Pauli strings (a Hamiltonian) and its individual weighted terms. |
 | `Expectation` | Hermitian overlap, fidelity and exact `⟨ψ\|H\|ψ⟩` without dense operators. |
 | `PauliSumJson` | Deterministic JSON for observables, used by the browser bridge. |
+
+### Visualization and interchange
+
+| Types | Reference |
+|-------|-----------|
+| `CircuitSpec`, `LevelSpec`, `GateSpec`, `GateKind`, `ComplexCell` | [Circuit spec model](visualization.md#the-spec-model-spec) |
+| `CircuitSpecs`, `CircuitSpecJson`, `AsciiCircuitRenderer` | [Circuit mapping, JSON and ASCII output](visualization.md) |
+| `OpenQasmParser`, `OpenQasmParser.Program`, `OpenQasmParser.Location`, `OpenQasmParser.Barrier`, `OpenQasmSerializer` | [OpenQASM import, export and source maps](openqasm.md) |
+| `CircuitLinter`, `CircuitLinter.Diagnostic`, `CircuitLinter.Severity` | [Circuit and OpenQASM diagnostics](../manual/openqasm.md#educational-circuit-hints) |
+
+### Browser bridge exports
+
+- `run`, `sample`, `trace`, `capabilities`
+- `expectation`, `sampleExpectation`
+- `importQasm`, `exportQasm`, `lint`, `lintQasm`
+
+See the [browser bridge reference](browser-bridge.md) for signatures, result
+payloads and error codes.
 
 ### `org.aitan.jqapi.math` — [full reference](math.md)
 

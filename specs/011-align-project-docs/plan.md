@@ -12,7 +12,7 @@ Bring the tracked user- and contributor-facing Markdown in line with `main` at `
 
 **Primary Dependencies**: None added. The checks use `git`, `grep` and a standard-library Python 3 script run inline from the [quickstart](quickstart.md).
 
-**Storage**: Files only: the documentation set (FR-001) and `specs/011-align-project-docs/audit.md`.
+**Storage**: Files only: the documentation set (FR-001) and audit and supporting artifacts in `specs/011-align-project-docs/` (SC-006).
 
 **Testing**: [Quickstart](quickstart.md) checks V1–V6. Per constitution principle VI, a documentation-only change verifies the affected links, examples and instructions. The existing CI suites must still pass unchanged (SC-006).
 
@@ -69,7 +69,7 @@ specs/011-align-project-docs/
 | Path | Change | Source |
 | --- | --- | --- |
 | `CHANGELOG.md` | *Unreleased*: merge the split *Added* list; add #142, #143, #144; add *Security* for #166. 1.1.1: restore the tagged frontend bullet. | R1, R2 |
-| `README.md` | *What's inside* and documentation links: add composable unitaries, Trotter evolution, OpenQASM linter. Node requirement: keep 20.19+ and state CI uses 22. Update links to renamed pages. | R3, R6, R8 |
+| `README.md` | *What's inside* and documentation links: add composable unitaries, Trotter evolution, OpenQASM linter. Node requirement: document 20.19+ within Node 20 or 22.12+, and state CI uses Node 22. Update links to renamed pages. | R3, R6, R8 |
 | `jqapi-web/README.md` | Rewrite the introduction to the current Studio features, linking `docs/manual/studio.md`; remove phase and issue labels; describe the bridge as TeaVM-generated JavaScript. | R7 |
 | `docs/api/quantum.md` | Fix the `measureQubitAtIndexes` heading anchor; add `resetQubitAtIndexes`. | R4, R5 |
 | `docs/api/classical-design.md` | Document `ClassicalRecord` and `ConditionPredicate`, the public types behind classical records and conditions. | R5 |
@@ -89,7 +89,7 @@ specs/011-align-project-docs/
 1. **Baseline (red)**: Run quickstart V1–V6 at `main`. Record outputs as the first audit entries.
 2. **Audit (US1)**: Read every file in the set against the repository. Seed with research R1–R11 and the spec's table; add findings with dispositions.
 3. **Changelog (US2)**: Fix *Unreleased* and restore the 1.1.1 bullet; V5 green.
-4. **Install and indexes (US3)**: README, Studio README, manual index; run V2 and V3.
+4. **Install and indexes (US3)**: README, Studio README, manual index; run V2 and V3, recording each affected instruction and example.
 5. **API reference (US4)**: Anchors, missing sections, sampled name checks; V1 and V4 green.
 6. **Names and labels (US5)**: Renames, retitles, phase labels; V1 and V6 green.
 7. **Close**: Every `correct`/`remove` finding resolved; V1–V6 at expected results; CI green on the PR with no code changes.

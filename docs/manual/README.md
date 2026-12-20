@@ -52,7 +52,7 @@ The library also ships a few ready-made algorithms in the
 
 - **Java 25+**
 - **Maven 3.9+**
-- For the browser editor only: **Node.js 20.19+ or 22.12+** and npm
+- For the browser editor only: **Node.js 20.19+ within Node 20, or Node 22.12+** and npm
 - To rebuild the WASM engine only: **JDK 25** exactly
 
 jqapi has no third-party runtime dependencies — it relies only on the Java 25

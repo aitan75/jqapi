@@ -41,7 +41,7 @@ User-facing merges after `v1.1.1` (`git log v1.1.1..HEAD --merges`):
 | Java 25+, Maven 3.9+ | `README.md`, `docs/api/README.md`, `docs/manual/README.md` | `maven.compiler.release` 25; Enforcer accepts Maven 3.8.1+, constitution documents 3.9+ | Keep |
 | TeaVM 0.15 needs JDK 25 exactly | READMEs | `teavm.version` 0.15.0 | Keep |
 | Library `1.1.1` | READMEs, manual, API index | both POMs `1.1.1` | Keep (no release, spec assumption) |
-| Node 20.19+ | `README.md:30` | CI `web.yml` Node 22; no `engines`; Vite 8 supports 20.19+ and 22.12+ | Keep 20.19+ as the minimum and add that CI runs Node 22 |
+| Node 20.19+ | `README.md:30` | CI `web.yml` Node 22; no `engines`; Vite 8 and oxlint require `^20.19.0 \|\| >=22.12.0`; Vitest also limits the supported development majors | Document the Studio runtime and full development ranges separately; CI uses Node 22 |
 | Frontend versions | `CHANGELOG.md` 1.1.1 | `package.json`: React ^19.2.7, Vite ^8.4.4, Vitest ^4.1.12, TypeScript ~6.0.2 | Handled by R2 |
 
 - **Decision**: Version statements are checked with a grep of every version-like token in the documentation set against `pom.xml`, `jqapi-wasm/pom.xml`, `jqapi-web/package.json` and `.github/workflows/*.yml` (quickstart V2).
@@ -55,7 +55,7 @@ User-facing merges after `v1.1.1` (`git log v1.1.1..HEAD --merges`):
 ## R5. API reference coverage
 
 - **Observation**: Public top-level types with no mention anywhere in `docs/` or `README.md`: `UnsupportedSpecVersionException`, `OperatorExecutor`, `ParallelOperatorExecutor`, `SequentialOperatorExecutor`, `ClassicalRecord`, `ConditionPredicate`, `JsonParser`. The bridge exports `capabilities`, `run`, `trace`, `sample`, `expectation`, `sampleExpectation`, `importQasm`, `exportQasm`, `lint`, `lintQasm` all appear in `docs/api/browser-bridge.md`. These are the 10 exported methods in `JqapiBridge.java`; the other two `JSExport` matches are the import and a comment.
-- **Decision**: Document user-reachable types (`UnsupportedSpecVersionException` thrown by CircuitSpec readers, `ClassicalRecord` and `ConditionPredicate` used by classical circuits). For internal-but-public types (executors, `JsonParser`), record in the audit that they are implementation details and are intentionally not documented. Do not change visibility (FR-014).
+- **Decision**: Document user-reachable types (`UnsupportedSpecVersionException` thrown by CircuitSpec readers, `ClassicalRecord` returned by classical execution). For internal-but-public types (executors, `JsonParser`, and the test-only `ConditionPredicate`), record in the audit that they are implementation details and are intentionally not documented. Do not change visibility (FR-014).
 - **Alternatives considered**: Document everything public (rejected: would present internals as supported API).
 
 ## R6. Indexes and feature overview
@@ -71,7 +71,7 @@ User-facing merges after `v1.1.1` (`git log v1.1.1..HEAD --merges`):
 ## R8. Issue-numbered pages
 
 - **Observation**: `docs/api/109-param-circuit.md`, `docs/manual/109-parametric.md`, `docs/manual/109-reuse-measurement.md`, linked from both indexes and from each other.
-- **Decision**: Rename to `docs/api/parametric-circuit.md`, `docs/manual/parametric-circuits.md`, `docs/manual/parametric-reuse-measurement.md` with `git mv`, retitle without `(#109)`, and update every inbound link (`git grep -n '109-'`). Issue numbers stay in the changelog, where they are references.
+- **Decision**: Rename to `docs/api/parametric-circuit.md`, `docs/manual/parametric-circuits.md`, `docs/manual/parametric-reuse-measurement.md` with `git mv`, retitle without `(#109)`, and update every inbound link (`git grep -n '109-'`). Keep the merge-PR mapping in R1 and omit parenthesized issue or PR references from the changelog.
 - **Alternatives considered**: Keep names and only retitle (rejected: FR-012 requires topic names). Leave redirect stubs (rejected: these are repository files, not a published site with external inbound links that we know of).
 
 ## R9. Contribution guide
