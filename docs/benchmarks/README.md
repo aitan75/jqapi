@@ -108,7 +108,7 @@ and misses transient allocations inside synchronous calls. It is not RSS or a
 measured capacity ceiling. The numeric state-vector lower bound is also recorded.
 For a true device ceiling, collect a browser/OS memory trace in a separate run.
 
-## Recorded baseline
+## Studio worker protocol
 
 The Studio worker protocol is available with `npm run benchmark:studio` (or
 `node benchmarks/studio.mjs` for clean JSON stdout). It runs the actual worker
@@ -118,8 +118,11 @@ observables, and counts near the work budget. Worker startup, module loading,
 JSON conversion and structured cloning are included; React rendering is excluded.
 A 10 ms main-thread heartbeat records scheduling opportunities, without latency
 assertions. No worker heap measurement is claimed. Run separately from tests or
-other benchmarks; [September 30](2026-09-30/README.md) records this policy baseline.
+other benchmarks.
 
+## Recorded baselines
+
+[2026-09-30](2026-09-30/README.md) records the Studio worker policy baseline.
 The [2026-09-28 observation](2026-09-28/README.md) includes raw JVM and Chromium
 results. The historical pre-#15 dense-oracle search figures are superseded for
 current-workload guidance; do not infer a speedup ratio across different harnesses,

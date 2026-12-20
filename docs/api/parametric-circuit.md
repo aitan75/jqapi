@@ -1,4 +1,4 @@
-# Parameterized circuit templates and binding (#109)
+# Parameterized circuit templates and binding
 
 `org.aitan.jqapi.quantum.ParametricCircuit` is an immutable sequence of
 parameterized gate placements. It owns no simulator, register or random state.
@@ -54,7 +54,7 @@ kinds, target order, sequential levels and exact bound doubles. Reconstruct the
 runtime with `CircuitSpecs.toCircuit(spec, config)`.
 
 Keep this concrete spec for save/load. `CircuitSpecs.toSpec(template.bind(...))`
-is still the existing best-effort runtime mapper: it degrades parametric gates
-to generic matrices and cannot recover their angles.
+is best-effort: it degrades parametric gates to generic matrices and cannot
+recover their angles.
 
-See the [standalone consumer and measurement instructions](../manual/109-parametric.md).
+See the [standalone consumer and measurement instructions](../manual/parametric-circuits.md).

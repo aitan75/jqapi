@@ -10,7 +10,6 @@ the published release notes and source archives.
 - Live web state views: reduced Bloch sphere for any qubit, probability/phase heatmap, and a seeded per-operation timeline with discrete measurement outcomes.
 - Guided teleportation with editable input angles, implicit classical bits and conditional X/Z corrections, plus fidelity against Bob's reduced state (#125).
 - `LocalSimulator.execute(OperationListener)` and a bounded TeaVM `trace` export; editor save/load supports the implicit CircuitSpec v2 classical subset.
-
 - OpenQASM 2 import and export for a documented subset, including measurement,
   reset, and one-bit `if` conditions (`OpenQasmParser`, `OpenQasmSerializer`).
 - Pauli observables: `PauliString`, `PauliSum`, Hermitian overlap, fidelity and
@@ -21,12 +20,36 @@ the published release notes and source archives.
   runnable circuits or `CircuitSpec`, and independent runtime gates per binding.
 - Scientific reference tests against committed analytic and pinned Qiskit
   fixtures, and reproducible JVM/browser benchmarks with a documented baseline.
-
 - Studio OpenQASM 2 import/export: failed or unsupported imports keep the
   current circuit, and unsupported exports fail explicitly (#113).
 - Studio simulations run in cancellable Web Workers with a deadline, under a
   measured browser budget (qubits, shots, depth, dense-matrix cells, work, trace
   and result size) exposed by the bridge `capabilities` export (#113).
+- `UnitaryOperation`: reusable unitaries built from gates, circuits or
+  permutations, with composition, adjoint, powers, controlled powers and
+  remapping onto non-adjacent qubits, without full-system matrices (#111).
+- `TrotterEvolution`: first- and second-order Trotter–Suzuki approximations of
+  `exp(-i H t)` for a `PauliSum` Hamiltonian, plus exact Pauli exponentials,
+  returned as `UnitaryOperation` (#50).
+- `CircuitLinter`: educational hints for likely mistakes in a `CircuitSpec` or
+  OpenQASM program, without running it. The TeaVM bridge exports `lint` and
+  `lintQasm`, and the studio's QASM editor shows the hints (#127).
+
+### Changed
+
+- The browser bridge is limited to 8 quantum and classical bits and the
+  trace snapshot budget is 65,536 amplitudes; JVM defaults are unchanged. JSON
+  `MULTI_CONTROLLED` imports into Studio accept only X or single-control phase
+  matrices (#113). Circuits beyond these limits, or with other multi-controlled
+  matrices, still run with the JVM library.
+- Corrected the documented TeaVM requirement to JDK 25 exactly and refreshed the
+  README with a studio overview and shots demo.
+- Sequential gate application reuses one scratch buffer per call instead of
+  allocating one per amplitude group, and zero-state registers are written
+  directly instead of through repeated tensor products. Far less garbage on the
+  JVM, a 20-qubit register is created about 150 times faster, and Studio
+  counting jobs finish about 30 to 40 percent faster in Chromium. Results are
+  unchanged.
 
 ### Fixed
 
@@ -46,20 +69,11 @@ the published release notes and source archives.
   To keep the behaviour that actually ran, remove those operands; delete a
   measurement or reset with no target, which did nothing.
 
-### Changed
+### Security
 
-- The browser bridge is limited to 8 quantum and classical bits and the
-  trace snapshot budget is 65,536 amplitudes; JVM defaults are unchanged. JSON
-  `MULTI_CONTROLLED` imports into Studio accept only X or single-control phase
-  matrices (#113).
-- Corrected the documented TeaVM requirement to JDK 25 exactly and refreshed the
-  README with a studio overview and shots demo.
-- Sequential gate application reuses one scratch buffer per call instead of
-  allocating one per amplitude group, and zero-state registers are written
-  directly instead of through repeated tensor products. Far less garbage on the
-  JVM, a 20-qubit register is created about 150 times faster, and Studio
-  counting jobs finish about 30 to 40 percent faster in Chromium. Results are
-  unchanged.
+- Updated the studio's build and test tooling to Vite 8.4.4, Vitest 4.1.12 and
+  source-map-js 1.3.0, which resolve published advisories against the
+  previously locked versions.
 
 ## 1.1.1 - 2026-09-24
 
@@ -90,10 +104,8 @@ the published release notes and source archives.
 ### Changed
 
 - The core and TeaVM bridge now require Java 25; the bridge uses TeaVM 0.15.
-- Updated locked frontend dependencies, including React 19.3, Vite 8.4,
+- Updated locked frontend dependencies, including React 19.3, Vite 8.3,
   and oxlint 1.85; TypeScript 6.0 and Vitest 4.1 remain in use.
-  Vite 8.4.4, Vitest 4.1.12 and source-map-js 1.3.0 resolve published
-  advisories against the previously locked development tooling.
 - Reduced allocations in circuit rendering and CircuitSpec JSON serialization.
 - Documented the unavoidable inline-style requirement of the editor's CSP
   (`style-src 'unsafe-inline'`) and the retained shared `SecureRandom` for

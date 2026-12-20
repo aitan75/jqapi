@@ -1,9 +1,9 @@
 # Linear Algebra — `org.aitan.jqapi.math`
 
 Complex-valued scalar, vector and matrix types underpinning quantum states and
-gate operators. As of issue #12 these are jqapi's own types with **no
-third-party dependency**: they are backed by primitive `double[]` arrays in an
-interleaved `(re, im)` layout.
+gate operators. These are jqapi's own types with **no third-party
+dependency**: they are backed by primitive `double[]` arrays in an interleaved
+`(re, im)` layout.
 
 - [Back to API index](README.md)
 - Related: [Quantum core](quantum.md) · [Gates](gates.md) · [Simulator](simulator.md)
@@ -37,6 +37,7 @@ interleaved `(re, im)` layout.
 | `add(Complex)` / `add(double)` | `Complex` | Addition. |
 | `subtract(Complex)` | `Complex` | Subtraction. |
 | `multiply(Complex)` / `multiply(double)` | `Complex` | Multiplication. |
+| `expI(double theta)` *(static)* | `Complex` | `e^(iθ) = (cos θ, sin θ)`. |
 | `abs()` | `double` | Modulus (`Math.hypot`). |
 | `conjugate()` | `Complex` | Complex conjugate `re − im·i`. |
 | `sqrt()` | `Complex` | Principal square root (finite inputs). |
@@ -61,7 +62,7 @@ primitive `double[]` (interleaved `(re, im)`).
 | Constructor | Description |
 |-------------|-------------|
 | `ComplexVector(int size)` | Zero vector of the given size. |
-| `ComplexVector(Complex[] values)` | Vector wrapping the given amplitudes. |
+| `ComplexVector(Complex[] values)` | Vector copying the given amplitudes. |
 
 ### Methods
 
@@ -74,7 +75,7 @@ primitive `double[]` (interleaved `(re, im)`).
 | `dotProduct(ComplexVector v)` | `Complex` | Non-conjugated (bilinear) dot product `Σ this[i]·v[i]`. |
 | `innerProduct(ComplexVector v)` | `Complex` | Hermitian inner product `Σ conj(this[i])·v[i]`; throws `IllegalArgumentException` on a dimension mismatch. |
 | `outerProduct(ComplexVector v)` | `ComplexMatrix` | Outer product, entry `(i,j) = this[i]·v[j]`. |
-| `tensorProduct(ComplexVector v)` | `ComplexVector` | Tensor (Kronecker) product `this ⊗ v`. |
+| `tensorProduct(ComplexVector v)` | `ComplexVector` | Tensor (Kronecker) product `v ⊗ this`: the argument is the most significant factor. |
 | `factorize(ComplexVector v)` *(static)* | `ComplexVector[]` | Splits a `2^n` state vector into `n` single-qubit vectors derived from marginal probabilities. |
 | `equals` / `hashCode` | | Element-wise equality (same `==` semantics as `Complex`). |
 | `toString()` | `String` | e.g. `ComplexVector{[(1.0, 0.0), (0.0, 0.0)]}`. |
@@ -120,6 +121,7 @@ A complex matrix used for gate operators, backed by a flat primitive `double[]`
 | `createMatrixWithData(Complex[][] data)` | `ComplexMatrix` | Matrix from a 2-D complex array. |
 | `createGateMatrix(Gate g)` | `ComplexMatrix` | Convenience: returns `g.getMatrix()`. |
 | `kroneckerProduct(List<ComplexMatrix> matrices)` | `ComplexMatrix` | Kronecker product of the matrices, in order. |
+| `multiControlledMatrix(ComplexMatrix u, int numControls)` | `ComplexMatrix` | Controlled-`u` operator with `numControls` most-significant controls: identity except for `u` in the bottom-right block. Throws `IllegalArgumentException` if `numControls < 1` or `u` is not square with a power-of-two dimension `>= 2`. |
 
 ### Instance methods
 
@@ -128,7 +130,7 @@ A complex matrix used for gate operators, backed by a flat primitive `double[]`
 | `getEntry(int r, int c)` | `Complex` | Entry at row `r`, column `c`. |
 | `getRowDimension()` / `getColumnDimension()` | `int` | Dimensions. |
 | `getData()` | `Complex[][]` | Boxed row-major copy of the entries. |
-| `operate(ComplexVector v)` | `ComplexVector` | Matrix-vector product `M·v`. |
+| `operate(ComplexVector v)` | `ComplexVector` | Matrix-vector product `M·v`. Throws `IllegalArgumentException` if `v.getDimension()` differs from the column count. |
 | `equals` / `hashCode` | | Element-wise equality (same `==` semantics as `Complex`). |
 | `toString()` | `String` | e.g. `ComplexMatrix{[(1.0, 0.0), (0.0, 0.0)], [...]}`. |
 

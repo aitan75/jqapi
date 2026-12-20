@@ -1,16 +1,23 @@
 # jqapi-web — quantum circuit editor
 
-A zero-backend Vite + React + TypeScript app: draw a small quantum circuit on a
-grid, run it through the vendored WebAssembly/JS simulator bridge (Phase 2b),
-and see the outcome probabilities. Issue #5 phase 2c.
+**jqapi studio** is a zero-backend Vite + React + TypeScript quantum circuit
+editor. Circuits run in Web Workers on the TeaVM-generated ES2015 JavaScript
+build of the jqapi simulator (`src/wasm/jqapi.js`), under a fixed browser budget.
 
 ## Develop
+
+Requires Node 20.19+ or 22.12+ (CI uses Node 22).
 
 ```bash
 npm ci --ignore-scripts
 npm run dev      # dev server
+npm run lint     # oxlint
 npm run test     # vitest unit tests
 npm run build    # type-check + production build
+npm run preview  # serve the production build
+npm run test:e2e # Playwright end-to-end tests
+npm run benchmark:browser  # bridge benchmark, see docs/benchmarks
+npm run benchmark:studio   # Studio worker benchmark, see docs/benchmarks
 ```
 
 ## Languages
@@ -21,21 +28,21 @@ the browser saves the choice locally. All user-visible copy lives in
 messages.
 
 Simulation errors use stable codes from the WASM bridge and are translated by
-the same catalog; raw Java exception messages are never displayed in the UI.
+the same catalog. For QASM conversion errors, the original Java diagnostic is
+available only in a collapsed **Technical details (English)** section.
 
 ## Vendored WASM bridge
 
-`src/wasm/jqapi.js` is the TeaVM output of the `jqapi-wasm` module (Phase 2b),
-committed here (approach A — no Maven↔npm build wiring). It exposes
-`run(specJson) -> resultJson` and `sample(specJson, shots) -> resultJson`; sampling returns measured outcome counts for 1–10,000 independent shots. `expectation(specJson, observableJson)` and `sampleExpectation(specJson, observableJson, shots)` return exact and shot-based ⟨H⟩ for a Pauli-sum observable ([format and error codes](../docs/api/simulator.md#browser-bridge-expectation-exports)). `src/wasm/bridge.ts` is the typed wrapper; `src/wasm/jqapi.d.ts` declares the exports by hand.
+`src/wasm/jqapi.js` is the TeaVM output of the `jqapi-wasm` module, committed
+here; npm does not invoke Maven. It exposes
+`run(specJson) -> resultJson` and `sample(specJson, shots) -> resultJson`; sampling returns measured outcome counts for 1–10,000 independent shots. `expectation(specJson, observableJson)` and `sampleExpectation(specJson, observableJson, shots)` return exact and shot-based ⟨H⟩ for a Pauli-sum observable ([format and error codes](../docs/api/simulator.md#browser-bridge-expectation-exports)). It also exports `trace(specJson, seed)`, `capabilities()`, `importQasm` / `exportQasm` and `lint` / `lintQasm` — see the [browser bridge reference](../docs/api/browser-bridge.md). `src/wasm/bridge.ts` is the typed wrapper; `src/wasm/jqapi.d.ts` declares the exports by hand.
 
 Regenerate it when the bridge or core changes (requires JDK 25 — TeaVM 0.15
 runs under JDK 25 only):
 
 ```bash
 # from the repository root
-JAVA_HOME=/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home \
-  mvn -f jqapi-wasm/pom.xml -B clean package
+JAVA_HOME=<path-to-jdk-25> mvn -f jqapi-wasm/pom.xml -B clean package
 cp jqapi-wasm/target/js/jqapi.js jqapi-web/src/wasm/jqapi.js
 ```
 
@@ -48,12 +55,26 @@ controlled, swap, multi-control, measurement/reset, oracle and generic 2×2
 matrix gates. Drag a palette gate onto the grid to place it; dragging a placed
 gate moves every component of that operation together, while dropping it outside
 the grid removes it. Circuits support dynamic wires and columns, undo/redo,
-zoom/pan, JSON/local-storage save-load and shareable URL fragments. Results show
+zoom/pan, JSON and OpenQASM file save/load, and opening shared
+`#circuit=<base64 CircuitSpec>` URL fragments. Results show
 theoretical probabilities, complete complex amplitudes, magnitude/phase/Bloch details, and observed counts with empirical probabilities for the selected number of shots.
+
+The editor also provides:
+
+- an editable OpenQASM panel with import/export and lint hints, plus a circuit
+  lint panel;
+- live state views: a Bloch sphere for any qubit, a probability/phase heatmap and
+  an execution timeline;
+- a guided teleportation walkthrough with fidelity against the input state;
+- shot-budget hints, a **Capabilities and resource limits** panel and **Cancel**:
+  simulation and QASM conversion run in Web Workers with a five-second deadline.
+
+See the [Studio manual](../docs/manual/studio.md) for QASM rules, observables and
+execution limits.
 
 The **Observable ⟨H⟩** panel evaluates a Hamiltonian inside **Run**. Enter one
 term per line, `[coefficient] LABEL`, with one Pauli letter (`I`, `X`, `Y`, `Z`)
-per qubit and q0 first, e.g. `0.5 ZZ`; at most 1024 terms. The panel shows the
+per qubit and q0 first, e.g. `0.5 ZZ`; at most 64 terms (browser budget). The panel shows the
 exact value, the sampled value ± standard error with the total shots, and a
 per-term table. Parse errors appear inline with their line number and never
 block the circuit run; an empty panel leaves Run unchanged. Each value can fail
@@ -63,10 +84,13 @@ than in the global banner. Editing the circuit or the observable clears the
 result. The observable is an execution input and is not saved in JSON or shared
 links.
 
-`npm run test:e2e` runs the Playwright Bell-circuit smoke test (install Chromium
-once with `npx playwright install chromium`). CI rebuilds the TeaVM asset before
-the web checks and verifies that the committed bridge is current.
-The gate palette is grouped by arity (single, two, three, and multi-qubit), while the algorithms are in a separate menu. Both menu structures support English and Italian.
+`npm run test:e2e` runs the Playwright end-to-end suite (Bell, observable,
+QASM/budget and teleportation flows; install Chromium once with
+`npx playwright install chromium`). CI rebuilds the TeaVM asset from source and
+runs lint, unit, build and end-to-end checks against the rebuilt bridge; it does
+not diff it against the committed copy.
+The gate palette is grouped by arity (single, two, three, and multi-qubit, plus
+an "other" group for oracle/generic matrices and erase), while the algorithms are in a separate menu. Both menu structures support English and Italian.
 The desktop editor keeps those menus in a left sidebar, with the circuit, actions, and results in the central workspace; the footer displays the current system time.
 
 ## Security hardening
@@ -79,7 +103,9 @@ The 2026-09-16 audit (issue #103) hardened the editor's untrusted-input paths:
   malformed or out-of-range spec is ignored and never reaches the WASM bridge as
   a trusted `CircuitSpec`. The guard checks the format version, shape, qubit
   bounds, unique and disjoint indexes, gate kinds, per-kind arity, `2^n × 2^n`
-  matrices, and the level/gate limits (`MAX_LEVELS`/`MAX_GATES`).
+  matrices, at most one multi-qubit gate per kind in a level, valid one-bit
+  conditions (CircuitSpec v2), and the level/gate limits (`MAX_LEVELS`/`MAX_GATES`).
+  Unsupported versions or metadata are reported instead of loaded.
 - **Content-Security-Policy.** `index.html` keeps `'unsafe-inline'` for
   `style-src`. The editor relies on dynamic inline style attributes (gate-menu
   position and result-bar widths), which CSP nonces/hashes cannot cover because

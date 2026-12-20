@@ -37,8 +37,8 @@ jqapi's qubit 0 is the most significant bit, so reverse basis-index bits when
 comparing state vectors with Qiskit. Measurement results are returned in flattened
 classical address order, rather than Qiskit's displayed bitstring order.
 
-Phase A supports unitary gates, reset, and explicitly addressed measurement;
-phase B adds one-bit-register `if` conditions using the existing classical model.
+Supported: unitary gates, `reset`, explicitly addressed measurement
+(`measure q[i] -> c[j]`), and `if` conditions on one-bit classical registers.
 For example, declare `creg flag[1];` and use `if(flag==1)`. Comparing a multi-bit
 register, conditional reset/measurement, custom gate bodies, and unsupported gates
 produces an error rather than a changed circuit. Export may rename and split
@@ -65,9 +65,11 @@ var diagnostics = CircuitLinter.lint(program, Set.of()); // e.g. Set.of("QED002"
 System.out.print(CircuitLinter.format(diagnostics));
 ```
 
+For the `source` above, which never uses `q[1]`, this prints:
+
 ```text
-line 4:1 QED001 warning: Two H gates on q[0] cancel out (H·H = I) with no operation on that qubit in between.
-  hint: If unintended, remove the H on q[0] at both positions, keeping any other qubit those gates act on. ...
+circuit QED003 warning: 1 of 3 declared qubits are never used: q[1]. The ideal state vector stores 8 amplitudes versus 4 for 2 qubits: a 2x storage difference, not a guaranteed speedup.
+  hint: Shrink the register only deliberately: it renumbers qubits and changes the output bitstring width.
 ```
 
 Each `Diagnostic` has a stable rule ID, severity, involved level indexes and qubits,
@@ -77,7 +79,7 @@ source locations, a message and a suggestion. `CircuitLinter.lint(spec)` works o
 | Rule | Reports | Not reported |
 |---|---|---|
 | `QED001` (warning) | Two unconditional `h` on the same qubit with nothing touching that qubit in between: `h q[0]; x q[1]; h q[0];` | An intervening `cx`, measurement, reset, `barrier` or conditional `h` on that qubit |
-| `QED002` (note) | A measured qubit used by an unconditional quantum operation before `reset`: `measure q[0] -> c[0]; cx q[0],q[1];` | `reset` after measurement; classical feed-forward such as teleportation's `if(m==1) x q[2];` |
+| `QED002` (info; shown as *Note* in Studio) | A measured qubit used by an unconditional quantum operation before `reset`: `measure q[0] -> c[0]; cx q[0],q[1];` | `reset` after measurement; classical feed-forward such as teleportation's `if(m==1) x q[2];` |
 | `QED003` (warning) | Declared qubits that no gate, measurement, reset, barrier or explicit `id` references | Measurement-only qubits; runtime identity padding (dropped by `CircuitSpecs.toSpec`); circuits with no operations |
 
 `QED001` is an ideal-circuit identity: with a noise model, removing gates can change

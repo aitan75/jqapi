@@ -34,17 +34,15 @@ observables and warns before a request exceeds them. The global maximum remains
 budget permits only 7,812 shots. These hints do not guarantee admission under
 the other resource limits or completion before the deadline.
 
-JSON compatibility: `MULTI_CONTROLLED` imports now require an X base matrix, or
-a phase matrix with exactly one control. Earlier validation accepted arbitrary
-base matrices even though the canvas could not represent them faithfully and
-could reinterpret them as controlled X. Such imports now fail while preserving
-the current circuit. Use the Java API for other controlled matrices.
+JSON compatibility: `MULTI_CONTROLLED` imports require an X base matrix, or
+a phase matrix with exactly one control, because the canvas cannot represent
+other base matrices faithfully. Other imports fail while preserving the current
+circuit. Use the Java API for other controlled matrices.
 
 A level may also hold at most one multi-qubit gate of each kind, because one
 editor column draws a single control/target pair per kind. A JSON file or
 shared link with, for example, two CNOTs in the same level is rejected with an
-invalid-circuit error and the current circuit is kept; earlier versions showed
-both gates but simulated and saved only the first. Studio never writes such a
+invalid-circuit error and the current circuit is kept. Studio never writes such a
 level. To load such a file, move each extra gate of that kind to its own level
 directly after it. Gates in one level act on disjoint qubits, so this keeps the
 circuit's meaning.

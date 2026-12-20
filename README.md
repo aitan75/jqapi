@@ -17,17 +17,21 @@ probabilities for `|00⟩` and `|11⟩` next to the counts observed over 1000 sh
 | | |
 |---|---|
 | **Simulator library** (`org.aitan:jqapi`) | State-vector simulation up to 24 qubits by default (30 max), no runtime dependencies. Gates on arbitrary non-adjacent qubits, parametric rotations, multi-controlled gates, mid-circuit measurement, reset and classically conditioned gates. |
-| **jqapi studio** ([`jqapi-web/`](jqapi-web/)) | Drag-and-drop circuit editor with the full gate palette, algorithm presets, a QFT macro, undo/redo, JSON save/load and shareable URLs. Shows amplitudes, probabilities, Bloch details and repeated-shot counts. English and Italian. No backend. |
+| **jqapi studio** ([`jqapi-web/`](jqapi-web/)) | Drag-and-drop circuit editor with a gate palette grouped by arity, algorithm presets, a QFT macro, undo/redo, JSON and OpenQASM save/load, and shared `#circuit=` links. Shows amplitudes, probabilities, a Bloch sphere, a probability/phase heatmap, a per-operation timeline and repeated-shot counts, plus Pauli observables, lint hints and a guided teleportation walkthrough. Runs in Web Workers under a fixed browser budget (8 qubits, cancellable, 5-second deadline). English and Italian. No backend. |
 | **OpenQASM 2** | Import and export `.qasm` circuits, including measurement, reset and `if` conditions — [guide](docs/manual/openqasm.md). |
 | **Sampling** | `CircuitSampler` runs many shots with an optional seed, so counts are reproducible. |
-| **Algorithms** | Bell/GHZ states, teleportation, Deutsch-Jozsa, Grover search, QFT / inverse QFT in the library; the studio adds presets such as superdense coding. |
+| **Observables** | Pauli strings and sums with exact and shot-based expectation values ⟨H⟩ — [reference](docs/api/observables.md). |
+| **Parametric circuits** | `ParametricCircuit` templates with named parameters, bound to runnable circuits or `CircuitSpec`. |
+| **Composable unitaries** | `UnitaryOperation` composes, inverts, repeats and controls reusable unitaries; `TrotterEvolution` builds matrix-free Hamiltonian evolution from a Pauli sum. |
+| **Circuit lint** | `CircuitLinter` gives educational, non-blocking hints for circuits and OpenQASM sources (also exposed by the bridge as `lint` / `lintQasm`). |
+| **Algorithms** | Grover search (`Algorithm.search`), QFT / inverse QFT (`Qft`), Trotter evolution and random bits in the library; Bell/GHZ, teleportation and Deutsch-Jozsa are runnable examples in the tests; the studio adds presets such as superdense coding and guided teleportation. |
 | **CircuitSpec** | A lossless, versioned JSON format for circuits, shared by the library, the WASM bridge and the studio. |
 | **ASCII renderer** | Deterministic text diagrams for terminals, tests and bug reports. |
 
 ### Quick start
 
 ```bash
-# try the studio in your browser (Node 20.19+)
+# try the studio in your browser (Node 20.19+ or 22.12+; CI uses Node 22)
 cd jqapi-web && npm ci --ignore-scripts && npm run dev   # http://localhost:5173
 
 # or install the library into ~/.m2 (Java 25+, Maven 3.9+)
@@ -36,9 +40,11 @@ mvn -DskipTests install
 
 ## Documentation
 
-- **User Manual** — start here: [overview & first program](docs/manual/README.md), [core concepts](docs/manual/concepts.md), [worked examples](docs/manual/examples.md)
-- **API Reference** — [index](docs/api/README.md): [quantum](docs/api/quantum.md), [gates](docs/api/gates.md), [simulator](docs/api/simulator.md), [math](docs/api/math.md), [visualization](docs/api/visualization.md)
+- **User Manual** — start here: [overview & first program](docs/manual/README.md), [core concepts](docs/manual/concepts.md), [worked examples](docs/manual/examples.md), [parametric circuits](docs/manual/parametric-circuits.md)
+- **API Reference** — [index](docs/api/README.md): [quantum](docs/api/quantum.md), [gates](docs/api/gates.md), [simulator](docs/api/simulator.md), [math](docs/api/math.md), [visualization](docs/api/visualization.md), [observables](docs/api/observables.md), [parametric circuits](docs/api/parametric-circuit.md), [classical execution](docs/api/classical-design.md), [browser bridge](docs/api/browser-bridge.md)
 - **OpenQASM 2** — [import/export guide](docs/manual/openqasm.md), [supported subset and limits](docs/api/openqasm.md). Includes measurement, reset, and one-bit classical conditions.
+- **Studio** — [QASM, observables and execution limits](docs/manual/studio.md)
+- **Build integrity** — [Maven artifact checksum verification](docs/manual/build-integrity.md)
 - **Wiki** — [project wiki](https://github.com/aitan75/jqapi/wiki) for a guided overview, architecture notes, CI/quality explainer, and FAQ
 
 ***
@@ -50,7 +56,7 @@ jqapi ships in layers — install only what your use case needs.
 | Use case | What you install | Toolchain |
 |----------|------------------|-----------|
 | Embed the quantum simulator in a JVM application | the **library** (`org.aitan:jqapi`) | Java 25+, Maven 3.9+ |
-| Run or develop the browser **circuit editor** | the **full product** (`jqapi-web`, with the WASM engine already bundled) | Node.js 20.19+ (or 22+), npm |
+| Run or develop the browser **circuit editor** | the **full product** (`jqapi-web`, with the WASM engine already bundled) | Node.js 20.19+ or 22.12+ (CI uses Node 22), npm |
 | Rebuild the WASM engine after changing the core | the **engine build** (`jqapi-wasm`) | JDK **25** (exactly), Node.js |
 
 ### 1. The library only (JVM projects)
@@ -63,6 +69,9 @@ git clone https://github.com/aitan75/jqapi.git
 cd jqapi
 mvn -DskipTests install     # installs org.aitan:jqapi:1.1.1 into ~/.m2
 ```
+
+Building from `main` installs the changes listed under *Unreleased* in the
+[CHANGELOG](CHANGELOG.md) under the current pom version.
 
 Then depend on it from your project:
 
@@ -89,14 +98,17 @@ npm run dev       # dev server at http://localhost:5173
 npm run build     # production bundle in jqapi-web/dist/ (static files)
 ```
 
-The studio works on 1–8 qubits and exposes the library's full gate set (see
-[Supported gates](#supported-gates)), grouped by arity, plus algorithm presets.
+The studio works on 1–8 qubits and exposes most of the library's gates (see
+[Supported gates](#supported-gates)), grouped by arity, plus algorithm presets and
+a QFT macro. It has no Identity gate, multi-control is limited to MC-X, and matrix
+gates are single-qubit 2×2.
 See the [`jqapi-web` README](jqapi-web/README.md) for the complete feature list.
 
 ### 3. Rebuilding the WASM engine (only if you change the core)
 
-`jqapi-web` runs on the TeaVM output of the `jqapi-wasm` module. Regenerate it only
-when you modify `jqapi-core` or the bridge. **TeaVM 0.15 requires JDK 25 exactly** for the engine build.
+`jqapi-web` runs on the TeaVM output of the `jqapi-wasm` module. Despite the module
+name, the engine is TeaVM-generated ES2015 JavaScript, not WebAssembly. Regenerate it
+only when you modify the core library (`org.aitan:jqapi`) or the bridge. **TeaVM 0.15 requires JDK 25 exactly** for the engine build.
 JDK 21 and 22 are not supported:
 
 ```bash
@@ -127,7 +139,11 @@ The build produces `target/jqapi-1.1.1.jar`.
 - `target/site/jacoco/index.html` — human-readable line/branch coverage report
 - `target/site/jacoco/jacoco.xml` — machine-readable report, ingested by SonarCloud
 
-CI runs `mvn -B verify` before the SonarCloud scan (`.github/workflows/build.yml`), so every build on `main` and every pull request updates the coverage badge above and the [SonarCloud dashboard](https://sonarcloud.io/summary/new_code?id=aitan75_jqapi). The build fails if instruction, branch or line coverage drops below 80%.
+CI runs `mvn -B verify` before the SonarCloud scan (`.github/workflows/build.yml`), so builds on `main` and pull requests that have access to the SonarCloud token update the coverage badge above and the [SonarCloud dashboard](https://sonarcloud.io/summary/new_code?id=aitan75_jqapi). The build fails if instruction, branch, line or method coverage drops below 80%.
+
+Other workflows run OpenQASM interoperability checks against an external parser,
+CodeQL, gitleaks, workflow linting, dependency scanning (OWASP Dependency-Check,
+OSV-Scanner) and the web editor checks (`.github/workflows/web.yml`, Node 22).
 
 ## Getting Started
 
@@ -150,7 +166,7 @@ The [user manual](docs/manual/README.md) walks through single runs with
 
 ## Simulator notes
 
-The local simulator applies each gate directly to the state vector, so the full 2^n x 2^n operator of a circuit level is never built. This allows simulating circuits with many qubits (e.g. a 20-qubit GHZ circuit runs in a few seconds) and gates can act on arbitrary, non adjacent qubits:
+The local simulator applies each gate directly to the state vector, so the full 2^n x 2^n operator of a circuit level is never built. This allows simulating circuits with many qubits (see the [2026-09-28 baseline](docs/benchmarks/2026-09-28/README.md) for measured 20-qubit workloads) and gates can act on arbitrary, non adjacent qubits:
 
 ```
 Circuit circuit = new Circuit(3);
@@ -204,6 +220,8 @@ State vectors grow as 2^n, so registers, circuits and searches are bounded by `J
 - override at JVM startup with `-Djqapi.max.qubits=N` / `-Djqapi.max.search.qubits=N` (read once at class initialization; invalid or out-of-range values fall back to the defaults, and later `System.setProperty` calls have no effect)
 - per-instance: build a config with `JQAPIConfig.of(maxQubits, maxSearchQubits)` and pass it to `new Circuit(size, config)` or `Algorithm.search(list, filter, config)`
 - exceeding a limit throws the unchecked `JQApiLimitException`
+- `-Djqapi.parallel.enabled` (default `true`) and `-Djqapi.parallel.threshold` (default 2^16 amplitudes, i.e. 16 qubits) control multi-threaded gate application
+- the browser bridge and the studio use a stricter fixed budget (`BrowserBudget`: 8 qubits, 256 levels, 1024 gates, 64 observable terms, at most 10,000 shots, 5 seconds per job) — see the [browser bridge reference](docs/api/browser-bridge.md)
 
 ### Scientific validation and measured workloads
 
@@ -217,20 +235,25 @@ The [reproducible benchmark protocol](docs/benchmarks/README.md) and
 post-#15 Grover, representative gates and sampling, with environment, warmup,
 repetitions, memory qualifications and browser payload sizes. These observations
 supersede the old dense-oracle search numbers for current-workload guidance;
-configured limits are not demonstrated device capacities.
+configured limits are not demonstrated device capacities. The
+[2026-09-30 Studio baseline](docs/benchmarks/2026-09-30/README.md) records the
+worker-based studio execution policy.
 
 ## Supported gates
 
 Identity, Pauli X/Y/Z, Pauli S, Pauli T, Hadamard, parametric rotations
 Rx/Ry/Rz, phase shift P, universal U3, Swap, Controlled-NOT, Controlled-Y,
-Controlled-Z, Controlled-Swap, Toffoli, generic multi-controlled Cᵐ(U), Oracle,
-Measurement, Reset.
+Controlled-Z, Controlled-Swap, Toffoli, generic multi-controlled Cᵐ(U), generic
+matrix gate, Oracle, classically conditioned gates, Measurement, Reset.
+`UnitaryOperation` builds composite unitaries and controlled powers from these gates.
 
 ## Supported algorithms & examples
 
 Bell state, GHZ state, quantum teleportation, Deutsch-Jozsa,
 Grover search, function search, quantum Fourier transform and its inverse
-(`Qft`), random bit generation. See the tests under
+(`Qft`), random bit generation, Trotterized Hamiltonian evolution
+(`TrotterEvolution`), parametric circuits (`ParametricCircuit`) and Pauli
+expectation values. See the tests under
 `src/test/java/org/aitan/jqapi/test/` for runnable examples.
 
 ## Contributing

@@ -104,7 +104,7 @@ An arbitrary normalized single-qubit state.
 
 ### Throws
 
-- `IllegalArgumentException` — from the `ComplexVector` constructor if the vector
+- `IllegalArgumentException` — from the `QubitSuperposition(ComplexVector)` constructor if the vector
   does not have dimension 2 (`"Qubit must have 2 complex value"`) or if the total
   probability (rounded to 2 decimals) is not `1.0`
   (`"Qubit must have total probability of 1"`).
@@ -143,6 +143,17 @@ vector. Supports full and partial measurement.
 Config injection is uniform with [`Circuit`](#circuit): pass a `JQAPIConfig` to
 any constructor to bound the register to a non-default size limit.
 
+- **Throws** `JQApiLimitException` if `size <= 0` or `size > config.maxQubits()`.
+- The full-state constructor throws `IllegalArgumentException` if the vector
+  dimension is not `2^size` (`"Initial state dimension must equal 2^size"`) or
+  its squared norm differs from 1 by more than `1e-9` or is not finite
+  (`"Initial state must be finite and normalized"`), and
+  `NullPointerException` for a null state or random source.
+
+The static `forSimulation(int, JQAPIConfig)`, `forSimulation(int, JQAPIConfig,
+Qubit[])` and `forSimulation(int, JQAPIConfig, double...)` factories are
+**deprecated**; use the matching `JQAPIConfig` constructors instead.
+
 Normally you do not construct a register directly — the
 [`LocalSimulator`](simulator.md) creates one for you from the circuit. Use these
 constructors only for manual state setup.
@@ -154,6 +165,7 @@ constructors only for manual state setup.
 | `getSize()` | `int` | Number of qubits. |
 | `getRegisterState()` | `ComplexVector` | The full `2^size` complex amplitude vector (defensive copy, read-only). |
 | `applyOperator(ComplexMatrix, List<Integer>)` | `void` | Applies a gate matrix (operator) to the listed target qubits. |
+| `applyOperator(ComplexMatrix, List<Integer>, boolean parallel)` | `void` | Same, forcing the sequential (`false`) or parallel (`true`) path regardless of the config. |
 | `applyPhaseOracle(boolean[])` | `void` | Negates amplitudes at marked basis-state indexes without creating an operator matrix. |
 | `applyGroverDiffusion()` | `void` | Applies Grover's inversion-about-the-mean operator in place. |
 | `setRegisterState(ComplexVector)` | `void` | **Deprecated.** Replaces the amplitude vector. Throws `IllegalArgumentException` on dimension mismatch. |
@@ -161,13 +173,24 @@ constructors only for manual state setup.
 | `getResult()` | `Qubit[]` | The measured qubits; populated by `measure()` / `measureQubitAtIndexes(...)`. |
 | `measure()` | `void` | Collapses the whole register to a basis state per current probabilities. |
 | `measureQubitAtIndexes(List<Integer>)` | `void` | Measures only the listed qubits, renormalizing the residual state. |
+| `reset(int qubitIndex)` | `void` | Forces one qubit to `\|0>` without recording a result. |
+| `resetQubitAtIndexes(List<Integer>)` | `void` | Forces each listed qubit to `\|0>`; used by the `Reset` gate. |
 | `getQubitRegisterState()` | `Qubit[]` | Factorizes a **separable** state into single qubits. |
 
 ### `applyOperator(ComplexMatrix operator, List<Integer> targetQubits)`
 
 Applies a $2^k \times 2^k$ matrix operator directly to the target qubits of the register state, in place. The amplitude manipulation is encapsulated entirely within this method, keeping the register's internal representation hidden.
 
-- **Throws** `IllegalArgumentException` if the operator matrix dimension does not match the target qubit size.
+- **Throws** `IllegalArgumentException` if the operator matrix is not
+  `2^k x 2^k` for the `k` targets (`"Gate matrix of dimension RxC cannot be
+  applied to k qubit(s)"`), if a target repeats, or if there are more targets
+  than register qubits.
+- **Throws** `JQApiLimitException` if a target index is outside `[0, size)`, and
+  `NullPointerException` for a null operator, target list or target.
+
+The overload `applyOperator(ComplexMatrix, List<Integer>, boolean parallel)`
+validates the same way and lets the caller choose the execution path; results
+are bit-for-bit identical either way.
 
 ### Grover state-vector operations
 
@@ -182,11 +205,15 @@ Samples a basis state according to `|amplitude|^2`, sets the state vector to
 that basis state, and fills `getResult()` with `QubitZero`/`QubitOne` per bit.
 After this call the state is a definite computational basis state.
 
-Sampling uses a cryptographic `SecureRandom` shared by all registers. The
-instance is thread-safe; the security audit (issue #103, finding M-2) retained
-it after `SecureRandomContentionBenchmark` showed a measurement draws once per
-`O(2^n)` state-vector scan, so the shared instance is not a throughput
-bottleneck. No non-cryptographic RNG is used.
+By default, sampling uses a cryptographic `SecureRandom` shared by all
+registers. The instance is thread-safe; the security audit (issue #103, finding
+M-2) retained it after `SecureRandomContentionBenchmark` showed a measurement
+draws once per `O(2^n)` state-vector scan, so the shared instance is not a
+throughput bottleneck. Registers built with a `DoubleSupplier` (directly, or
+through `LocalSimulator`, `CircuitSampler` and `ExpectationSampler` options)
+use that source instead; seeded sources such as
+`SamplingOptions.withSeed(long)` are for simulation reproducibility, not
+cryptographic use.
 
 ### `measureQubitAtIndexes(List<Integer> indexes)`
 
@@ -198,6 +225,27 @@ state.
 
 - **Throws** `IllegalStateException` if a qubit collapses to a zero-probability
   branch (`"Qubit N collapsed to a zero-probability branch"`).
+- **Throws** `JQApiLimitException` for a null or out-of-range index
+  (`"Measurement index N out of range [0, size)"`), and `NullPointerException`
+  for a null list.
+
+### `reset(int qubitIndex)`
+
+Forces the given qubit to `|0>`, regardless of its current state, by collapsing
+it in the Z basis and applying `X` if the outcome was 1. Unlike
+`measureQubitAtIndexes`, it does not record a result in `getResult()`.
+
+- **Throws** `JQApiLimitException` if the index is outside `[0, size)`
+  (`"Reset index N out of range [0, size)"`).
+
+### `resetQubitAtIndexes(List<Integer> indexes)`
+
+Resets each listed qubit to `|0>` with `reset(int)`. All indexes are checked
+before any qubit is reset. The simulator calls this method for
+[`Reset`](gates.md#reset) gates.
+
+- **Throws** `JQApiLimitException` for a null or out-of-range index, and
+  `NullPointerException` for a null list.
 
 ### `getQubitRegisterState()`
 
@@ -235,20 +283,33 @@ A quantum circuit: an ordered sequence of [`CircuitLevel`](#circuitlevel)s
 applied to a register of `inputSize` qubits, executed left to right by a
 [simulator](simulator.md).
 
-### Constructor
+### Constructors
 
 | Constructor | Parameter | Description |
 |-------------|-----------|-------------|
-| `Circuit(int inputSize)` | `inputSize` = number of qubits | Creates an empty circuit over `inputSize` qubits. |
+| `Circuit(int inputSize)` | `inputSize` = number of qubits | Creates an empty circuit over `inputSize` qubits, using the default `JQAPIConfig`. |
+| `Circuit(int inputSize, JQAPIConfig config)` | `config` = size limits | Same, bounded by a per-instance `JQAPIConfig`. |
+| `Circuit(int inputSize, int numClassicalBits)` | `numClassicalBits` = classical register size | Adds a zero-initialized classical register, using the default `JQAPIConfig`. |
+| `Circuit(int inputSize, int numClassicalBits, JQAPIConfig config)` | | Classical register and per-instance `JQAPIConfig`. |
+
+- **Throws** `JQApiLimitException` if `inputSize <= 0` or
+  `inputSize > config.maxQubits()`, or if `numClassicalBits` is negative or
+  greater than `config.maxQubits()`; `NullPointerException` for a null config.
+
+See [Classical execution](simulator.md#classical-execution) for the classical
+register.
 
 ### Public methods
 
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `getInputSize()` | `int` | Number of qubits the circuit operates on. |
-| `setInputSize(int)` | `void` | Sets the qubit count. |
+| `setInputSize(int)` | `void` | Sets the qubit count (validated like the constructor). |
+| `getConfig()` | `JQAPIConfig` | The configuration bounding this circuit. |
+| `getNumClassicalBits()` | `int` | Size of the classical register (`0` if none). |
 | `getLevels()` | `List<CircuitLevel>` | The ordered levels. |
 | `addLevel(CircuitLevel... levels)` | `void` | Appends one or more levels, in order. |
+| `validateClassicalOperations()` | `void` | Rechecks classical references and same-level dependencies of every level, including after edits. |
 
 ### `addLevel(CircuitLevel...)`
 
@@ -260,6 +321,10 @@ qubits are accounted for at every time-step.
   qubits than the circuit size, or references an index outside `[0, inputSize)`
   (`"Adding gate that affect more qubits than circuit size or qubits out of
   register indexes"`).
+- **Throws** `IllegalArgumentException` for invalid classical operations in the
+  level: `"Classical bit is outside register"`, `"Stored measurement needs one
+  qubit"`, `"Repeated classical write within one level"` or `"Same-level
+  classical read/write dependency"`.
 
 ```java
 Circuit circuit = new Circuit(2);          // 2 qubits
@@ -377,6 +442,7 @@ evolving the state vector locally.
 | `controlledPower(int exponent)` | `UnitaryOperation` | `power(exponent).controlled()`, e.g. the `C-U^(2^j)` blocks of phase estimation. |
 | `on(int width, int... qubits)` | `UnitaryOperation` | Embeds into `width` qubits: local qubit `i` becomes `qubits[i]` (any order, non-adjacent allowed). |
 | `appendTo(Circuit circuit, int... qubits)` | `void` | Remaps onto circuit qubits and appends one level per step. `appendTo(circuit)` uses qubits `0..n-1`. |
+| `getQubitCount()` | `int` | Number of local qubits. |
 | `getStepCount()` | `int` | Number of gate steps (the work a circuit run performs). |
 
 Every step is controlled exactly, not up to a phase: a global phase of `U`
@@ -400,9 +466,9 @@ UnitaryOperation qftDagger = UnitaryOperation.fromCircuit(Qft.forward(2)).adjoin
   repeated; mismatched widths in `then`; a permutation that is not a bijection
   of a power-of-two range; a negative exponent or budget.
 - `JQApiLimitException`: width outside `[1, 30]`; a step wider than
-  `MAX_DENSE_QUBITS`; a `power` result above `maxSteps`
-  (`DEFAULT_MAX_STEPS = 2^20`). Budgets are checked in `long` arithmetic before
-  any step is built. Storage is matrix-free, but repetition is not free: the
+  `MAX_DENSE_QUBITS`; an `of` or `then` result above `DEFAULT_MAX_STEPS`
+  steps, or a `power` result above `maxSteps` (`DEFAULT_MAX_STEPS = 2^20`).
+  Budgets are checked in `long` arithmetic before any step is built. Storage is matrix-free, but repetition is not free: the
   step count grows with the exponent, so exponential powers need an explicit
   budget.
 - The circuit passed to `appendTo` still enforces its `JQAPIConfig.maxQubits()`.

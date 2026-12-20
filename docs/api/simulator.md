@@ -148,7 +148,7 @@ int shotsForTerm0 = e.terms().get(0).shots();
 `jqapi-wasm`'s `JqapiBridge` exposes both estimators to JavaScript with the same
 JSON-in/JSON-out contract as `run`/`sample`. The circuit is `CircuitSpec` JSON,
 the observable is [`PauliSumJson`](observables.md#paulisumjson), and the bridge
-uses `JQAPIConfig.sequential(24)`.
+uses `BrowserBudget.config()`, i.e. `JQAPIConfig.sequential(8)`.
 
 | Export | Success |
 |--------|---------|
@@ -194,6 +194,11 @@ Local **state-vector** simulator. During execution, it delegates the gate applic
   overloads) if the number of supplied inputs differs from
   `circuit.getInputSize()` (`"Number of input qubits are different from circuit
   size"`).
+- Every constructor runs `circuit.validateClassicalOperations()`
+  (`IllegalArgumentException` for invalid classical operations) and builds a
+  `QuantumRegister` bounded by `circuit.getConfig()`; the `initialState`
+  constructor also throws the register's `IllegalArgumentException`s for an
+  invalid state vector.
 
 ### Methods
 
@@ -202,6 +207,7 @@ Local **state-vector** simulator. During execution, it delegates the gate applic
 | `execute()` | `void` | Applies every gate of every level, in order. |
 | `execute(OperationListener listener)` | `void` | Reports every non-identity operation after execution, including skipped conditions. |
 | `getQuantumRegister()` | `QuantumRegister` | The register after (or before) execution. |
+| `extractClassicalRecords()` | `List<ClassicalRecord>` | Immutable snapshot of the classical bits in address order; each `ClassicalRecord(int bit)` holds 0 or 1. See [Classical execution](#classical-execution). |
 
 ### Per-operation listener
 
@@ -221,17 +227,17 @@ During `execute()`, for each gate in each level:
 
 - **Identity** gates are skipped (no-op).
 - **Measurement** gates trigger
-  [`QuantumRegister.measureQubitAtIndexes`](quantum.md#measurequbitatindexeslistinteger)
+  [`QuantumRegister.measureQubitAtIndexes`](quantum.md#measurequbitatindexeslistinteger-indexes)
   on their indexes (the matrix is the identity, so nothing else is applied).
 - **Reset** gates trigger
-  [`QuantumRegister.resetQubitAtIndexes`](quantum.md#resetqubitatindexeslistinteger),
+  [`QuantumRegister.resetQubitAtIndexes`](quantum.md#resetqubitatindexeslistinteger-indexes),
   forcing each listed qubit to `|0>`; non-unitary, handled by type like `Measurement`.
 - **Single-qubit** gates declared over several indexes are applied once per
   index.
 - **Multi-qubit** gates are applied to their declared index group.
 
 - **Throws** `IllegalArgumentException` if a gate matrix's dimension does not
-  match the number of target qubits (`"Gate matrix of dimension D cannot be
+  match the number of target qubits (`"Gate matrix of dimension RxC cannot be
   applied to K qubit(s)"`).
 
 ### Example

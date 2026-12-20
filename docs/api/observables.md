@@ -1,8 +1,8 @@
 # Observables — `org.aitan.jqapi.observable`
 
 Pauli observables (Hamiltonians), Hermitian overlaps and exact expectation
-values of pure states. One shared representation for VQE/QAOA (#32), Trotter
-simulation (#50) and quantum kernels (#51). Shot-based estimates live in the
+values of pure states. `TrotterEvolution` and `ExpectationSampler` use the same
+`PauliSum` representation. Shot-based estimates live in the
 simulator package: see [`ExpectationSampler`](simulator.md#expectationsampler).
 
 - [Back to API index](README.md)
@@ -24,8 +24,7 @@ simulator package: see [`ExpectationSampler`](simulator.md#expectationsampler).
   the most significant bit of the basis-state index, like everywhere else in
   jqapi. `"ZI"` measures qubit 0; on `|10>` it has value −1.
 - **Pure states.** Expectations take a normalized `ComplexVector` of dimension
-  `2^n` (for example `register.getRegisterState()`). A density-matrix adapter
-  (`Tr(ρH)`, issue #9) can use the same `PauliString` masks.
+  `2^n` (for example `register.getRegisterState()`).
 - **Validation.** `null` arguments throw `NullPointerException`; invalid
   labels, indexes, coefficients, dimensions and non-normalized or non-finite
   states throw `IllegalArgumentException`; exceeded budgets and results outside
@@ -109,8 +108,8 @@ double energy = Expectation.of(psi, h); // cos θ + 0.5 sin θ
 ```
 
 `ComplexVector.innerProduct` is the underlying primitive; unlike
-`Expectation.overlap` it does not reject non-finite entries. The bilinear
-`dotProduct` is unchanged.
+`Expectation.overlap` it does not reject non-finite entries. `dotProduct` is the
+bilinear (non-conjugating) product.
 
 ---
 

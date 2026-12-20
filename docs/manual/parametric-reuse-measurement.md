@@ -1,7 +1,7 @@
 # Parameter binding reuse measurement
 
 Recorded on 2026-09-28 using the clean implementation commit identified below.
-The [reproduction command and workload](109-parametric.md#reuse-measurement-112-methodology)
+The [reproduction command and workload](parametric-circuits.md#reuse-measurement)
 use a 256 MiB fixed heap, 2,000 warmup operations, then seven batches of 1,000
 bindings. This is one local JVM run; it is not a baseline comparison or speedup
 claim. Samples trend downward, so JVM warmup remains a source of variation.
