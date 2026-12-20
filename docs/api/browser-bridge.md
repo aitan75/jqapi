@@ -11,12 +11,16 @@ has no additional runtime dependency.
 | `importQasm(source)` | `{ok:true,spec:CircuitSpec}` |
 | `exportQasm(specJson)` | `{ok:true,source:string}` |
 | `lint(specJson, disabledRules)` | `{ok:true,diagnostics:[{rule,severity,levels,qubits,locations:[]}]}`; no simulation, texts localized by rule ID in the web layer |
-| `lintQasm(source, disabledRules)` | `{ok:true,diagnostics:[…,locations:[{line,column}]],qubitNames:["reg[i]",…],spec:CircuitSpec}`; syntax errors return `INVALID_QASM`. `disabledRules` is a comma-separated rule ID list (e.g. `"QED001"`, or `""`), skipped before the 100-diagnostic cap |
+| `lintQasm(source, disabledRules)` | `{ok:true,diagnostics:[{rule,severity,levels,qubits,locations:[{line,column}]}],qubitNames:["reg[i]",…],spec:CircuitSpec}`. Locations use 1-based line and column numbers. Syntax errors return `INVALID_QASM` |
 | `run(specJson)` | Amplitudes and optional classical records |
 | `trace(specJson,seed)` | Initial and post-operation frames, including skipped conditions |
 | `sample(specJson,shots)` | Shots, quantum counts and optional classical counts |
 | `expectation(specJson,observableJson)` | Exact value and per-term values |
 | `sampleExpectation(specJson,observableJson,shots)` | Estimate, standard error, total shots and per-term statistics |
+
+For both lint exports, pass a comma-separated string of rule IDs as
+`disabledRules` (for example `"QED001,QED003"`), or `""` to enable all rules.
+The linter skips disabled rules before enforcing its 100-diagnostic cap.
 
 Errors have shape `{ok:false,error:{code,detail?}}`. Only `INVALID_QASM` carries
 `detail` (a parser/serializer diagnostic); no error returns partial data.
@@ -70,9 +74,11 @@ the worker; late replies are ignored. Counts and both observable evaluations
 share one job deadline. Direct synchronous exports need a worker host to enforce
 elapsed time, while input/work/output guards always apply.
 
-After QASM parsing the editor checks its narrower classical/gate capabilities.
-Classical addresses are never remapped. v2 without classical bits is represented
-as v1 on the unitary canvas, preserving all operations and parameters.
+After QASM parsing, Studio converts a v2 spec with zero or omitted classical
+bits to v1 before applying its editor checks, preserving operations and
+parameters. Direct JSON imports and shared links apply those checks to the
+original spec. A v2 spec on those paths requires one classical bit per qubit.
+Classical addresses are never remapped.
 Studio imports `MULTI_CONTROLLED` only with an X base matrix or a single-control
 phase matrix; other base matrices are rejected rather than reconstructed as
 controlled X. The core and bridge accept any valid base matrix. Failed imports

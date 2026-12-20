@@ -159,12 +159,12 @@ ComplexVector state = qreg.getRegisterState(); // the raw 2^n amplitudes
 
 Key methods:
 
-- `getRegisterState()` — the full amplitude vector.
+- `getRegisterState()` — a mutable copy of the full amplitude vector.
 - `getInput()` — the per-qubit states the register started from.
 - `measure()` / `measureQubitAtIndexes(...)` — collapse the state (see below).
 - `getResult()` — the measured qubits, after a measurement call.
-- `getQubitRegisterState()` — factorize a **separable** state into single qubits
-  (throws `IllegalStateException` on entangled states).
+- `getQubitRegisterState()` — reconstruct one qubit per position from its
+  measurement probabilities when the joint basis probabilities factorize.
 
 ---
 
@@ -221,17 +221,17 @@ qreg.measureQubitAtIndexes(java.util.Arrays.asList(0)); // measure qubit 0 only
 
 ### Reading a state without measuring — `getQubitRegisterState()`
 
-For a **separable** (non-entangled) state you can factorize the register back
-into individual qubits without collapsing it:
+When the joint basis probabilities factorize, you can reconstruct individual
+qubits from their marginal probabilities without collapsing the register:
 
 ```java
-Qubit[] qubits = qreg.getQubitRegisterState(); // throws if entangled
+Qubit[] qubits = qreg.getQubitRegisterState();
 ```
 
-An entangled state (e.g. a Bell state) cannot be factorized and this method
-throws `IllegalStateException` on purpose — use `measure()` or read
-`getRegisterState()` instead. Note that factorization is derived from marginal
-probabilities, so per-qubit relative phases are not recovered.
+Correlated basis probabilities, such as those of a Bell state, cause an
+`IllegalStateException`. Entangled states with independent basis probabilities
+can pass this check, and the reconstruction omits relative phases. Use
+`getRegisterState()` to read the full amplitudes, including their phases.
 
 ---
 

@@ -53,8 +53,11 @@ Its result round-trips through `CircuitSpecJson.toJson/fromJson`, preserving
 kinds, target order, sequential levels and exact bound doubles. Reconstruct the
 runtime with `CircuitSpecs.toCircuit(spec, config)`.
 
-Keep this concrete spec for save/load. `CircuitSpecs.toSpec(template.bind(...))`
-is best-effort: it degrades parametric gates to generic matrices and cannot
-recover their angles.
+Keep the result of `bindToSpec` for save/load. `CircuitSpecs.toSpec(template.bind(...))`
+represents parametric gates as `GENERIC` and loses their angles. When a
+parametric gate has multiple targets, the reflected placement has a single
+2×2 matrix and the full target list. `CircuitSpecJson.fromJson` rejects that
+matrix shape, and a runtime circuit rebuilt directly from the reflected spec
+fails when the simulator applies the gate.
 
 See the [standalone consumer and measurement instructions](../manual/parametric-circuits.md).

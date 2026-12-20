@@ -16,9 +16,9 @@ examples adapted from the library's own test suite.
 3. [Installation & build](#installation--build)
 4. [Your first program: a quantum coin flip](#your-first-program-a-quantum-coin-flip)
 5. [Core concepts](concepts.md) — qubits, gates, circuits, levels, registers, the simulator, measurement
-6. [Worked examples](examples.md) — Bell state, two-coin flip, quantum teleportation, Deutsch–Jozsa, Grover search, QFT, reproducible shot sampling, classical feed-forward, expectation values, phase estimation with composable unitaries (`UnitaryOperation`), Hamiltonian time evolution (`TrotterEvolution`)
-7. [OpenQASM 2 import/export](openqasm.md) — load and save circuits as OpenQASM 2, classical conditions, educational circuit hints
-   - [Studio](studio.md) — editable QASM, observables, cancellation and browser limits
+6. [Worked examples](examples.md) — Bell state, two-coin flip, quantum teleportation, Deutsch–Jozsa, Grover search, QFT, [reproducible shot sampling](examples.md#9-reproducible-shot-sampling), [classical feed-forward](examples.md#10-classical-feed-forward), [Hamiltonian expectation values](examples.md#11-expectation-values-of-a-hamiltonian), [phase estimation with composable unitaries](examples.md#12-phase-estimation-with-composable-unitaries), [Hamiltonian time evolution](examples.md#13-hamiltonian-time-evolution)
+7. [OpenQASM 2 import/export](openqasm.md) — load and save circuits as OpenQASM 2, classical conditions, [educational circuit hints](openqasm.md#educational-circuit-hints)
+   - [Studio](studio.md) — editable QASM, [observables](examples.md#observables-in-jqapi-studio), [live state views](../../jqapi-web/README.md#editor-features), [guided teleportation](examples.md#step-by-step-in-the-web-editor), cancellation and [browser budgets](../api/browser-bridge.md#browser-bridge-and-studio-policy)
 8. [Reusable parameterized circuits](parametric-circuits.md) — named bindings, concrete JSON and reuse measurements
 9. [Reference](#reference)
 
@@ -53,7 +53,7 @@ The library also ships a few ready-made algorithms in the
 - **Java 25+**
 - **Maven 3.9+**
 - For the browser editor only: **Node.js 20.19+ within Node 20, or Node 22.12+** and npm
-- To rebuild the WASM engine only: **JDK 25** exactly
+- To rebuild the TeaVM JavaScript engine: **JDK 25** exactly
 
 jqapi has no third-party runtime dependencies — it relies only on the Java 25
 standard library. (JUnit is used for tests only.)
@@ -108,7 +108,7 @@ npm run dev       # http://localhost:5173
 ```
 
 See the [Installation section of the top-level README](../../README.md#installation)
-for all three layers (library, full product, and rebuilding the WASM engine under
+for all three layers (library, full product, and rebuilding the TeaVM JavaScript engine under
 JDK 25).
 
 ---
@@ -177,6 +177,8 @@ Next, read the [core concepts](concepts.md), then work through the
 - [Gates](../api/gates.md)
 - [Simulator](../api/simulator.md)
 - [Math](../api/math.md)
+- [CircuitSpec JSON](../api/visualization.md#circuitspecjson--json-serialization)
+- [ASCII circuit rendering](../api/visualization.md#asciicircuitrenderer)
 - [Build integrity](build-integrity.md) — how the build verifies Maven artifact checksums
 
 Runnable, verified examples live in the test suite under

@@ -66,7 +66,7 @@ The core domain model.
 | `Circuit` | An ordered sequence of `CircuitLevel`s over a fixed number of qubits. |
 | `CircuitLevel` | A single time-step: gates applied in parallel to distinct qubits. |
 | `Qft` | Static builder for exact forward and inverse quantum Fourier transforms. |
-| `UnitaryOperation` | Composable unitary: adjoint, powers, controlled powers and qubit remapping without full-system matrices. |
+| [`UnitaryOperation`](quantum.md#unitaryoperation) | Composable unitary: adjoint, powers, controlled powers and qubit remapping without full-system matrices. |
 | `TrotterEvolution` | Static builders for Pauli exponentials and first/second-order Trotter–Suzuki `exp(-i H t)` as `UnitaryOperation`s. |
 | `ParametricCircuit` | Immutable template of parameterized `ParametricCircuit.ParametricGate` placements, bound to a `Circuit` or `CircuitSpec` ([reference](parametric-circuit.md)). |
 
@@ -97,7 +97,7 @@ classical bit matches a `Condition`).
 |------|----------------|
 | `QuantumSimulator` (interface) | Runs a circuit and exposes the resulting register. |
 | `LocalSimulator` | State-vector implementation that applies gates directly to the amplitude vector. |
-| `CircuitSampler` | Reproducible shot sampling of final basis outcomes. |
+| [`CircuitSampler`](simulator.md#circuitsampler) | Reproducible shot sampling of final basis outcomes. |
 | `ExpectationSampler` | Shot-based estimate of a Pauli-sum expectation with standard error. |
 | `SamplingOptions` | Immutable sampling options: shots (1–10,000), output qubits, classical bits, seed or random source, work budget. |
 | `SamplingResult` | Immutable dense counts, measured-qubit order, classical counts and marginals. |

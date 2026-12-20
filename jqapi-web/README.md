@@ -24,18 +24,19 @@ npm run benchmark:studio   # Studio worker benchmark, see docs/benchmarks
 
 ## Languages
 
-The editor supports English and Italian. Select the language from the header;
-the browser saves the choice locally. All user-visible copy lives in
-`src/i18n.ts`, including gate labels, tooltips, preset descriptions, and result
-messages.
+The editor supports English and Italian. Select the language from the header.
+The browser saves the choice locally. The `src/i18n.ts` catalog supplies gate
+labels, tooltips, preset descriptions, result messages and translations for
+browser bridge error codes.
 
-Simulation errors use stable codes from the WASM bridge and are translated by
-the same catalog. For QASM conversion errors, the original Java diagnostic is
-available only in a collapsed **Technical details (English)** section.
+Some editor diagnostics appear in English, including errors for invalid matrix
+input, QFT registers wider than the available wires, and attempts to move a gate
+onto an occupied position. For QASM conversion errors, the original Java
+diagnostic appears in a collapsed **Technical details (English)** section.
 
-## Vendored WASM bridge
+## Vendored TeaVM JavaScript bridge
 
-`src/wasm/jqapi.js` is the TeaVM output of the `jqapi-wasm` module, committed
+`src/wasm/jqapi.js` is the ES2015 JavaScript output of the `jqapi-wasm` module, committed
 here; npm does not invoke Maven. It exposes
 `run(specJson) -> resultJson` and `sample(specJson, shots) -> resultJson`; sampling returns measured outcome counts for 1–10,000 independent shots. `expectation(specJson, observableJson)` and `sampleExpectation(specJson, observableJson, shots)` return exact and shot-based ⟨H⟩ for a Pauli-sum observable ([format and error codes](../docs/api/simulator.md#browser-bridge-expectation-exports)). It also exports `trace(specJson, seed)`, `capabilities()`, `importQasm` / `exportQasm` and `lint` / `lintQasm` — see the [browser bridge reference](../docs/api/browser-bridge.md). `src/wasm/bridge.ts` is the typed wrapper; `src/wasm/jqapi.d.ts` declares the exports by hand.
 
@@ -103,11 +104,14 @@ The 2026-09-16 audit (issue #103) hardened the editor's untrusted-input paths:
 - **Shared-circuit URL fragments.** A decoded `#circuit=…` payload is passed
   through `isCircuitSpec` (`src/model/circuit.ts`) before it can build a
   `CircuitModel`. The same structural guard validates loaded JSON files, so a
-  malformed or out-of-range spec is ignored and never reaches the WASM bridge as
+  malformed or out-of-range spec is ignored and never reaches the browser bridge as
   a trusted `CircuitSpec`. The guard checks the format version, shape, qubit
   bounds, unique and disjoint indexes, gate kinds, per-kind arity, `2^n × 2^n`
-  matrices, at most one multi-qubit gate per kind in a level, valid one-bit
-  conditions (CircuitSpec v2), and the level/gate limits (`MAX_LEVELS`/`MAX_GATES`).
+  matrices, at most one multi-qubit gate per editor type in a level, valid
+  one-bit conditions (CircuitSpec v2), and the level/gate limits
+  (`MAX_LEVELS`/`MAX_GATES`). A controlled X and a single-control phase gate
+  can share a level on disjoint wires. They are distinct editor types that
+  both use `MULTI_CONTROLLED` in JSON.
   Unsupported versions or metadata are reported instead of loaded.
 - **Content-Security-Policy.** `index.html` keeps `'unsafe-inline'` for
   `style-src`. The editor relies on dynamic inline style attributes (gate-menu

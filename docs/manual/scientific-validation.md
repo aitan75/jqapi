@@ -43,10 +43,10 @@ not one simulator's random counts.
 
 ## Regenerate the independent fixtures
 
-Use an isolated optional environment, with the pinned simulator and NumPy versions:
+Use Python 3.12 in an isolated environment with the pinned simulator and NumPy versions:
 
 ```bash
-python3 -m venv /tmp/jqapi-scientific-reference
+python3.12 -m venv /tmp/jqapi-scientific-reference
 /tmp/jqapi-scientific-reference/bin/pip install -r src/test/python/requirements-scientific.txt
 /tmp/jqapi-scientific-reference/bin/python src/test/python/scientific_references.py
 mvn -B test -Dtest=ScientificReferenceTest

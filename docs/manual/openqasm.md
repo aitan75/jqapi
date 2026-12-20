@@ -78,7 +78,7 @@ source locations, a message and a suggestion. `CircuitLinter.lint(spec)` works o
 
 | Rule | Reports | Not reported |
 |---|---|---|
-| `QED001` (warning) | Two unconditional `h` on the same qubit with nothing touching that qubit in between: `h q[0]; x q[1]; h q[0];` | An intervening `cx`, measurement, reset, `barrier` or conditional `h` on that qubit |
+| `QED001` (warning) | Two unconditional `h` on the same qubit with no intervening operation on that qubit except an unconditional `id`. Operations on other qubits can also intervene. | An intervening `cx`, measurement, reset, `barrier` or conditional `h` on that qubit |
 | `QED002` (info; shown as *Note* in Studio) | A measured qubit used by an unconditional quantum operation before `reset`: `measure q[0] -> c[0]; cx q[0],q[1];` | `reset` after measurement; classical feed-forward such as teleportation's `if(m==1) x q[2];` |
 | `QED003` (warning) | Declared qubits that no gate, measurement, reset, barrier or explicit `id` references | Measurement-only qubits; runtime identity padding (dropped by `CircuitSpecs.toSpec`); circuits with no operations |
 

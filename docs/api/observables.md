@@ -127,7 +127,7 @@ and is never stored in `CircuitSpec`.
 | `toJson(PauliSum)` *(static)* | Compact JSON, terms in order. |
 | `fromJson(String json, JQAPIConfig config)` *(static)* | Parses and validates; `numQubits` is bounded by `config.maxQubits()`. |
 | `MAX_TERMS` | 1024 terms. |
-| `MAX_JSON_LENGTH` | 1 MiB of input. |
+| `MAX_JSON_LENGTH` | 1,048,576 UTF-16 code units, measured by `String.length()`. |
 
 Unknown or missing fields, malformed labels, a label length different from
 `numQubits` and non-finite coefficients throw `IllegalArgumentException`;

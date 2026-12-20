@@ -39,13 +39,14 @@ a phase matrix with exactly one control, because the canvas cannot represent
 other base matrices faithfully. Other imports fail while preserving the current
 circuit. Use the Java API for other controlled matrices.
 
-A level may also hold at most one multi-qubit gate of each kind, because one
-editor column draws a single control/target pair per kind. A JSON file or
-shared link with, for example, two CNOTs in the same level is rejected with an
-invalid-circuit error and the current circuit is kept. Studio never writes such a
-level. To load such a file, move each extra gate of that kind to its own level
-directly after it. Gates in one level act on disjoint qubits, so this keeps the
-circuit's meaning.
+A level can hold one multi-qubit gate per editor type. Controlled X and
+single-control phase count as distinct types, so they can share a level on
+disjoint wires. Both use `MULTI_CONTROLLED` in JSON. Studio rejects a JSON file
+or shared link that places two gates of the same editor type in one level,
+such as two CNOTs or two controlled-X operations. It reports an invalid-circuit
+error and keeps the current circuit. Move each extra gate of that type to its
+own level directly after the original level. The gates act on disjoint wires,
+so the circuit behaves the same.
 
 Open **Capabilities and resource limits** for the policy. Eight qubits bound full
 amplitude/probability views and histograms to 256 states; traces have a separate

@@ -163,9 +163,9 @@ constructors only for manual state setup.
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `getSize()` | `int` | Number of qubits. |
-| `getRegisterState()` | `ComplexVector` | The full `2^size` complex amplitude vector (defensive copy, read-only). |
+| `getRegisterState()` | `ComplexVector` | A mutable defensive copy of the full `2^size` complex amplitude vector. |
 | `applyOperator(ComplexMatrix, List<Integer>)` | `void` | Applies a gate matrix (operator) to the listed target qubits. |
-| `applyOperator(ComplexMatrix, List<Integer>, boolean parallel)` | `void` | Same, forcing the sequential (`false`) or parallel (`true`) path regardless of the config. |
+| `applyOperator(ComplexMatrix, List<Integer>, boolean parallel)` | `void` | Applies the gate with the inline sequential loop (`false`) or the configured `OperatorExecutor` (`true`). |
 | `applyPhaseOracle(boolean[])` | `void` | Negates amplitudes at marked basis-state indexes without creating an operator matrix. |
 | `applyGroverDiffusion()` | `void` | Applies Grover's inversion-about-the-mean operator in place. |
 | `setRegisterState(ComplexVector)` | `void` | **Deprecated.** Replaces the amplitude vector. Throws `IllegalArgumentException` on dimension mismatch. |
@@ -175,7 +175,7 @@ constructors only for manual state setup.
 | `measureQubitAtIndexes(List<Integer>)` | `void` | Measures only the listed qubits, renormalizing the residual state. |
 | `reset(int qubitIndex)` | `void` | Forces one qubit to `\|0>` without recording a result. |
 | `resetQubitAtIndexes(List<Integer>)` | `void` | Forces each listed qubit to `\|0>`; used by the `Reset` gate. |
-| `getQubitRegisterState()` | `Qubit[]` | Factorizes a **separable** state into single qubits. |
+| `getQubitRegisterState()` | `Qubit[]` | Reconstructs one qubit per position from its marginal probabilities, without collapsing the register. |
 
 ### `applyOperator(ComplexMatrix operator, List<Integer> targetQubits)`
 
@@ -189,8 +189,10 @@ Applies a $2^k \times 2^k$ matrix operator directly to the target qubits of the 
   `NullPointerException` for a null operator, target list or target.
 
 The overload `applyOperator(ComplexMatrix, List<Integer>, boolean parallel)`
-validates the same way and lets the caller choose the execution path; results
-are bit-for-bit identical either way.
+validates inputs the same way and bypasses the automatic parallel enable flag and
+size threshold. `false` uses the inline sequential loop. `true` delegates to the
+configured `OperatorExecutor`, which runs sequentially with
+`JQAPIConfig.sequential(...)`. Both paths produce bit-for-bit identical results.
 
 ### Grover state-vector operations
 
@@ -249,14 +251,12 @@ before any qubit is reset. The simulator calls this method for
 
 ### `getQubitRegisterState()`
 
-Factorizes the register state into one `Qubit` per position, derived from each
-qubit's marginal probabilities.
-
-- **Only valid for separable (non-entangled) states.** Relative phases of the
-  individual qubits are **not** recovered.
-- **Throws** `IllegalStateException` if the state is entangled
-  (`"Register state is entangled and cannot be factorized ..."`) — for such
-  states use `measure()` or read `getRegisterState()` directly.
+Reconstructs one `Qubit` per position from the probabilities of measuring that
+qubit as `0` or `1`. It throws `IllegalStateException` if the joint basis
+probabilities differ from the product of those marginals beyond the numerical
+tolerance. Entangled states with independent basis probabilities can pass the
+check. The reconstructed qubits omit relative phases. Use `getRegisterState()`
+to inspect the full amplitudes without collapsing the register.
 
 ```java
 // Read the raw state vector after execution
@@ -271,7 +271,7 @@ boolean isZero = q0.equals(new QubitZero());
 // Partial measurement of qubit 0 only
 qreg.measureQubitAtIndexes(java.util.Arrays.asList(0));
 
-// Factorize a separable state (throws if entangled)
+// Reconstruct from marginals if the basis probabilities factorize
 Qubit[] qubits = qreg.getQubitRegisterState();
 ```
 

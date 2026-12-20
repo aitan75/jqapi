@@ -76,7 +76,7 @@ primitive `double[]` (interleaved `(re, im)`).
 | `innerProduct(ComplexVector v)` | `Complex` | Hermitian inner product `Σ conj(this[i])·v[i]`; throws `IllegalArgumentException` on a dimension mismatch. |
 | `outerProduct(ComplexVector v)` | `ComplexMatrix` | Outer product, entry `(i,j) = this[i]·v[j]`. |
 | `tensorProduct(ComplexVector v)` | `ComplexVector` | Tensor (Kronecker) product `v ⊗ this`: the argument is the most significant factor. |
-| `factorize(ComplexVector v)` *(static)* | `ComplexVector[]` | Splits a `2^n` state vector into `n` single-qubit vectors derived from marginal probabilities. |
+| `factorize(ComplexVector v)` *(static)* | `ComplexVector[]` | Reconstructs `n` single-qubit vectors in qubit order from the marginal measurement probabilities of a `2^n` state vector. |
 | `equals` / `hashCode` | | Element-wise equality (same `==` semantics as `Complex`). |
 | `toString()` | `String` | e.g. `ComplexVector{[(1.0, 0.0), (0.0, 0.0)]}`. |
 
@@ -86,22 +86,24 @@ primitive `double[]` (interleaved `(re, im)`).
 > reject non-finite amplitudes) for quantum overlaps; `dotProduct` keeps its
 > original bilinear meaning for existing callers. Both propagate NaN/Infinity.
 
-> **Note on `factorize`.** It reconstructs each qubit from marginal
-> probabilities, so **relative phases are not recovered** and the result is only
-> meaningful for separable states. This is the primitive behind
-> [`QuantumRegister.getQubitRegisterState`](quantum.md#getqubitregisterstate),
-> which adds the entanglement check.
+> **Note on `factorize`.** The returned vectors contain the square roots of
+> each qubit's probabilities of measuring `0` and `1`. This retains the
+> marginals and discards relative phases and correlations.
+> [`QuantumRegister.getQubitRegisterState`](quantum.md#getqubitregisterstate)
+> also checks whether the joint basis probabilities factorize. An entangled
+> state with independent basis probabilities can pass that check.
 
 ```java
 import org.aitan.jqapi.math.ComplexVector;
-import org.aitan.jqapi.math.Complex;
+import org.aitan.jqapi.quantum.QubitOne;
+import org.aitan.jqapi.quantum.QubitZero;
 
 // Tensor product of |1> and |0>  ->  |10>  = [0, 0, 1, 0]
 ComplexVector one  = new QubitOne().getValue();
 ComplexVector zero = new QubitZero().getValue();
 ComplexVector product = zero.tensorProduct(one);
 
-// Factorize a 4-dim separable state back into 2 qubit vectors
+// Reconstruct the two basis-state marginals in qubit order
 ComplexVector[] parts = ComplexVector.factorize(product);
 ```
 

@@ -43,10 +43,11 @@ All records, immutable, primitive-typed (no dependency on the runtime `Complex`)
 | `GateSpec` | `(GateKind kind, List<Integer> targets, List<Integer> controls, Map<String,Double> params, List<List<ComplexCell>> matrix, Integer classicalTarget, Condition condition)` | One gate placement (all components immutable, so equal specs compare equal). The five-argument constructor creates a placement without classical metadata; `withClassical(classicalTarget, condition)` returns a copy with it. `GateSpec.of(kind, targets…)` is the uncontrolled, non-parametric shortcut. `MEASUREMENT` and `RESET` need at least one target and no controls, parameters or matrix; otherwise the constructor throws `IllegalArgumentException`, and the bridge returns `INVALID_CIRCUIT_SPEC` (`INVALID_QASM` from `exportQasm`). |
 | `ComplexCell` | `(double re, double im)` | One matrix entry, carried as primitives. |
 
-Conventions: `controls` are the most-significant qubits, so the runtime index
-order is `controls ++ targets`. `params` carries `theta`/`phi`/`lambda` for
-`RX`/`RY`/`RZ`/`PHASE`/`U3`; `matrix` is non-null only for
-`GENERIC`/`ORACLE`/`MULTI_CONTROLLED`.
+The runtime index order puts `controls` before `targets`, with controls as the
+most-significant qubits. The `params` map carries `theta`/`phi`/`lambda` for
+`RX`/`RY`/`RZ`/`PHASE`/`U3`. In a canonical placement, `matrix` holds the
+base unitary for `GENERIC`, `ORACLE` or `MULTI_CONTROLLED` and is null for
+other kinds.
 
 ```java
 CircuitSpec bell = CircuitSpec.of(2, List.of(
@@ -73,10 +74,14 @@ best-effort because the runtime model is lossy:
 
 - Fixed-arity gates (single-qubit, `CNOT`/`CY`/`CZ`, `Swap`, `CSwap`,
   `Toffoli`, `Oracle`) reflect back exactly.
-- Parametric gates (angle lost) and `MultiControlled` (control count lost)
-  **degrade to `GENERIC`**, carrying the raw unitary and `getIndexes()` as
-  targets — still renderable and executable, but no longer identified by their
-  original kind. Idle `Identity` wires are dropped.
+- Parametric gates and `MultiControlled` are emitted as `GENERIC` with the
+  runtime matrix and all gate indexes as targets. The original angles or
+  control count are lost. A parametric gate applied independently to multiple
+  targets yields a 2×2 matrix for all its targets. The JVM JSON reader rejects
+  that placement, and executing a circuit rebuilt from the in-memory spec
+  also throws `IllegalArgumentException`. For parameterized templates, use
+  [`bindToSpec` for save/load](parametric-circuit.md#serialization-contract).
+- Idle `Identity` wires are dropped.
 
 ---
 
@@ -89,7 +94,7 @@ URL-sharing).
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `toJson(CircuitSpec)` | `String` | Compact, deterministic JSON (fixed key order; param keys sorted). Throws on non-finite numbers. |
-| `fromJson(String)` | `CircuitSpec` | Parses and **validates at the boundary**: input at most `MAX_JSON_LENGTH` (16 MiB) and `MAX_JSON_DEPTH` (200) nesting levels, `version` 1 or 2, `numQubits` in `1..maxQubits`, `numClassicalBits` in `0..maxQubits` (v2 only), indexes in range and unique, controls/targets disjoint, matrix `2^k × 2^k`, at most `MAX_GATES` (100,000) gates and `MAX_LEVELS` (100,000) levels, finite numbers, known `GateKind`. String escapes are decoded to Unicode scalar values, so lone UTF-16 surrogates (raw or `\uXXXX`-escaped) are rejected per RFC 8259 §8.2. Throws `IllegalArgumentException`/`JQApiLimitException` on bad input; an unknown `version` throws `UnsupportedSpecVersionException` (an `IllegalArgumentException`, mapped by the bridge to `UNSUPPORTED_SPEC_VERSION`). |
+| `fromJson(String)` | `CircuitSpec` | Parses and **validates at the boundary**: input at most `MAX_JSON_LENGTH` (16,777,216 UTF-16 code units, measured by `String.length()`) and `MAX_JSON_DEPTH` (200) nesting levels, `version` 1 or 2, `numQubits` in `1..maxQubits`, `numClassicalBits` in `0..maxQubits` (v2 only), indexes in range and unique, controls/targets disjoint, matrix `2^k × 2^k`, at most `MAX_GATES` (100,000) gates and `MAX_LEVELS` (100,000) levels, finite numbers, known `GateKind`. String escapes are decoded to Unicode scalar values, so lone UTF-16 surrogates (raw or `\uXXXX`-escaped) are rejected per RFC 8259 §8.2. Throws `IllegalArgumentException`/`JQApiLimitException` on bad input; an unknown `version` throws `UnsupportedSpecVersionException` (an `IllegalArgumentException`, mapped by the bridge to `UNSUPPORTED_SPEC_VERSION`). |
 | `fromJson(String, JQAPIConfig)` | `CircuitSpec` | As above, bounding `numQubits` and `numClassicalBits` by the given configuration's `maxQubits`. |
 
 ```json
@@ -99,8 +104,11 @@ URL-sharing).
 ]}
 ```
 
-`params` carries `theta`/`phi`/`lambda` for parametric kinds; `matrix` (nested
-`{"re":…,"im":…}` arrays) appears only for `GENERIC`/`ORACLE`/`MULTI_CONTROLLED`.
+A `matrix` field uses nested arrays of `{"re":…,"im":…}` cells. The JVM reader
+checks the matrix dimensions against the target count. It can retain a correctly
+sized matrix on a built-in gate such as `H`. `CircuitSpecs.toCircuit` still
+applies the built-in Hadamard matrix for that placement. `MEASUREMENT` and
+`RESET` reject explicit matrices in the `GateSpec` constructor.
 
 ---
 
@@ -108,6 +116,8 @@ URL-sharing).
 
 Deterministic text drawing of a circuit. Output uses `\n` separators and a
 fixed left-to-right level order, so it is stable enough for golden-master tests.
+The `draw` and `print` overloads throw `IllegalArgumentException` if the
+circuit declares one or more classical bits.
 
 | Method | Description |
 |--------|-------------|

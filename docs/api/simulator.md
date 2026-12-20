@@ -284,13 +284,12 @@ constructing the corresponding `1024x1024` / `65536x65536` operators. See the
 
 ## Parallelism
 
-Gate application is embarrassingly parallel: a gate on `k` qubits touches
-`2^k`-amplitude groups that never overlap. `QuantumRegister.applyOperator` spreads
-those independent groups across cores when the state-vector dimension is at least
-the configured threshold (default `2^16`, i.e. 16 qubits); smaller states stay on
-the sequential path (thread setup would outweigh the gain). Results are
-**bit-for-bit identical** to the sequential path regardless of thread count — the
-groups are independent and there is no cross-group reduction.
+A gate on `k` qubits updates independent groups of `2^k` amplitudes. The
+two-argument `QuantumRegister.applyOperator` uses the configured executor when
+parallelism is enabled and the state-vector dimension reaches the threshold
+(default `2^16`, or 16 qubits). Otherwise it uses the inline sequential loop.
+Results are **bit-for-bit identical** across execution paths because the groups
+are independent and there is no cross-group reduction.
 
 ### Configuring parallelism (`JQAPIConfig`)
 
@@ -318,8 +317,10 @@ QuantumRegister reg = new QuantumRegister(20, cfg); // gates run on `pool`
   `-Djava.util.concurrent.ForkJoinPool.common.parallelism=N` sizes the common pool.
   For embedded use prefer `withExecutor(...)`, since the common-pool flag is a
   JVM-wide launch option and cannot be set per computation from library code.
-- **Explicit per-call opt-out / opt-in:** `applyOperator(operator, targets, boolean parallel)`
-  forces the sequential (`false`) or parallel (`true`) path regardless of the config.
+- **Explicit execution path**. `applyOperator(operator, targets, boolean parallel)`
+  bypasses the automatic enable flag and threshold. `false` uses the inline
+  sequential loop. `true` delegates to the configured `OperatorExecutor`.
+  With `JQAPIConfig.sequential(...)`, that executor also runs sequentially.
 - Only the work **inside** a single gate is parallelized; gate and level ordering in
   `LocalSimulator.execute` remains sequential.
 

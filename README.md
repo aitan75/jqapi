@@ -7,7 +7,7 @@ library for the JVM, the same engine compiled to JavaScript for the browser, and
 <p align="center"><img src="docs/assets/studio-ghz.png" alt="jqapi studio running a 3-qubit GHZ circuit: the gate grid with H and two CNOTs, the shot counter and Run button, and the full 8-state vector with 50 percent probability on 000 and 111." width="640"></p>
 
 **Bell state in 20 seconds:** drag `H` onto qubit 0, add a `CNOT` from qubit 0
-to qubit 1, set 1000 shots and run. The WASM engine shows the exact 50/50
+to qubit 1, set 1000 shots and run. Studio shows the exact 50/50
 probabilities for `|00⟩` and `|11⟩` next to the counts observed over 1000 shots.
 
 ![Animated walkthrough of jqapi studio: it places H on qubit 0 and a CNOT from qubit 0 to qubit 1, sets 1000 shots, runs the circuit, and shows 50 percent probability for 00 and 11 alongside observed counts of about 500 each.](docs/assets/visual-editor-bell-demo.gif)
@@ -16,17 +16,17 @@ probabilities for `|00⟩` and `|11⟩` next to the counts observed over 1000 sh
 
 | | |
 |---|---|
-| **Simulator library** (`org.aitan:jqapi`) | State-vector simulation up to 24 qubits by default (30 max), no runtime dependencies. Gates on arbitrary non-adjacent qubits, parametric rotations, multi-controlled gates, mid-circuit measurement, reset and classically conditioned gates. |
-| **jqapi studio** ([`jqapi-web/`](jqapi-web/)) | Drag-and-drop circuit editor with a gate palette grouped by arity, algorithm presets, a QFT macro, undo/redo, JSON and OpenQASM save/load, and shared `#circuit=` links. Shows amplitudes, probabilities, a Bloch sphere, a probability/phase heatmap, a per-operation timeline and repeated-shot counts, plus Pauli observables, lint hints and a guided teleportation walkthrough. Runs in Web Workers under a fixed browser budget (8 qubits, cancellable, 5-second deadline). English and Italian. No backend. |
+| **[Simulator library](docs/api/simulator.md)** (`org.aitan:jqapi`) | State-vector simulation with a default 24-qubit configuration limit and no runtime dependencies. See [size limits](#size-limits) for allocation constraints. Gates on arbitrary non-adjacent qubits, parametric rotations, multi-controlled gates, mid-circuit measurement, reset and classically conditioned gates. |
+| **jqapi studio** ([`jqapi-web/`](jqapi-web/)) | Drag-and-drop circuit editor with a gate palette grouped by arity, algorithm presets, a QFT macro, undo/redo, JSON and OpenQASM save/load, and shared `#circuit=` links. Shows amplitudes, probabilities and repeated-shot counts, plus [live state views](jqapi-web/README.md#editor-features), Pauli observables, lint hints and a [guided teleportation walkthrough](docs/manual/examples.md#step-by-step-in-the-web-editor). Runs in Web Workers under a [fixed browser budget](docs/api/browser-bridge.md#browser-bridge-and-studio-policy) (8 qubits, cancellable, 5-second deadline). English and Italian. No backend. |
 | **OpenQASM 2** | Import and export `.qasm` circuits, including measurement, reset and `if` conditions — [guide](docs/manual/openqasm.md). |
-| **Sampling** | `CircuitSampler` runs many shots with an optional seed, so counts are reproducible. |
+| **[Sampling](docs/api/simulator.md#circuitsampler)** | `CircuitSampler` runs many shots with an optional seed, so counts are reproducible. |
 | **Observables** | Pauli strings and sums with exact and shot-based expectation values ⟨H⟩ — [reference](docs/api/observables.md). |
-| **Parametric circuits** | `ParametricCircuit` templates with named parameters, bound to runnable circuits or `CircuitSpec`. |
-| **Composable unitaries** | `UnitaryOperation` composes, inverts, repeats and controls reusable unitaries; `TrotterEvolution` builds matrix-free Hamiltonian evolution from a Pauli sum. |
-| **Circuit lint** | `CircuitLinter` gives educational, non-blocking hints for circuits and OpenQASM sources (also exposed by the bridge as `lint` / `lintQasm`). |
-| **Algorithms** | Grover search (`Algorithm.search`), QFT / inverse QFT (`Qft`), Trotter evolution and random bits in the library; Bell/GHZ, teleportation and Deutsch-Jozsa are runnable examples in the tests; the studio adds presets such as superdense coding and guided teleportation. |
-| **CircuitSpec** | A lossless, versioned JSON format for circuits, shared by the library, the WASM bridge and the studio. |
-| **ASCII renderer** | Deterministic text diagrams for terminals, tests and bug reports. |
+| **[Parametric circuits](docs/api/parametric-circuit.md)** | `ParametricCircuit` templates with named parameters, bound to runnable circuits or `CircuitSpec`. |
+| **Composable unitaries** | [`UnitaryOperation`](docs/api/quantum.md#unitaryoperation) composes, inverts, repeats and controls reusable unitaries. [`TrotterEvolution`](docs/api/quantum.md#trotterevolution) builds matrix-free Hamiltonian evolution from a Pauli sum. |
+| **[Circuit lint](docs/manual/openqasm.md#educational-circuit-hints)** | `CircuitLinter` gives educational, non-blocking hints for circuits and OpenQASM sources (also exposed by the bridge as `lint` / `lintQasm`). |
+| **Algorithms** | [Grover search and random bits](docs/api/README.md#orgaitanjqapi--algorithms), [QFT and inverse QFT](docs/api/quantum.md#qft), and [Trotter evolution](docs/api/quantum.md#trotterevolution) in the library. Bell/GHZ, teleportation and Deutsch-Jozsa are runnable examples in the tests. Studio adds presets such as superdense coding and guided teleportation. |
+| **[CircuitSpec](docs/api/visualization.md#the-spec-model-spec)** | A lossless, versioned JSON format for circuits, shared by the library, the browser bridge and Studio. |
+| **[ASCII renderer](docs/api/visualization.md#asciicircuitrenderer)** | Deterministic text diagrams for terminals, tests and bug reports. |
 
 ### Quick start
 
@@ -59,8 +59,8 @@ jqapi ships in layers — install only what your use case needs.
 | Use case | What you install | Toolchain |
 |----------|------------------|-----------|
 | Embed the quantum simulator in a JVM application | the **library** (`org.aitan:jqapi`) | Java 25+, Maven 3.9+ |
-| Start or build the browser **circuit editor** | the **full product** (`jqapi-web`, with the WASM engine already bundled) | Node.js 20.19+ within Node 20 or Node 22.12+, npm |
-| Rebuild the WASM engine after changing the core | the **engine build** (`jqapi-wasm`) | JDK **25** (exactly), Node.js |
+| Start or build the browser **circuit editor** | the **full product** (`jqapi-web`, with the TeaVM JavaScript simulator bundled) | Node.js 20.19+ within Node 20 or Node 22.12+, npm |
+| Rebuild the browser engine after changing the core or bridge | the **engine build** (`jqapi-wasm`) | JDK **25** (exactly), Maven 3.9+, Node.js |
 
 For the full development suite, use Node 20.19–20.x, 22.12–22.x, or 24+. CI
 uses Node 22. The [Studio README](jqapi-web/README.md) lists the development commands.
@@ -106,15 +106,17 @@ npm run build     # production bundle in jqapi-web/dist/ (static files)
 
 The studio works on 1–8 qubits and exposes most of the library's gates (see
 [Supported gates](#supported-gates)), grouped by arity, plus algorithm presets and
-a QFT macro. It has no Identity gate, multi-control is limited to MC-X, and matrix
-gates are single-qubit 2×2.
+a QFT macro. The palette omits Identity and offers MC-X for placing
+multi-controlled gates. Matrix gates use single-qubit 2×2 matrices. Studio also imports
+[single-control phase gates](docs/manual/studio.md) from CircuitSpec JSON.
 See the [`jqapi-web` README](jqapi-web/README.md) for the complete feature list.
 
-### 3. Rebuilding the WASM engine (only if you change the core)
+### 3. Rebuilding the browser engine after core or bridge changes
 
-`jqapi-web` runs on the TeaVM output of the `jqapi-wasm` module. Despite the module
-name, the engine is TeaVM-generated ES2015 JavaScript, not WebAssembly. Regenerate it
-only when you modify the core library (`org.aitan:jqapi`) or the bridge. **TeaVM 0.15 requires JDK 25 exactly** for the engine build.
+`jqapi-web` runs the ES2015 JavaScript that TeaVM generates from the
+`jqapi-wasm` module. Regenerate it when you modify the core library
+(`org.aitan:jqapi`) or the bridge. **TeaVM 0.15 requires JDK 25 exactly**
+for the engine build.
 Set `JAVA_HOME` to your JDK 25 installation before running these commands from
 the repository root.
 
@@ -186,9 +188,9 @@ Conventions: qubit 0 is the most significant bit of the state index; in multi-qu
 
 ## Visualizing a circuit
 
-Any `Circuit` can be drawn as a deterministic ASCII diagram — useful in the
-terminal, in tests, and in bug reports. Build a circuit as usual and hand it to
-`AsciiCircuitRenderer`:
+Draw a circuit with zero classical bits as a deterministic ASCII diagram for
+terminals, tests and bug reports. `AsciiCircuitRenderer` throws
+`IllegalArgumentException` when the circuit declares classical bits.
 
 ```java
 Circuit circuit = new Circuit(2);
@@ -223,12 +225,21 @@ same format the studio saves, loads and shares. See the
 
 State vectors grow as 2^n, so registers, circuits and searches are bounded by `JQAPIConfig` to protect against resource exhaustion:
 
-- defaults: `maxQubits` = 24, `maxSearchQubits` = 12; both hard-capped at 30 (`ABSOLUTE_MAX_QUBITS`, where `1 << n` would overflow `int`)
+- `maxQubits` defaults to 24 and `maxSearchQubits` defaults to 12. Both settings
+  have a configuration ceiling of 30 (`ABSOLUTE_MAX_QUBITS`). A 30-qubit
+  state has `2^30` amplitudes, which fits in a signed Java `int`. The simulator
+  stores two doubles per amplitude. At 30 qubits, the required `2^31` array
+  length exceeds the signed `int` range, so zero-state register construction
+  throws `NegativeArraySizeException`. Smaller allocations still depend on the
+  available JVM heap.
 - override at JVM startup with `-Djqapi.max.qubits=N` / `-Djqapi.max.search.qubits=N` (read once at class initialization; invalid or out-of-range values fall back to the defaults, and later `System.setProperty` calls have no effect)
 - per-instance: build a config with `JQAPIConfig.of(maxQubits, maxSearchQubits)` and pass it to `new Circuit(size, config)` or `Algorithm.search(list, filter, config)`
-- exceeding a limit throws the unchecked `JQApiLimitException`
+- exceeding a configured limit throws the unchecked `JQApiLimitException`
 - `-Djqapi.parallel.enabled` (default `true`) and `-Djqapi.parallel.threshold` (default 2^16 amplitudes, i.e. 16 qubits) control multi-threaded gate application
-- the browser bridge and the studio use a stricter fixed budget (`BrowserBudget`: 8 qubits, 256 levels, 1024 gates, 64 observable terms, at most 10,000 shots, 5 seconds per job) — see the [browser bridge reference](docs/api/browser-bridge.md)
+- The Java browser bridge enforces fixed admission limits, including 8 qubits
+  and 8 classical bits, 256 levels, 1,024 gates, 64 observable terms and
+  10,000 shots. The Studio worker client enforces a separate five-second
+  deadline per job. See the [browser bridge reference](docs/api/browser-bridge.md#browser-bridge-and-studio-policy).
 
 ### Scientific validation and measured workloads
 

@@ -59,15 +59,18 @@ the published release notes and source archives.
   programs with an external OpenQASM parser.
 - Studio: "Re-run trajectory" no longer silently cancels a Run or a QASM import
   that is still in progress; it reseeds only the live trajectory.
-- Studio rejects a JSON file or shared link whose level holds two multi-qubit
-  gates of the same kind (for example two parallel CNOTs) with an invalid-circuit
-  error. It used to show every gate but simulate and save only the first.
-  Move each extra gate of that kind to its own level to load such a file.
-- `GateSpec` rejects a `MEASUREMENT` or `RESET` with no target or with controls,
-  parameters or a matrix, which execution silently ignored; the bridge returns
-  `INVALID_CIRCUIT_SPEC` for such a circuit instead of measuring unconditionally.
-  To keep the behaviour that actually ran, remove those operands; delete a
-  measurement or reset with no target, which did nothing.
+- Studio rejects JSON files and shared links with multiple multi-qubit gates
+  of the same editor type in one level, such as two parallel CNOTs. Move each
+  extra gate of that type to its own level to load the circuit. Controlled X
+  and single-control phase are distinct editor types. Both use
+  `MULTI_CONTROLLED` in JSON and can share a level on disjoint wires.
+- `GateSpec` requires at least one target and rejects controls, parameters and
+  matrices on `MEASUREMENT` and `RESET`. For an affected measurement, keep the
+  targets and remove the ignored operands to measure them as before. For an
+  affected reset, keep the targets and remove the ignored operands to return them
+  to `|0⟩` as before. Delete targetless measurements and resets, which performed
+  no operation. Bridge simulation exports report `INVALID_CIRCUIT_SPEC` for such
+  placements. `exportQasm` reports `INVALID_QASM`.
 
 ### Security
 

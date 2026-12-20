@@ -8,8 +8,9 @@ is involved.
 ## How it works
 
 - `.mvn/maven.config` enables `--strict-checksums` plus the trusted-checksums
-  post-processor (SHA-256), reading a committed lockfile at
-  `.mvn/checksums/checksums-central.sha256`.
+  post-processor (SHA-256), with checksum summaries under `.mvn/checksums/`.
+  The repository includes `checksums-central.sha256`. The active summary
+  filename depends on the Maven Resolver version and repository configuration.
 - Because the config lives in `.mvn/maven.config`, **every** `mvn` invocation
   (CI and local) inherits it — the build fails if a resolved artifact's bytes do
   not match the lockfile. Artifacts not present in the lockfile are allowed
@@ -23,12 +24,13 @@ lockfile must be re-recorded and committed:
 
 ```bash
 mvn -Daether.artifactResolver.postProcessor.trustedChecksums.record=true verify
-git add .mvn/checksums/checksums-central.sha256
-git commit -m "build: refresh trusted-checksums lockfile"
+git status --short -- .mvn/checksums
 ```
 
-Review the diff before committing: the changed lines should correspond exactly to
-the artifacts you intended to bump.
+Review the generated or updated checksum summary before staging it. Maven
+Resolver can write a repository-specific filename, such as a
+`checksums-central-<repository-key>.sha256` file. Check that the recorded
+artifacts match the intended dependency update, then commit the reviewed summary.
 
 ## Residual risk (accepted)
 
