@@ -161,7 +161,7 @@ Documentation set (FR-001): `README.md`, `CHANGELOG.md`, `jqapi-web/README.md`, 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
 - [X] T041 Run quickstart V1–V6 in full on the branch and record final results in `audit.md`; every `correct`/`remove` finding has a `data-model.md` Discrepancy finding.resolution (SC-001).
-- [X] T042 Run `mvn -B verify` from the worktree root and compare the core, bridge and Studio results at the audit baseline and candidate using equivalent toolchains (SC-006). Record each suite result or its exact blocker.
+- [X] T042 Run `mvn -B verify` from the worktree root and compare the core, bridge and Studio results at the audit baseline and candidate using equivalent toolchains (SC-006). Record each suite result or its exact blocker in `specs/011-align-project-docs/audit.md`.
 - [X] T043 Run `git diff --name-only 8f8d031` and confirm only documentation-set files and `specs/011-align-project-docs/` changed (contract C8); confirm no `.java`, `pom.xml`, `package.json`, lockfile or `jqapi-web/src/wasm/jqapi.js` change.
 - [X] T044 Write the PR description: link each user story to its quickstart check with the red baseline and green result (constitution VI review rule), and list the `defer` and out-of-scope notes from `audit.md`.
 
@@ -179,6 +179,7 @@ Documentation set (FR-001): `README.md`, `CHANGELOG.md`, `jqapi-web/README.md`, 
   - US5 needs T009, T010, T011.
 - **US5 after US3/US4 on shared files**: T036 edits `README.md`, `docs/api/README.md` and `docs/manual/README.md`, which T021, T023 and T029 also edit; run T036 after them.
 - **Polish (T041–T044)** after all stories.
+- **US3 D1 follow-up (T047–T049)** after the completed feature and convergence work. Run T047 before T048, then T049 to verify the corrected instructions and close the audit finding.
 
 ### Within each story
 
@@ -190,6 +191,7 @@ Test task (red) → edits → rerun (green) → `resolution` recorded.
 - T029, T030 in US4.
 - T038, T039 in US5.
 - After T013, US2 and US4 touch disjoint files and can run side by side; US3 and US5 share index files (see above).
+- The D1 follow-up is sequential. The README edit depends on the recorded baseline, and the final checks depend on the edit.
 
 ## Parallel Example: User Story 3
 
@@ -222,3 +224,25 @@ T001–T013: the audit alone tells the maintainer everything that is wrong (US1 
 
 - [X] T045 In `specs/011-align-project-docs/audit.md`, fill `Discrepancy finding.resolution` per `data-model.md` for D-008 with the renames to `docs/api/parametric-circuit.md`, `docs/manual/parametric-circuits.md` and `docs/manual/parametric-reuse-measurement.md` (T035–T036); check that no `correct`/`remove` finding has an empty resolution, per SC-001
 - [X] T046 In `CHANGELOG.md` *Unreleased*, make the number references consistent: 7 entries cite issue numbers (#125, #113, #111, #50, #127) and the rest cite none. Remove all seven references to match the 1.1.0 and 1.1.1 sections. Use the V5 format check to verify there are no parenthesized issue or PR numbers and the released sections are unchanged.
+
+---
+
+## Phase 10: User Story 3 follow-up for D1 (Priority: P2)
+
+**Goal**: State the Node.js requirements for starting or building Studio and for running its full development suite (FR-006, contract C2).
+
+**Independent Test**: Use V2 to compare the two README ranges with the locked tools and the CI workflow, taking Node 23 as the boundary case. Use the V3 README Studio quick start on a clean checkout with Node 22.12 or later within Node 22 and confirm the Studio home page responds over HTTP (SC-005).
+
+### Baseline check
+
+- [X] T047 [US3] Before editing `README.md`, run the D1 block in `specs/011-align-project-docs/quickstart.md` V2 against `jqapi-web/package-lock.json`, `jqapi-web/README.md` and `.github/workflows/web.yml`. Confirm that the root installation table's combined range includes Node 23, which Vitest excludes. Record the failed comparison in `specs/011-align-project-docs/audit.md` using the `data-model.md` definitions of `Example check record.location`, `Example check record.method` and `Example check record.result`. Add a finding with disposition `correct` and a stable ID from `data-model.md` `Discrepancy finding.id`.
+
+### Documentation correction
+
+- [X] T048 [US3] Update `README.md` after T047. Apply the starting/building range to the Studio quick start and browser editor instructions. State the full development suite range separately in or next to the installation table, link `jqapi-web/README.md`, and identify Node 22 as the CI major. Check that the ranges agree with the D1 decision in `specs/011-align-project-docs/research.md`.
+
+### Verification
+
+- [X] T049 [US3] After T048, rerun the D1 V2 check in `specs/011-align-project-docs/quickstart.md` and the V3 Studio quick-start block from `README.md` in a clean checkout with Node 22.12 or later within Node 22. Confirm the home page responds over HTTP and stop the server. In `specs/011-align-project-docs/audit.md`, record the range comparison and the command run separately using the `data-model.md` definitions of `Example check record.location`, `Example check record.method` and `Example check record.result`. Include the exact Node version used. After both checks pass, record the README correction under `data-model.md` `Discrepancy finding.resolution` for the T047 finding.
+
+**Checkpoint**: Both READMEs agree with the locked tools, the Node 22 quick start succeeds, and the audit records the correction.

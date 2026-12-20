@@ -10,6 +10,8 @@ Bring the tracked user- and contributor-facing Markdown in line with `main` at `
 
 **Language/Version**: Markdown (GitHub-flavored). The documented stack is Java 25, Maven 3.9+, TeaVM 0.15 on JDK 25, and Node 22 in CI with React 19, Vite 8, Vitest 4 and TypeScript 6.
 
+**Studio Node.js compatibility**: The Vite dev server and production build use Node 20.19+ within Node 20 or Node 22.12+. The full development suite, including Vitest, uses Node 20.19–20.x, 22.12–22.x, or 24+. CI uses Node 22. See the [locked dependency evidence](research.md#d1-studio-nodejs-compatibility-follow-up).
+
 **Primary Dependencies**: None added. The checks use `git`, `grep` and a standard-library Python 3 script run inline from the [quickstart](quickstart.md).
 
 **Storage**: Files only: the documentation set (FR-001) and audit and supporting artifacts in `specs/011-align-project-docs/` (SC-006).
@@ -69,7 +71,7 @@ specs/011-align-project-docs/
 | Path | Change | Source |
 | --- | --- | --- |
 | `CHANGELOG.md` | *Unreleased*: merge the split *Added* list; add #142, #143, #144; add *Security* for #166. 1.1.1: restore the tagged frontend bullet. | R1, R2 |
-| `README.md` | *What's inside* and documentation links: add composable unitaries, Trotter evolution, OpenQASM linter. Node requirement: document 20.19+ within Node 20 or 22.12+, and state CI uses Node 22. Update links to renamed pages. | R3, R6, R8 |
+| `README.md` | *What's inside* and documentation links: add composable unitaries, Trotter evolution, OpenQASM linter. Apply the running/building range to the Studio quick start and browser editor instructions. State the full development suite range separately in the installation table or adjacent prose, link to the Studio README, and identify Node 22 as the CI version. Update links to renamed pages. | R3, R6, R8, D1 |
 | `jqapi-web/README.md` | Rewrite the introduction to the current Studio features, linking `docs/manual/studio.md`; remove phase and issue labels; describe the bridge as TeaVM-generated JavaScript. | R7 |
 | `docs/api/quantum.md` | Fix the `measureQubitAtIndexes` heading anchor; add `resetQubitAtIndexes`. | R4, R5 |
 | `docs/api/classical-design.md` | Document `ClassicalRecord` and `ConditionPredicate`, the public types behind classical records and conditions. | R5 |
@@ -93,6 +95,14 @@ specs/011-align-project-docs/
 5. **API reference (US4)**: Anchors, missing sections, sampled name checks; V1 and V4 green.
 6. **Names and labels (US5)**: Renames, retitles, phase labels; V1 and V6 green.
 7. **Close**: Every `correct`/`remove` finding resolved; V1–V6 at expected results; CI green on the PR with no code changes.
+
+### D1 follow-up for FR-006 and US3
+
+1. Use the [V2 Node.js check](quickstart.md#v2-versions) to record the root README mismatch against the lockfile. The combined running and development requirement currently includes Node 23, which Vitest excludes.
+2. Update the root README as described above and compare its wording with the Studio README. Record the correction in the audit using the existing finding and check record definitions.
+3. Rerun V2 and the affected README quick start on the Node 22 CI line. Record the dependency range comparison separately from the command run, including the Node version used for the latter.
+
+**D1 constitution check (before and after design)**: Principles III and VI are addressed by checking the reader-facing requirements against the lockfile and verifying the affected quick start with the CI toolchain. Principle VIII requires the two README descriptions to agree before the correction closes. The design has no changes to dependencies, application behavior, or persisted records. The existing public documentation mismatch remains open until the README change and checks are complete.
 
 ## Residual items outside this feature
 

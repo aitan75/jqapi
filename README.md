@@ -31,7 +31,7 @@ probabilities for `|00⟩` and `|11⟩` next to the counts observed over 1000 sh
 ### Quick start
 
 ```bash
-# try the studio in your browser (Node 20.19+ within Node 20, or Node 22.12+)
+# Start Studio with Node 20.19+ within Node 20 or Node 22.12+
 cd jqapi-web && npm ci --ignore-scripts && npm run dev   # http://localhost:5173
 ```
 
@@ -59,8 +59,11 @@ jqapi ships in layers — install only what your use case needs.
 | Use case | What you install | Toolchain |
 |----------|------------------|-----------|
 | Embed the quantum simulator in a JVM application | the **library** (`org.aitan:jqapi`) | Java 25+, Maven 3.9+ |
-| Run or develop the browser **circuit editor** | the **full product** (`jqapi-web`, with the WASM engine already bundled) | Node.js 20.19+ within Node 20, or Node 22.12+ (CI uses Node 22), npm |
+| Start or build the browser **circuit editor** | the **full product** (`jqapi-web`, with the WASM engine already bundled) | Node.js 20.19+ within Node 20 or Node 22.12+, npm |
 | Rebuild the WASM engine after changing the core | the **engine build** (`jqapi-wasm`) | JDK **25** (exactly), Node.js |
+
+For the full development suite, use Node 20.19–20.x, 22.12–22.x, or 24+. CI
+uses Node 22. The [Studio README](jqapi-web/README.md) lists the development commands.
 
 ### 1. The library only (JVM projects)
 
@@ -90,9 +93,9 @@ See [Getting Started](#getting-started) for a first program.
 
 ### 2. The full product (browser circuit editor)
 
-The editor lives in [`jqapi-web/`](jqapi-web/) and **bundles a pre-compiled copy of
-the simulator** (the vendored `src/wasm/jqapi.js`), so running it needs only Node —
-no JVM, no backend:
+The editor in [`jqapi-web/`](jqapi-web/) bundles the simulator in
+`src/wasm/jqapi.js`. Use Node 20.19+ within Node 20 or Node 22.12+ to start
+Studio or build the production bundle.
 
 ```bash
 cd jqapi-web

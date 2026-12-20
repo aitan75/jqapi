@@ -42,6 +42,28 @@ grep -n 'node-version\|java-version' .github/workflows/*.yml
 
 **Expected**: Each version in the first output matches a build or CI fact, sits in a historical record or released changelog section, or is explained in the text.
 
+For the D1 Studio check, inspect the locked engines and both README descriptions:
+
+```bash
+node - <<'NODE'
+const { packages } = require('./jqapi-web/package-lock.json')
+for (const name of ['vite', '@vitejs/plugin-react', 'oxlint', 'vitest']) {
+  const { version, engines } = packages[`node_modules/${name}`]
+  console.log(name, version, engines.node)
+}
+NODE
+grep -nE 'Node(\.js)?|development suite' README.md jqapi-web/README.md
+grep -n 'node-version:' .github/workflows/web.yml
+```
+
+Confirm that both READMEs give Node 20.19+ within Node 20 or 22.12+ for
+starting or building Studio, and Node 20.19–20.x, 22.12–22.x, or 24+ for the
+full development suite. Node 23 is a boundary check for the wording: it
+satisfies Vite's declaration and falls outside Vitest's. Both READMEs should
+identify Node 22 as the CI major. Record the range comparison as a
+`name-check` in the audit. Separately record the V3 README startup run and
+its exact Node 22 version.
+
 ## V3. Commands and examples
 
 Use a clean checkout with JDK 25, Maven 3.9+ and Node 22.12 or later within

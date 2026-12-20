@@ -46,6 +46,13 @@ User-facing merges after `v1.1.1` (`git log v1.1.1..HEAD --merges`):
 
 - **Decision**: Version statements are checked with a grep of every version-like token in the documentation set against `pom.xml`, `jqapi-wasm/pom.xml`, `jqapi-web/package.json` and `.github/workflows/*.yml` (quickstart V2).
 
+### D1. Studio Node.js compatibility follow-up
+
+- **Evidence**: The [root README installation table](../../README.md#installation) gives the Vite range for both running and developing Studio. In [the lockfile](../../jqapi-web/package-lock.json), Vite 8.4.4, the React plugin, and oxlint require `^20.19.0 || >=22.12.0`. Vitest 4.1.12 requires `^20.0.0 || ^22.0.0 || >=24.0.0`. The [Studio workflow](../../.github/workflows/web.yml) uses Node 22 for both build and tests.
+- **Decision**: Describe starting Studio and building the production bundle as Vite operations. Give their range as Node 20.19+ within Node 20 or Node 22.12+. For the full development suite, document the intersection of Vite and Vitest as Node 20.19–20.x, 22.12–22.x, or 24+. Use the same distinction in both READMEs.
+- **Rationale**: Node 23 satisfies Vite's engine declaration and falls outside Vitest's. Node 22.12.0 satisfies both declarations. The lockfile establishes the declared ranges, and the Node 22 command run verifies the CI toolchain.
+- **Alternatives considered**: Advertising only the full-suite range would narrow the stated options for users who just start or build Studio. Advertising only the CI major would omit other majors accepted by the locked tools.
+
 ## R4. Links and anchors
 
 - **Observation**: A relative link and anchor check over the 27 files in the documentation set finds 4 broken anchors, all pointing to `quantum.md`: `#measurequbitatindexeslistinteger` (the heading includes the parameter name, so its slug is `...listinteger-indexes`) and `#resetqubitatindexeslistinteger` (no heading exists; `resetQubitAtIndexes` is public in `QuantumRegister.java:499` but has no reference section). Sources: `docs/api/simulator.md:224,227`, `docs/api/gates.md:232,249`.

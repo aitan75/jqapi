@@ -58,6 +58,7 @@ Field definitions: [data model](data-model.md). Checks: [quickstart](quickstart.
 | `npm --prefix jqapi-web run dev` (V3) | run | passed — Vite 8.4.4 serves "jqapi — Quantum Circuit Studio"; server stopped after the check |
 | `README.md:126-160` `CoinFlip`, `docs/manual/examples.md:536-563` `HamiltonianEvolutionExample`, `Issue109StandaloneExample.java` (FR-010) | run | passed — Java source launcher against `target/classes`; outputs match the documented results (D-4xx rows) |
 | CI on `main` `8f8d031` | reported by maintainer | passed — SC-006 baseline |
+| README installation table, V2 D1 Node.js comparison at `1002513` (T047) | name-check | failed — npm's semver check confirms Node 23.0.0 satisfies locked Vite 8.4.4's engine range and falls outside locked Vitest 4.1.12's. The root README applies the Vite range to development. The Studio README lists the full-suite range separately and the web workflow uses Node 22. |
 
 ## Convergence verification
 
@@ -90,6 +91,13 @@ disposable checkouts so Studio exercised the regenerated asset.
 | SC-006, core baseline and candidate | run | passed — 547 tests on each revision, zero failed or skipped; all four JaCoCo coverage checks passed |
 | SC-006, bridge baseline and candidate | run | passed — 31 tests on each revision, zero failed or skipped; both TeaVM builds succeeded |
 | SC-006, Studio baseline and candidate | run | passed — 77 unit tests and 30 Playwright tests on each revision. Lint and build exited successfully with the same three React lint warnings and Vite chunk-size warning. |
+
+## D1 follow-up verification
+
+| location | method | result |
+| --- | --- | --- |
+| V2 D1, root and Studio README Node.js requirements (T049) | name-check | passed — both READMEs give Node 20.19+ within Node 20 or Node 22.12+ for starting or building Studio and Node 20.19–20.x, 22.12–22.x, or 24+ for the full development suite. The locked engines confirm that Node 23.0.0 works for Vite but falls outside Vitest's range. Both READMEs match the workflow's Node 22 major. |
+| V3, root README Studio quick start (T049) | run | passed — in a fresh checkout of `1002513` with the README correction applied, `cd jqapi-web && npm ci --ignore-scripts && npm run dev` installed 66 packages using the offline npm cache on Node 22.23.1 and npm 10.9.8. Vite 8.4.4 returned HTTP 200 and the Studio home page at `http://localhost:5173/`. The server was stopped and the endpoint stopped responding. |
 
 ## Findings
 
@@ -240,6 +248,7 @@ disposable checkouts so Studio exercised the regenerated asset.
 | D-427 | docs/java-25-review.md:85-98 | "Outcome (spec 000): changed …" with 16.8 MB vs 163.6 MB, under 1 KB, about 3× faster | Added 2026-12-18 (f1d2ff7, b9a1b64); figures were measured 0cced11 → 4c0d973 and 609aa84 → 6101b11 on 2026-12-18, not at the page's 2026-09-23 / c00591f baseline; no date or commit inline | specs/000-review-code-and-math/review.md §7.1 (l.1023-1068), §7.2 (l.1079-1093) | correct | | java-25-review.md: each Outcome now states "measured 2026-12-18" with its commit pair and review.md section |
 | D-428 | docs/java-25-review.md:100-101 | "Both are follow-up optimization candidates, not performance claims." | Contradicts the Outcome notes: both were implemented | docs/java-25-review.md:85,94; commits 4c0d973, 6101b11 | correct | | java-25-review.md: "Both candidates were implemented later in spec 000; see the outcomes above. This 2026-09-23 pass did not replace …" |
 | D-429 | docs/java-25-review.md:3,50-77,103-115 | Reviewed 2026-09-23 against `c00591f`; allocation tables; 292/9/33 test counts | Commit exists (2026-09-22, PR #122); benchmark class exists with 500 warmup / 1,000 iterations / 10, 100, 1,000 levels; reproduction command valid | src/test/java/org/aitan/jqapi/benchmark/CircuitVisualizationAllocationBenchmark.java:22-37 | keep-historical | Dated record; figures apply to c00591f | |
+| D-430 | `README.md:62` at `1002513` | “Run or develop” applies the Vite range to both Studio usage and development. | Node 23.0.0 satisfies Vite's engine declaration. Vitest excludes the Node 23 major. | `jqapi-web/package-lock.json` Vite and Vitest engines, `jqapi-web/README.md:9-11`, `.github/workflows/web.yml:27` | correct | | `README.md` Quick start and browser editor instructions use the Vite range. Installation gives the full development suite range separately, links the Studio README, and identifies the CI major. |
 
 ## Notes
 
