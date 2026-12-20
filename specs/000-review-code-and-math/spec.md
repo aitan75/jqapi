@@ -1,6 +1,6 @@
 # Feature Specification — Review code quality and optimize the mathematical core
 
-**Created** 2026-12-17 · **Status** Implemented ([PR #167](https://github.com/aitan75/jqapi/pull/167), [review](review.md)) · **Feature branch** `feature/000-review-code-and-math`
+**Created** 2026-12-17 · **Status** Implemented ([PR #167](https://github.com/aitan75/jqapi/pull/167), [review](review.md)); requirements amended 2026-12-20 after implementation (see Clarifications, [PR #168](https://github.com/aitan75/jqapi/pull/168)) · **Feature branch** `feature/000-review-code-and-math`
 
 **Source** Maintainer request. Review the existing frontend and Java code for maintainability and optimize the mathematical core.
 The public Java API on the JVM is the primary consumer of the mathematical core. Studio gives
@@ -13,6 +13,15 @@ This review precedes the feature backlog beginning with 001.
 
 - Q: What mathematical coverage makes the review complete? → A: Inventory every public mathematical operation and its internal execution paths. Operations sharing an implementation may be grouped. Record a correctness reference and review outcome for every group. Benchmark optimization candidates.
 - Q: Which consumer takes priority when a shared optimization has opposite performance effects on the JVM and in Studio? → A: Prefer the public Java API on the JVM. Quantify the effect on Studio and preserve its supported workflows and safeguards.
+
+### Session 2026-12-20
+
+Recorded after implementation from a `speckit-analyze` pass. These answers codify decisions the
+review had already applied; they change no delivered behavior.
+
+- Q: May a defect fix narrow the inputs an entry point accepts, although FR-004 and FR-005 ask to preserve them? → A: Only for inputs that were already silently altered or dropped, with the affected consumers, a regression that fails before and passes after, and a documented migration (FR-004). Applied to F-S3 and F-V1.
+- Q: When is a timing effect beyond run-to-run variation? → A: When the min–max ranges of the baseline and candidate rounds do not overlap and, when the sessions include an unchanged control, the effect exceeds its drift (SC-002), as in review sections 7.1–7.3.
+- Q: Does the documentation obligation of constitution principle VIII apply to this review? → A: Yes. Each delivered change updates its Javadoc, the affected documents and `CHANGELOG.md`, or records why it is internal only.
 
 ## User Scenarios & Testing
 
@@ -174,7 +183,10 @@ and the evidence behind that decision.
 - **SC-002** Every retained optimization has a reproducible before/after comparison on the
   affected workload and passes the relevant scientific checks. A change counts as beyond
   run-to-run variation when the min–max ranges of the baseline and candidate rounds, each run
-  in a fresh process, do not overlap. Overlapping ranges are reported as within variation, and
+  in a fresh process, do not overlap and, when the sessions include an unchanged control
+  workload, the effect exceeds the control's drift. A drift against the effect, such as a control that
+  slows while the candidate speeds up, only makes the estimate conservative. Overlapping ranges
+  are reported as within variation, and
   a candidate with inconclusive measurements is recorded as such. For a cross-runtime
   trade-off, the record includes the JVM and Studio measurements, the decision under FR-003
   and the outcome of the affected Studio workflow. There is no assumed minimum percentage gain.
