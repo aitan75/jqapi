@@ -111,7 +111,11 @@ In the plan, name the affected entry point, its default policy and its smallest 
 characterization or regression tasks before code changes. For a defect fix, observe the intended
 failure, make it pass and refactor. The PR must link the results and record the disposition of new
 findings from applicable security checks.
-See [Constitution v1.2.0, principles VI and VII](../../.specify/memory/constitution.md).
+
+**Documentation.** Each delivered change updates, in the same change, the Javadoc of the public or
+protected members it touches, the affected documents under `docs/` and `CHANGELOG.md` for a
+user-visible effect. A strictly internal change records in the review why no update is needed.
+See [Constitution v1.2.0, principles VI, VII and VIII](../../.specify/memory/constitution.md).
 
 ## Requirements
 
@@ -139,12 +143,15 @@ See [Constitution v1.2.0, principles VI and VII](../../.specify/memory/constitut
 - **FR-004** Verify numerical changes against analytic values or committed independent fixtures
   using their existing tolerances. Preserve directly applied state-vector gates, observable
   semantics, public APIs and configured resource bounds. Exercise the rebuilt bridge when a
-  browser-reachable path changes.
+  browser-reachable path changes. A defect fix may narrow the inputs an existing entry point
+  accepts only when those inputs were already silently altered or dropped. It must name the
+  affected consumers, add a regression that fails before and passes after, and document the
+  migration in the manual or API reference and in `CHANGELOG.md` (Constitution I).
 - **FR-005** Review frontend and Java maintainability through actual change scenarios. Inspect
   responsibility boundaries, duplicated decisions, names that obscure mathematical meaning,
   avoidable branching and error paths. Select a cleanup only when its benefit can be described
   at concrete call sites. Preserve saved circuits, worker cancellation, localized errors and
-  frontend behavior on the affected journeys.
+  frontend behavior on the affected journeys, except for an input narrowing that FR-004 allows.
 - **FR-006** Use the applicable checks in the constitution for each accepted change. Reuse
   existing tests and benchmarks, adding a focused case when they miss a relevant regression
   or workload. Record which checks ran, their outcomes and any remaining limitations.
@@ -165,10 +172,12 @@ and the evidence behind that decision.
   paths, correctness reference and disposition. A maintainer can locate every selected finding
   and its acceptance check.
 - **SC-002** Every retained optimization has a reproducible before/after comparison on the
-  affected workload and passes the relevant scientific checks. A candidate with inconclusive
-  measurements is recorded as such. For a cross-runtime trade-off, the record includes the JVM
-  and Studio measurements, the decision under FR-003 and the outcome of the affected Studio
-  workflow. There is no assumed minimum percentage gain.
+  affected workload and passes the relevant scientific checks. A change counts as beyond
+  run-to-run variation when the min–max ranges of the baseline and candidate rounds, each run
+  in a fresh process, do not overlap. Overlapping ranges are reported as within variation, and
+  a candidate with inconclusive measurements is recorded as such. For a cross-runtime
+  trade-off, the record includes the JVM and Studio measurements, the decision under FR-003
+  and the outcome of the affected Studio workflow. There is no assumed minimum percentage gain.
 - **SC-003** Every retained cleanup identifies the responsibility clarified or duplication
   removed, names the affected caller or user journey, and passes its behavior checks.
 - **SC-004** The final review lists the changes delivered, the measured effects and the
